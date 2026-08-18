@@ -67,8 +67,9 @@ no web editor; authoring is a developer workflow.
 
 - Two content surfaces at launch: a linear lesson curriculum and a non-linear pattern
   reference library.
-- Launch scope is Paths 0–2 (orientation, AI User, AI Operator): approximately 25
-  lessons and 12 patterns, each in both platform tracks.
+- Launch scope is Paths 0–3 (orientation, AI User, AI Operator, Agentic System Design):
+  30 lessons shipped and 12 patterns planned, each in both platform tracks. Path 3 is
+  four of a planned twelve lessons.
 - No user accounts. Progress is stored in the browser under `learn-ai:progress:v1`;
   platform selection under `learn-ai:platform:v1`. No PII is collected.
 - Statically generated. Next.js 15 App Router, React 19, Tailwind v4, TypeScript
@@ -77,7 +78,7 @@ no web editor; authoring is a developer workflow.
 - Accessibility target: **WCAG 2.2 AA.** Binding on contrast, visible focus, full
   keyboard operation, and respecting reduced-motion preferences.
 - Deliberately out of scope for now: diagnostic assessment, builder tools, capstone
-  workspace, community features, Paths 3–4, real code execution, and user accounts.
+  workspace, community features, Path 4, real code execution, and user accounts.
 - Terminology: *lesson*, *pattern*, *path*, *level*, *track*, *reusable asset*. A
   "track" is one platform's implementation of a lesson; a "path" is a sequence of
   lessons at one level.
@@ -101,6 +102,8 @@ launched.
 
 ## Open Decisions
 
-- Who authors the launch content, and whether launch scope narrows from Paths 0–2 to
-  Paths 0–1. Unresolved.
+- Who authors the launch content. Unresolved. Launch scope has since widened rather than
+  narrowed: Path 3 is under way, four lessons of twelve.
+- Whether the pattern library ships at launch. `content/patterns/` is still empty, so
+  every lesson currently declares `related_patterns: []`. Unresolved.
 - Domain and any wordmark lockup. Unresolved.
