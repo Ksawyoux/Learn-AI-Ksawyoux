@@ -77,10 +77,19 @@ export default async function LessonPage({
               <span className="badge">Level {lesson.frontmatter.level}</span>
               <span className="meta-dot" aria-hidden="true" />
               <span>{lesson.frontmatter.duration_minutes} min</span>
-              <span className="meta-dot" aria-hidden="true" />
-              <span>
-                Lesson {position + 1} of {pathLength}
-              </span>
+              {/*
+                Position is only information once a path has somewhere to go.
+                On a one-lesson path it says nothing useful and advertises how
+                little curriculum exists.
+              */}
+              {pathLength > 1 ? (
+                <>
+                  <span className="meta-dot" aria-hidden="true" />
+                  <span>
+                    Lesson {position + 1} of {pathLength}
+                  </span>
+                </>
+              ) : null}
             </div>
           </header>
 

@@ -39,7 +39,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           OWN-WORLD: Apple HIG bones — 8pt rhythm, system type at 17px, hairline
           borders, deference to content — spending its one colour on a burnt
           warm accent (#b83c08 / #f0a882) where Apple would spend system blue.
-          Black is the active state. Icons authored on one 20px grid.
+          Two state tiers, never mixed: black fills a control you selected, the
+          warm tint marks where you are. Icons authored on one 20px grid.
 
           STORY: The reader sees a capability, picks their tool once, does the
           thing in their own project, and leaves holding a template.

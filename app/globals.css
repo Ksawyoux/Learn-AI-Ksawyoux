@@ -169,10 +169,15 @@ body {
   color: var(--selection-text);
 }
 
+/*
+ * No border-radius here. It would apply to the element, not the outline —
+ * a focused <pre> would snap from 10px to 6px and a pill from 99px to 6px
+ * the moment it took focus. The outline already follows each element's own
+ * radius.
+ */
 :focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
-  border-radius: var(--radius-sm);
 }
 
 :focus:not(:focus-visible) {
