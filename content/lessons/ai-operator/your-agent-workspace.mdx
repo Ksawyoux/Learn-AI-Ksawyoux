@@ -1,0 +1,272 @@
+---
+lesson_id: your-agent-workspace
+title: Your Agent Workspace
+summary: Assemble a durable, scoped workspace configuration an agent can work in repeatedly.
+level: 2
+path: ai-operator
+duration_minutes: 35
+prerequisites: [debugging-your-agent]
+capabilities_unlocked: [configures-agent-workspace]
+related_patterns: []
+reusable_asset_type: config
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will have a working agent workspace with durable instructions,
+project memory, one skill, scoped permissions, tool restrictions, and a session handoff.
+
+## Why It Matters
+
+You have a capable terminal agent but every new session starts with another explanation: where
+the code lives, what not to touch, how to test, which command needs approval, and what you
+learned last time. The agent is useful, but it is not a system. It is a fresh contractor with
+broad access and no operating manual.
+
+The usual response is one enormous instruction file. That gives every fact the same permanence,
+every task the same permission, and every old correction the same claim on context. It feels
+complete and gets worse with each session.
+
+A workspace is smaller pieces with different jobs: standing rules, changing facts, a repeatable
+procedure, an access boundary, and a handoff. You now have the pieces. This lesson makes them
+work together without pretending that one configuration makes an agent safe everywhere.
+
+## Mental Model
+
+Your workspace is an operations desk. The instruction file is the posted policy. Project memory
+is the current shift log. A skill is the procedure for a repeatable job. Permissions and tool
+restrictions are the locked drawers. The handoff tells the next operator where work stopped.
+None replaces the others, and putting them all in one drawer makes every future task harder.
+
+## How It Works
+
+A durable workspace separates permanent rules from changing facts. CLAUDE.md or AGENTS.md holds
+rules that should apply every session: scope, conventions, verification, and actions requiring
+approval. A project memory file holds facts that change: active branch conventions, a known
+flaky test, a migration in progress, or a service dependency. Review memory regularly; stale
+memory is worse than no memory because it creates confident wrong actions.
+
+A skill holds a repeatable workflow with a trigger, steps, and expected evidence. Keep it narrow
+enough to run without interpretation. The skill below is a focused change-review procedure,
+not a claim that one workflow fits every task.
+
+Permission scope and tool restrictions determine what can happen automatically. Start from
+read-only and add only routine inspection. Use write access in a worktree for bounded code
+changes. Keep secret files and external operations outside the ordinary path. These are layered
+controls: an instruction saying “do not deploy” does not stop a shell command if the tool can run
+it and you approve it thoughtlessly.
+
+The cost is maintenance. A workspace drifts as code, commands, and risk change. Review it after
+a rejected diff, a new service integration, or any task where you approved access without
+understanding why. The payoff is not unattended autonomy. It is a predictable agent you can
+start on real work without rebuilding the operating environment from memory.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+Create Claude Code's instruction, memory, and skill files in the repository. The permissions
+file is local, so it does not become a project-wide promise for every clone:
+
+~~~bash
+cd your-project
+mkdir -p .claude/skills/review-change
+mkdir -p docs/agent
+touch CLAUDE.md docs/agent/project-memory.md .claude/skills/review-change/SKILL.md
+touch .claude/settings.local.json
+claude --permission-mode plan
+~~~
+
+Use normal or approval-gated mode for a bounded worktree edit. Keep the project policy in
+CLAUDE.md and your machine-specific permissions in .claude/settings.local.json.
+
+  </Track>
+  <Track platform="codex">
+
+Create Codex's instruction, memory, and skill files in the repository. Keep the launcher
+configuration in the local Codex directory rather than committing machine-wide policy:
+
+~~~bash
+cd your-project
+mkdir -p docs/agent "$CODEX_HOME/skills/review-change"
+touch AGENTS.md docs/agent/project-memory.md "$CODEX_HOME/skills/review-change/SKILL.md"
+touch .codex/config.toml
+codex --sandbox read-only --ask-for-approval untrusted
+~~~
+
+For a bounded edit in a worktree, start Codex with workspace writes and on-request approval.
+AGENTS.md remains the project policy; the sandbox and approval flags remain the execution
+boundary.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+This configuration limits ordinary agent behavior; it is not a substitute for an isolated
+workspace, reviewed approval, or secret handling. Do not put credentials in any of these files.
+Do not grant a broad shell or write-free mode because the instruction file says the agent will
+be careful. The enforcement layer must carry the restriction.
+</SecurityNote>
+
+## Practical Example
+
+You need an agent to add a validation error to one API endpoint. The workspace gives it a clear
+route: read the policy, use the known validation helper, work in a branch, run one test, and
+stop for any dependency or migration.
+
+~~~text
+Task: Add a missing-email validation error to POST /invoices.
+Workspace: agent/fix-invoice-validation worktree.
+Allowed automatically: status, diff, log, search, file reads.
+Requires approval: edits outside src/routes/invoices.ts and tests/invoices.test.ts;
+dependencies, migrations, commits, pushes, and network calls.
+Verification: npm test -- invoices.
+Handoff if incomplete: update docs/agent/project-memory.md with evidence only.
+~~~
+
+The wrong-looking-right workspace stores all of that in a 300-line instruction file and starts
+every task with unrestricted write access. It looks organized, but changing facts never expire,
+rules get buried, and the only actual enforcement is your attention after the diff is already
+large. Separate the duties so you can update one without weakening the others.
+
+## Common Failure Mode
+
+**What people do wrong:** they copy a complete configuration once, then treat it as proof that
+their agent environment is safe and finished.
+
+**Why it fails:** the repository, permissions, services, and failure modes change. Old memory
+becomes false, a broad allow rule outlives its original task, and copied instructions stop
+matching the work.
+
+**How to avoid it:** review the workspace after every meaningful correction. Add a durable rule
+only for repeated behavior, remove stale memory, and tighten a permission whenever you cannot
+explain why it remains automatic.
+
+## Practice
+
+**Setup:** choose one active project with a working test command. Begin from a clean main
+checkout or create a worktree for this exercise.
+
+**Task:**
+
+1. Create the platform-specific instruction file and copy the configuration asset below.
+2. Add two project rules, two changing facts, and one skill you will actually use again.
+3. Define your automatic read-only commands and list actions that always need approval.
+4. Start a read-only session and ask the agent to name the rules, memory facts, and skill.
+5. Create a worktree and run one small bounded change under the scoped permissions.
+6. End by writing a handoff with the exact verification result.
+
+**Success criteria:** a fresh agent session can explain how it should work in your project and
+complete a small task without receiving a secret, broad shell access, or a repeated verbal
+briefing.
+
+**Stretch goal:** have the agent propose one configuration change after a rejected diff. Apply
+it only if you can identify the repeated failure it prevents.
+
+## Verification
+
+1. Where does a permanent “do not add dependencies without approval” rule belong?
+   *In the project instruction file, because it should apply in every session.*
+
+2. Where does “the staging webhook fixture is currently stale” belong?
+   *In project memory with enough evidence and a review date, because it can become false.*
+
+3. Why is a worktree still useful after you have instruction and permission files?
+   *Instructions guide behavior and permissions constrain tools, but a worktree keeps the
+agent's changes out of the checkout containing work you already care about.*
+
+## Key Takeaway
+
+An agent workspace is a maintained operating environment, not a single prompt. Put durable
+rules in the instruction file, changing facts in memory, repeatable procedures in skills, and
+real access boundaries in permissions and tool restrictions. Run bounded writes in an isolated
+workspace, keep secrets out of context, and refresh the configuration when a real failure proves
+it no longer matches the project.
+
+## Your Reusable Asset
+
+<ReusableAsset type="config">
+
+~~~markdown
+# Agent Workspace Configuration
+
+## 1. Project instruction file: CLAUDE.md or AGENTS.md
+
+# Project Operating Rules
+
+## Scope
+- Work only in this repository and the current worktree.
+- Ask before dependencies, migrations, deploys, commits, pushes, network calls, or destructive commands.
+- Do not read .env, credential files, shell history, or directories outside the task.
+
+## Conventions
+- Reuse existing helpers before adding libraries.
+- Keep each change scoped to the requested behavior.
+- Do not edit generated files: <paths>.
+
+## Verification
+- Run: <exact test command>.
+- Report: changed files, command output summary, and remaining uncertainty.
+- Do not claim complete until the check has run.
+
+## 2. Project memory: docs/agent/project-memory.md
+
+# Current Project Facts
+- Last reviewed: <YYYY-MM-DD>
+- Active worktree/branch: <name>
+- Known constraint: <fact, evidence, and expiry/review condition>
+- Verification note: <known test limitation or setup fact>
+- Remove or update this file when a fact changes.
+
+## 3. Repeatable skill: .claude/skills/review-change/SKILL.md
+# or $CODEX_HOME/skills/review-change/SKILL.md
+
+# Review Change
+Use when asked to review a bounded local diff.
+
+1. Run git status and git diff --stat.
+2. Read the full diff before the agent summary.
+3. Check every changed path relates to the task.
+4. Run <exact verification command>.
+5. Report findings, verification output, and unreviewed risk.
+6. Do not commit, push, or modify files during review.
+
+## 4. Permission and tool boundary
+
+Automatic:
+- File reads and content search
+- git status
+- git diff <scoped paths>
+- git log --oneline <scoped paths>
+
+Approval required:
+- All writes outside <task paths>
+- Dependency and package commands
+- Git commits, pushes, resets, cleans, and branch deletion
+- Migrations, deploys, network clients, credential tools, and recursive deletion
+
+Workspace:
+- Main checkout: read-only
+- Agent worktree: <absolute path>
+- Required check: <exact command>
+
+## 5. Session handoff
+
+Goal: <bounded outcome>
+State: <changed files / clean tree / branch>
+Evidence: <verified facts and commands>
+Decision: <what not to retry and why>
+Next action: <one safe next step>
+~~~
+
+**How to use it:** create the named files for your platform, replace every placeholder with
+facts from one real project, and start the first session read-only. Move to an isolated
+workspace only when the task needs a bounded write.
+
+**Customize by:** deleting any line you cannot enforce or verify. Then add only the corrections
+you have made twice, the tools you have approved repeatedly, and the current facts the next
+session would otherwise have to rediscover.
+
+</ReusableAsset>

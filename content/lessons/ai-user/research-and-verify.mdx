@@ -1,0 +1,275 @@
+---
+lesson_id: research-and-verify
+title: A Research-and-Verify Workflow
+summary: Run a source-backed workflow that turns an agent's research into a decision you can defend.
+level: 1
+path: ai-user
+duration_minutes: 30
+prerequisites: [when-the-model-is-wrong]
+capabilities_unlocked: [runs-verified-research]
+related_patterns: []
+reusable_asset_type: template
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to use an agent to research a real decision, verify
+the sources independently, and record a conclusion that separates facts from judgment.
+
+## Why It Matters
+
+You ask an agent which library to use, whether a platform supports a feature, or what a current
+policy requires. It returns a tidy comparison with links and a recommendation. You act on it.
+The link is stale, the quoted behavior applies to an older version, and the recommendation hid
+the one constraint your project cannot compromise.
+
+Research is where fluent output is most dangerous because the answer arrives already shaped
+like a decision. The model can generate plausible sources, misread real ones, and blend facts
+with its inference without marking the boundary.
+
+The remedy is not avoiding agents for research. It is using the agent for search, extraction,
+and comparison while keeping verification and final judgment in a workflow you control.
+
+## Mental Model
+
+Treat the agent as a research assistant who prepares a case file, not the person who signs the
+decision. It can find candidate sources, summarize them, and point out tradeoffs. You open the
+sources, check the claims against your constraints, and decide whether the evidence supports
+the conclusion. A useful case file makes your review faster; it never replaces it.
+
+## How It Works
+
+The workflow has five stages: frame the decision, gather candidate sources, extract claims,
+verify the sources independently, then decide and record the reasoning.
+
+Frame first. Write the decision you need to make, the options, the constraints that can rule an
+option out, and the date or version boundary. "Should we use tool X?" is too loose. "Can we use
+tool X version 4 for a self-hosted deployment without sending customer prompts to a third party,
+and does it support our Node 22 runtime?" is researchable.
+
+Ask the agent for sources before a conclusion. Require direct links, publication or update
+dates when relevant, exact versions, and a claim-to-source mapping. Prefer primary sources:
+official documentation, source code, standards, provider policies, release notes, or the
+vendor's pricing page. A blog post can help you find a question; it should not settle a
+product constraint when the primary source exists.
+
+Verify independently. Open each source yourself, confirm it still exists, check that it says
+what the agent claimed, and distinguish a documented capability from an inference about your
+use case. When information changes frequently, record when you checked it. If a source cannot
+be opened or does not support the claim, mark the claim unverified rather than allowing the
+agent to replace it with a more convincing sentence.
+
+Then decide. A decision is not a summary of sources. It combines verified facts with your
+priorities and accepts a tradeoff. Record both. This makes later review possible and prevents
+the next session from treating a temporary conclusion as a universal fact. The cost is slower
+than accepting the first comparison. The benefit is that you can explain why the choice holds,
+what would overturn it, and which claims remain unknown.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+Use Claude Code for a read-only research brief in the context of your project:
+
+~~~bash
+cd your-project
+claude
+~~~
+
+~~~
+Do not change files. Research whether [option] meets the constraints below. Read CLAUDE.md for
+project context, then return a claim table with direct primary-source URLs, version/date for
+each source, exact supporting section, and UNKNOWN where a source does not establish a claim.
+Do not recommend an option yet.
+~~~
+
+Open the returned sources in your own browser and save the verified decision in your project
+documentation only after you have checked them.
+
+  </Track>
+  <Track platform="codex">
+
+Use Codex CLI for the same bounded research task, grounded in AGENTS.md:
+
+~~~bash
+cd your-project
+codex
+~~~
+
+~~~
+Do not edit files. Research whether [option] meets the constraints below. Read AGENTS.md for
+project context, then return a claim table with direct primary-source URLs, version/date for
+each source, exact supporting section, and UNKNOWN where a source does not establish a claim.
+Do not recommend an option yet.
+~~~
+
+Verify every cited source yourself in a browser before you write or act on the decision.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+Research requests often tempt you to paste architecture diagrams, customer incidents, contracts,
+or vendor credentials for context. Do not. State the technical constraint in abstract terms and
+use environment-variable names instead of values. A source-backed decision does not require
+giving the agent your production access.
+</SecurityNote>
+
+## Practical Example
+
+Your project needs to decide whether to enable a new managed search service. The real question
+is not "is it good?" It is:
+
+~~~
+Can the service run in our required region, support document-level access filtering, and keep
+request data out of provider training? We need a current answer for the planned release.
+~~~
+
+Give the agent this research task:
+
+~~~
+Find official sources only. Build a table with these claims:
+1. Regions available for the managed service.
+2. Whether search requests support document-level access filtering.
+3. Provider policy for using customer request data to train models.
+4. Pricing unit and any minimum commitment.
+
+For every row, provide the direct URL, page update date if present, the exact section heading,
+and UNKNOWN if the source does not answer it. Do not recommend the service.
+~~~
+
+The agent returns a table. You open each link. One policy page says training use is disabled by
+default for a specific enterprise plan, not for every plan. The agent's summary said "provider
+does not train on customer data." That is wrong-looking-right: it omitted the plan condition.
+
+Your decision record becomes:
+
+~~~
+Decision: do not enable the managed service for this release.
+
+Verified facts:
+- The required region is available.
+- Document-level filtering is documented.
+- The no-training guarantee applies only to the enterprise plan we have not purchased.
+
+Judgment:
+The plan condition violates the data-handling constraint. Reconsider if procurement approves
+the enterprise plan or the provider publishes an equivalent guarantee for our plan.
+
+Checked: 2026-08-18
+~~~
+
+The agent accelerated source discovery. Your independent read found the condition that changed
+the decision.
+
+## Common Failure Mode
+
+**What people do wrong:** they ask for a recommendation first, then treat citations added to
+the recommendation as proof that its conclusion is sound.
+
+**Why it fails:** the model can select sources that support its first framing, misstate what a
+source says, or omit a condition that makes the recommendation invalid for your situation.
+
+**How to avoid it:** ask for a claim table before a recommendation, verify the direct sources,
+and make the decision yourself from verified facts plus explicit priorities. Mark unknowns as
+unknown rather than letting the model smooth them over.
+
+## Practice
+
+**Setup:** choose a real upcoming decision in your project: a dependency, provider feature,
+runtime compatibility question, policy constraint, or design approach with sources you can
+open.
+
+**Task:**
+
+1. Write the decision, options, non-negotiable constraints, and date or version boundary.
+2. Ask the agent for a source-backed claim table with no recommendation.
+3. Open every source that supports a decision-critical claim.
+4. Mark each claim verified, contradicted, outdated, or unknown.
+5. Write a one-paragraph decision that separates verified facts from your judgment and names
+   what would cause you to revisit it.
+
+**Success criteria:** you can point from every decision-critical fact to a source you opened
+yourself, and you can name one condition the agent's summary did not settle.
+
+**Stretch goal:** save the completed workflow beside the project decision record and revisit
+one source after a release or provider version change.
+
+## Verification
+
+1. An agent links to a blog post saying a provider supports a feature. What must you do before
+making the feature a project dependency?
+   *Open the provider's current documentation, release notes, or source material and confirm
+   the exact version, plan, and conditions that apply to your use case.*
+
+2. A source supports a capability but says nothing about your privacy constraint. How should it
+appear in the decision?
+   *Mark the privacy claim UNKNOWN. Do not infer it from the existence of the capability or
+allow a positive conclusion to conceal the missing evidence.*
+
+3. Why record the date and version boundary for a verified fact?
+   *Product policies, prices, and APIs change. The boundary tells a future reader when the
+   claim was checked and when it needs fresh verification.*
+
+## Key Takeaway
+
+Use an agent to find and organize evidence, not to certify a decision. Frame the constraints,
+collect direct sources, verify the claims independently, then record your judgment and the
+conditions that could change it. This workflow makes the model useful precisely where its
+confidence is least trustworthy: current, consequential facts outside your repository.
+
+## Your Reusable Asset
+
+<ReusableAsset type="template">
+
+**Research-and-Verify Workflow**
+
+~~~markdown
+# Decision
+
+Question:
+Options:
+Decision deadline or version boundary:
+
+## Constraints
+- [Non-negotiable requirement]
+- [Non-negotiable requirement]
+
+## Research request
+
+Find primary sources only. For every claim, return:
+- Claim
+- Direct URL
+- Source version or checked date
+- Exact section heading or quoted passage location
+- Status: supported / contradicted / unknown
+
+Do not recommend an option until the sources are verified.
+
+## Verification log
+
+| Claim | Source opened by me | Status | Condition or caveat |
+|---|---|---|---|
+| | | | |
+
+## Decision
+
+Verified facts:
+- 
+
+Judgment and tradeoff:
+
+Revisit if:
+
+Checked on:
+~~~
+
+**How to use it:** complete the Decision and Constraints sections before asking the agent to
+research. Fill the verification log only after opening the source yourself.
+
+**Customize by:** adding the evidence your decisions need, such as security review, license
+terms, benchmark reproduction, staging proof, or procurement approval.
+
+</ReusableAsset>

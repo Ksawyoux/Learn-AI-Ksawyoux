@@ -1,0 +1,204 @@
+---
+lesson_id: debugging-your-agent
+title: Debugging Your Agent
+summary: Diagnose wrong agent behavior by finding missing or contradictory context before blaming the model.
+level: 2
+path: ai-operator
+duration_minutes: 30
+prerequisites: [session-hygiene]
+capabilities_unlocked: [diagnoses-agent-failure]
+related_patterns: []
+reusable_asset_type: rubric
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to trace a wrong agent action to its missing,
+contradictory, stale, or inaccessible context and choose the smallest corrective change.
+
+## Why It Matters
+
+The agent added a dependency despite your project rule not to. The easy conclusion is “the
+model ignored me.” That explanation ends the investigation and ensures the next session can
+make the same error.
+
+Usually the instruction was loaded from the wrong directory, buried beneath a conflicting
+request, too vague to choose between two implementations, or unavailable when the agent made
+the decision. The model's action is the symptom. Context is where the cause lives.
+
+Treating every mistake as a model failure produces longer prompts and weaker systems. Treating
+it as a failed operating environment gives you something concrete to repair.
+
+## Mental Model
+
+Debug the agent like an incident report, not a personality test. You have an observed action,
+the information available before it, and the constraint it should have followed. Compare those
+three. The gap tells you whether the agent lacked a fact, received conflicting rules, carried a
+stale assumption, or had a capability boundary that changed its path.
+
+## How It Works
+
+Start with the exact behavior: the file changed, command run, claim made, or condition missed.
+Do not start from “it was careless.” Then reconstruct the context available immediately before
+the decision: your request, instruction file, relevant code, tool output, permissions, and
+prior-session assumptions.
+
+Look for four causes. **Missing context** means the agent never saw the fact, such as the
+project's existing validation helper. **Contradictory context** means two directions conflict,
+such as “do not add dependencies” and “use the vendor SDK.” **Stale context** means an earlier
+decision or compacted summary is no longer true. **Blocked context** means a permission or
+missing tool prevented inspection, so the agent guessed or took a detour.
+
+Fix the smallest source of failure. Add durable, checkable rules to CLAUDE.md or AGENTS.md;
+put task-specific constraints in the request; restart to discard stale context; or change the
+permission tier so the agent can inspect the needed evidence. Do not append every failure to the
+instruction file. A one-off error belongs in the task, not permanent context.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+Ask Claude Code to inspect its project rules before retrying, then open the durable rules in
+CLAUDE.md:
+
+~~~bash
+cd your-project
+sed -n '1,200p' CLAUDE.md
+claude
+~~~
+
+Give it a diagnostic request: “Do not edit. Explain which instruction or file context would
+have prevented the dependency addition, and name what you read.”
+
+  </Track>
+  <Track platform="codex">
+
+Inspect the durable rules in AGENTS.md, then start Codex read-only to reconstruct the cause
+without creating a second diff:
+
+~~~bash
+cd your-project
+sed -n '1,200p' AGENTS.md
+codex --sandbox read-only --ask-for-approval untrusted
+~~~
+
+Ask the same diagnostic question and compare the claimed context with the actual files.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+Debug logs and transcripts can contain source paths, request payloads, and credentials. Use a
+redacted reproduction when you need help outside the project. Do not solve an agent error by
+giving a new session broader file or secret access without first proving that access is needed.
+</SecurityNote>
+
+## Practical Example
+
+The agent adds zod to validate a request even though the repository already has validateBody
+in src/http/validation.ts. The diff looks reasonable and tests pass.
+
+Apply the rubric. The instruction file says “do not add dependencies without asking,” but it
+does not say where validation lives. Your task says “add validation,” and the agent did not
+search the HTTP helpers before choosing a library. This is missing context plus an underspecified
+task, not evidence that the agent cannot follow rules.
+
+The repair is task-specific: “Use the existing validation helper; inspect src/http/ before
+adding dependencies.” If this repeats, add the file location to the project instruction. The
+wrong-looking-right repair is “Never use zod.” It blocks a library rather than explaining the
+architectural boundary, and it will fail on the next equivalent library.
+
+## Common Failure Mode
+
+**What people do wrong:** they respond to a bad action by adding a long, emotional prohibition
+to the instruction file.
+
+**Why it fails:** “do not be careless” names no observable condition and permanent files fill
+with rules for one-off mistakes. The agent still lacks the fact or decision rule that mattered.
+
+**How to avoid it:** record the observed action, identify the context gap, and place the repair
+where it belongs: task message, durable instruction, fresh session, or permission setting.
+
+## Practice
+
+**Setup:** choose one agent change you rejected or had to correct. Keep its diff and prompt.
+
+**Task:**
+
+1. State the exact wrong action without describing the agent's intent.
+2. List the rules, files, tool results, and permissions available before that action.
+3. Classify the gap as missing, contradictory, stale, or blocked context.
+4. Write the smallest repair and place it in the task, instruction file, session handoff, or
+   permission configuration.
+5. Run a read-only retry and verify the agent can now name the relevant constraint.
+
+**Success criteria:** you can explain why the agent's action was plausible from its context and
+show the one change that would have made the correct action more likely.
+
+**Stretch goal:** turn one repeated context failure into a testable instruction, then remove a
+vague rule that did not change behavior.
+
+## Verification
+
+1. The agent ignored a project convention it never read. What is the likely cause?
+   *Missing context. Make the convention discoverable in the instruction file or point the task
+   to the file that defines it.*
+
+2. Your request says “do not add dependencies” and “use the vendor SDK,” which is absent. What
+should you fix?
+   *The contradictory request. Decide which constraint wins before asking the agent to act.*
+
+3. Why begin a debugging retry read-only?
+   *It lets you reconstruct what the agent should have known without creating another wrong
+   change while the cause is still unclear.*
+
+## Key Takeaway
+
+Wrong agent behavior is usually an evidence problem: the relevant fact was missing,
+contradictory, stale, or inaccessible when the action was chosen. Diagnose the action against
+the available context, then repair the smallest source of ambiguity. Blaming the model ends the
+debugging loop; a specific context repair makes the next session better.
+
+## Your Reusable Asset
+
+<ReusableAsset type="rubric">
+
+~~~markdown
+# Agent Failure Triage
+
+1. Observed action
+   What exactly did it change, run, or claim?
+
+2. Available context
+   - Task request:
+   - Durable instructions:
+   - Files and tool output read:
+   - Prior-session assumptions:
+   - Permissions and unavailable tools:
+
+3. Cause
+   - [ ] Missing: required fact was never available
+   - [ ] Contradictory: two directions could not both be followed
+   - [ ] Stale: earlier context no longer applied
+   - [ ] Blocked: access boundary forced a guess or detour
+
+4. Smallest repair
+   - [ ] Improve this task request
+   - [ ] Add a durable, checkable project instruction
+   - [ ] Restart with a verified handoff
+   - [ ] Adjust only the required permission/tool access
+
+5. Retry safely
+   Start read-only and ask the agent to name the constraint before it edits.
+~~~
+
+**How to use it:** complete it for a rejected diff before starting a retry. Keep the action
+description factual enough that another operator could reproduce the investigation.
+
+**Customize by:** adding the project-specific evidence you routinely need, such as migration
+state, feature flags, or generated-code ownership.
+
+</ReusableAsset>
+

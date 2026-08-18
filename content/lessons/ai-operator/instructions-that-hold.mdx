@@ -1,0 +1,218 @@
+---
+lesson_id: instructions-that-hold
+title: Instructions That Hold
+summary: Keep project instructions short, scoped, and specific enough to survive repeated work.
+level: 2
+path: ai-operator
+duration_minutes: 30
+prerequisites: [research-and-verify]
+capabilities_unlocked: [writes-durable-instructions]
+related_patterns: []
+reusable_asset_type: template
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to keep a layered instruction system whose rules
+change agent behavior without consuming context on rules it does not need.
+
+## Why It Matters
+
+Your instruction file started as the five lines that stopped an agent from changing generated
+code. Six weeks later it is 240 lines: old migrations, every dependency choice, three versions
+of the test command, and a rule saying "be thoughtful." The agent still changes generated code.
+
+The damage is not only that the file is long. Contradictory instructions make the agent choose
+between them, and vague instructions make it appear to agree without changing its work. You
+cannot tell whether a rule held because it was good or because the task happened not to test it.
+
+The first instruction file taught you to leave standing orders. This lesson is about maintaining
+those orders after the project changes.
+
+## Mental Model
+
+Treat instructions like signs in a building. A sign at the entrance covers every visitor; a sign
+on the laboratory door covers only people entering the laboratory. Putting every laboratory rule
+on the entrance sign makes it harder to find either kind of rule. A sign that nobody changes
+after the floor plan changes sends people confidently to the wrong room.
+
+## How It Works
+
+An instruction file is loaded as context, not compiled as policy. The agent follows the most
+specific applicable instruction it can reconcile with the task and the files it has read. A
+project-root file therefore owns repository-wide rules: command conventions, generated paths,
+and acceptance checks. A file in a subdirectory owns local rules: the API error shape, a schema
+generation boundary, or a package-specific test command.
+
+Use scope to reduce both context and conflict. Put a rule at the shallowest directory where it
+is true. A root rule such as "run `pnpm test` before reporting completion" belongs at root.
+"Do not edit files in this directory; run the generator" belongs beside the generated files.
+When root and local instructions conflict, the local file must explicitly narrow the root rule;
+otherwise readers — human and agent — cannot know which one wins.
+
+Every loaded line costs context, and every rule costs maintenance. Keep only rules that alter a
+decision the agent could otherwise make. Delete historical explanations, duplicate rules, and
+commands that no longer run. The tradeoff is deliberate: a shorter file omits useful background,
+but background belongs in documentation the agent reads when the task calls for it, not in its
+standing orders.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+Audit the repository-wide file, then add a local file only where a rule has narrower scope:
+
+```bash
+cd your-project
+sed -n '1,200p' CLAUDE.md
+mkdir -p src/generated
+touch src/generated/CLAUDE.md
+```
+
+Keep `CLAUDE.md` at the root for all-project rules. Put the local file in the directory whose
+work needs the exception, then start a fresh Claude Code session from that directory and ask it
+which instructions apply before asking it to edit a file there.
+
+  </Track>
+  <Track platform="codex">
+
+Audit the repository-wide file, then add a local file only where a rule has narrower scope:
+
+```bash
+cd your-project
+sed -n '1,200p' AGENTS.md
+mkdir -p src/generated
+touch src/generated/AGENTS.md
+```
+
+Keep `AGENTS.md` at the root for all-project rules. Put the local file in the directory whose
+work needs the exception, then start a fresh Codex session from that directory and ask it which
+instructions apply before asking it to edit a file there.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+Instruction files can make a broad action routine: "run the deployment script" is still an
+instruction to execute a privileged action. Keep standing orders to local verification and
+require an explicit request before deploys, production reads, or any command using a secret.
+</SecurityNote>
+
+## Practical Example
+
+An API repository has this root file:
+
+```markdown
+# Project Rules
+
+- Use `pnpm`, never npm or yarn.
+- Run `pnpm test` before reporting a code change complete.
+- Do not add dependencies without asking.
+- Generated clients live under `src/generated/`; follow that directory's instructions.
+```
+
+Its generated client directory has this local file:
+
+```markdown
+# Generated Client Rules
+
+- Do not edit files in this directory by hand.
+- Update `openapi/api.yaml`, then run `pnpm generate:client` from the repository root.
+- After generation, run `pnpm test` as required by the root rules.
+```
+
+The local file does not repeat the package manager or test rule. It adds one narrow boundary and
+points to the source of truth. This tempting alternative looks thorough but fails:
+
+```markdown
+- Never edit generated code.
+- For emergencies, edit generated code and document it.
+```
+
+It is a conflict disguised as a rule. The agent cannot infer what counts as an emergency, so it
+will choose a branch when your change is under pressure. Remove the exception or make its
+approval condition checkable.
+
+## Common Failure Mode
+
+**What people do wrong:** they append each correction to the root file, including rules that
+apply only to one package and explanations of decisions the code already shows.
+
+**Why it fails:** every session pays for the whole archive, and local constraints compete with
+unrelated global rules. Eventually the file says both sides of a decision.
+
+**How to avoid it:** review the file after work that exposed a miss. Add a rule only when it
+would have changed that miss, place it at the narrowest true scope, and delete any line whose
+removal changes no likely agent decision.
+
+## Practice
+
+**Setup:** use a real repository with a root instruction file and at least one directory with
+special handling, generated output, or a separate package.
+
+**Task:**
+
+1. Read the root file line by line and mark each line global, local, stale, or vague.
+2. Delete one stale or behaviorless line.
+3. Move one true local rule into an instruction file in its owning directory.
+4. Start a fresh session in that directory and ask which rules govern a change there.
+5. Ask for a small change that would violate the local rule if it were ignored.
+
+**Success criteria:** the agent names both the root and local rules, and its proposed change
+obeys the local boundary without you repeating it.
+
+**Stretch goal:** add a dated review task to your project maintenance routine: every rule must
+survive the question, "what behavior would change if I removed this?"
+
+## Verification
+
+1. A rule applies only below `packages/payments/`. Where does it belong?
+   *In `packages/payments/`'s instruction file, not in the root file, unless every project task
+   needs to know it.*
+
+2. A root instruction says to run tests, while a local instruction says to skip them. Is that
+   a usable system?
+   *No. The local file must specify the limited condition and what verification replaces tests,
+   or the conflict will produce arbitrary behavior.*
+
+3. You remove a line and no plausible task would change. What should you do?
+   *Keep it deleted. Loaded text that changes no behavior is maintenance and context cost.*
+
+## Key Takeaway
+
+Durable instructions are a maintained hierarchy, not an accumulating notebook. Put global
+rules at the root, put exceptions where they apply, and make every conflict explicit. Review
+them by observed behavior, not by how complete they look. The main caution is that instructions
+guide an agent; they do not enforce a permission boundary.
+
+## Your Reusable Asset
+
+<ReusableAsset type="template">
+
+**Instruction File Review Template**
+
+```markdown
+# [Scope] Agent Instructions
+
+## Applies here
+- This file governs: `[directory or repository]`.
+- It narrows these parent rules: `[explicit parent rule, if any]`.
+
+## Required behavior
+- [Checkable action and condition]
+- [Checkable action and condition]
+
+## Boundaries
+- Do not [specific action].
+- Before [privileged or irreversible action], ask for approval.
+
+## Verification
+- Run `[command]` after [change type].
+
+## Review test
+Delete any line that does not change a likely agent decision.
+```
+
+</ReusableAsset>

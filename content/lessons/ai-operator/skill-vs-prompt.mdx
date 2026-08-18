@@ -1,0 +1,186 @@
+---
+lesson_id: skill-vs-prompt
+title: Skill vs. Prompt
+summary: Recognize when a repeated request has become a procedure worth packaging as a skill.
+level: 2
+path: ai-operator
+duration_minutes: 20
+prerequisites: [project-memory]
+capabilities_unlocked: [identifies-skill-candidates]
+related_patterns: []
+reusable_asset_type: framework
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to decide whether a piece of agent work should stay
+a prompt or become a skill with a clear trigger and verification procedure.
+
+## Why It Matters
+
+You type "read the issue, inspect the relevant tests, make the smallest change, run the focused
+test, and show the diff" for the third time. On the fourth, you shorten it. The agent skips the
+test. You correct it, which means the workflow was real but never made durable.
+
+The opposite failure is packaging every useful sentence as a skill. Then you have fifteen
+skills with vague names, overlapping triggers, and no confidence which one an agent should use.
+The skill directory becomes another place context goes to die.
+
+A prompt is a request for this moment. A skill is a procedure you expect to need again.
+
+## Mental Model
+
+A prompt is a sticky note; a skill is a checklist clipped to a machine. The sticky note can be
+imprecise because you are standing there to clarify it. The checklist must say when to use it,
+what order to work in, and what counts as complete. Converting a sticky note into a checklist
+before the work repeats gives you ceremony without evidence.
+
+## How It Works
+
+A prompt carries the task-specific goal, constraints, and context for one request. It should
+stay a prompt when the work is novel, the desired output changes each time, or you will not do
+it again soon. Its strength is flexibility; its weakness is that each repetition depends on you
+remembering the steps.
+
+A skill packages a stable procedure with a trigger. It states the signal that invokes it,
+required inputs, ordered steps, boundaries, and verification. Its strength is reliable reuse;
+its cost is maintenance and ambiguity. If two skills could plausibly answer the same request,
+the agent may pick the wrong one or run both.
+
+Use the three-times test: when you have typed something close to the same workflow three times,
+inspect the common sequence. Package the invariant procedure, not the changing task details.
+The tradeoff is not prompt versus skill as a status upgrade. It is whether the procedure's future
+savings exceed the cost of maintaining its trigger and instructions.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+Capture repeated Claude Code requests before creating a skill:
+
+```bash
+cd your-project
+mkdir -p .claude
+touch CLAUDE.md .claude/repeated-workflows.md
+```
+
+Record the last three similar requests and underline the steps that did not change. Later you
+will turn only those invariant steps into a Claude Code skill, while the task-specific inputs
+remain in the request. Keep the resulting standing rule in `CLAUDE.md`; keep the comparison
+notes out of it.
+
+  </Track>
+  <Track platform="codex">
+
+Capture repeated Codex requests before creating a skill:
+
+```bash
+cd your-project
+mkdir -p .codex
+touch AGENTS.md .codex/repeated-workflows.md
+```
+
+Record the last three similar requests and underline the steps that did not change. Later you
+will turn only those invariant steps into a Codex skill, while the task-specific inputs remain
+in the request. Keep the resulting standing rule in `AGENTS.md`; keep the comparison notes out
+of it.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+A skill can normalize powerful actions by making them easy to invoke. Keep a destructive or
+networked operation out of a general-purpose skill unless its trigger, target, approval point,
+and verification are explicit. Reuse is not permission.
+</SecurityNote>
+
+## Practical Example
+
+You have asked for a pull-request review three times. Each request changes the PR, but the
+procedure stays stable:
+
+```text
+Read the issue. Inspect the changed files and their tests. Find regressions, not style nits.
+Report each finding with file, line, impact, and evidence. Do not edit files.
+```
+
+The changing part — which PR and which issue — stays in the prompt. The stable part becomes a
+review skill whose trigger is "review this PR for regressions." This is not a skill candidate:
+
+```text
+Explain why this particular pagination query is slow.
+```
+
+You may ask it again, but the investigation will depend on a different schema, query plan, and
+load profile. Packaging it now hides the real context behind a generic label.
+
+## Common Failure Mode
+
+**What people do wrong:** they turn a well-written one-off request into a skill immediately.
+
+**Why it fails:** they have not learned which steps are stable, so the skill either bakes in
+accidental details or has a trigger broad enough to fire on unrelated work.
+
+**How to avoid it:** wait for three close repetitions. Compare them, extract only the invariant
+procedure, and write a trigger that names the job and its boundary.
+
+## Practice
+
+**Setup:** use a project where you have completed at least three comparable agent-assisted tasks
+or can recover three from issues, commits, or terminal history.
+
+**Task:**
+
+1. Write the three requests side by side.
+2. Mark the goal, inputs, steps, and verification in each.
+3. Circle only the steps and verification that repeat unchanged.
+4. Draft a one-sentence trigger for that common procedure.
+5. Reject it as a skill candidate if the trigger would match more than one unrelated workflow.
+
+**Success criteria:** you can state what remains in the prompt and what the future skill owns,
+without using the word "context" as a substitute for either.
+
+**Stretch goal:** remove one existing skill whose procedure you no longer repeat.
+
+## Verification
+
+1. You have made a unique migration request once. Should it be a skill?
+   *No. Keep it as a prompt until a stable procedure actually repeats.*
+
+2. What stays in a request after you create a review skill?
+   *The specific review target, business context, and any exceptional constraints; the skill owns
+the reusable procedure.*
+
+3. Two skills both match "check this API." What is the problem?
+   *Their triggers overlap. Narrow, merge, or delete them so the agent can choose one procedure
+reliably.*
+
+## Key Takeaway
+
+A prompt asks for one outcome; a skill preserves a repeated procedure with a trigger. Use the
+three-times test before you package work, then extract only what stayed invariant across those
+repetitions. Skills pay for themselves through reliable execution, not through their existence.
+The main caution is trigger overlap: a skill that fires at the wrong time is worse than no skill.
+
+## Your Reusable Asset
+
+<ReusableAsset type="framework">
+
+**Prompt-to-Skill Decision Framework**
+
+```text
+Has this workflow occurred three close times?
+  no  → keep it as a prompt
+  yes → are its steps and verification materially the same?
+           no  → keep it as a prompt
+           yes → can you name a narrow trigger and a clear boundary?
+                    no  → refine the workflow; do not package it yet
+                    yes → write a skill
+
+Prompt owns: target, current context, exceptions.
+Skill owns: trigger, stable steps, boundaries, verification.
+```
+
+</ReusableAsset>

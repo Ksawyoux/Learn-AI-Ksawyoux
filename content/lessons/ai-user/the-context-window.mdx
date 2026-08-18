@@ -1,0 +1,245 @@
+---
+lesson_id: the-context-window
+title: The Context Window
+summary: Manage the limited working context an agent uses to answer and act.
+level: 1
+path: ai-user
+duration_minutes: 25
+prerequisites: [how-models-work]
+capabilities_unlocked: [manages-context-budget]
+related_patterns: []
+reusable_asset_type: diagram
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to recognize context overload, reduce a session to
+the evidence that matters, and restart before degraded answers become expensive.
+
+## Why It Matters
+
+The session began well. After an hour of exploring, the agent starts changing files you ruled
+out, repeats questions you answered, and misses the constraint at the top of the conversation.
+You correct it again, which makes the conversation longer, and the next answer is worse.
+
+This is not the agent becoming tired or stubborn. You filled its working space with old plans,
+tool output, file contents, corrections, and competing instructions. The task still exists,
+but it no longer has a clean view of it.
+
+Long sessions feel efficient because the history is already there. They often become expensive
+because history competes with the code and constraints needed for the next decision.
+
+## Mental Model
+
+The context window is the agent's desk for one job. Your task brief, instruction file, open
+files, command output, and conversation all land on that desk. When the desk fills, new papers
+cover old ones or the agent spends attention sorting the pile. Starting a new session with a
+clean brief is not losing work; it is packing only the papers the next worker needs.
+
+## How It Works
+
+Before the model generates a response, the agent assembles a context window: system and tool
+instructions, project instructions, your messages, selected file contents, previous assistant
+messages, and tool results. The exact selection and maximum size vary by product and model,
+but the constraint does not: all of it must fit in a finite budget.
+
+Every addition competes. A long CLAUDE.md or AGENTS.md costs budget on every turn. A recursive
+search that prints thousands of lines costs budget. A file read in full may be useful once and
+irrelevant ten turns later. Your correction thread costs twice: the wrong approach remains
+present while the new instruction must fight it.
+
+Agents manage the window by choosing what to include, summarizing history, or dropping older
+material. None of those mechanisms can preserve information perfectly. A summary is an
+interpretation, not the source. Dropping content can remove the exact exception that made your
+task difficult. This is why degradation is often subtle: the agent still writes fluent code,
+but its choices stop matching the project.
+
+Context engineering is the discipline of spending this budget deliberately. Keep standing
+rules short. Narrow searches before opening files. Ask for targeted command output instead of
+entire logs. At a real decision boundary, start a fresh session with a compact handoff: goal,
+constraints, current state, evidence, and verification command. The tradeoff is restart time
+against continued ambiguity. Restart when you spend more turns repairing shared history than
+you would spend writing that handoff.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+Use Claude Code to make a small handoff before a session grows into an archive:
+
+~~~bash
+cd your-project
+claude
+~~~
+
+Ask before leaving the session:
+
+~~~
+Create a concise handoff for a new Claude Code session. Include the goal, decisions made,
+files changed, unresolved question, exact verification command, and the relevant CLAUDE.md
+rules. Do not include command logs or failed approaches unless they change the next action.
+~~~
+
+Start the next session from the project root and paste the handoff, then ask it to read the
+named files again rather than relying on an old transcript.
+
+  </Track>
+  <Track platform="codex">
+
+Use Codex CLI to write a focused restart brief:
+
+~~~bash
+cd your-project
+codex
+~~~
+
+Ask before leaving the session:
+
+~~~
+Create a concise restart brief for a new Codex session. Include the goal, decisions made,
+files changed, unresolved question, exact verification command, and the relevant AGENTS.md
+rules. Exclude command logs and failed approaches unless they constrain the next action.
+~~~
+
+Open a new Codex session in the same directory, paste the brief, and have it read the named
+files again. This replaces an overloaded transcript with current evidence.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+Context is an exposure boundary. A broad search, a pasted production log, or an entire local
+configuration file can place secrets and customer data in the agent session even if the task
+does not need them. Narrow the command and redact values; a variable name such as
+PAYMENTS_API_TOKEN is enough to explain how configuration works.
+</SecurityNote>
+
+## Practical Example
+
+You are tracing why the invoice import retries forever. The session now contains an old
+architecture discussion, five failed SQL queries, an entire 8,000-line log, three alternate
+fixes, and a correction that says "do not change retry policy."
+
+The agent proposes changing the retry policy. That is not surprising: the constraint is one
+sentence among a pile of more recent retry-related text.
+
+Create this restart brief instead:
+
+~~~
+Goal: stop invoice imports from retrying after a permanent validation error.
+
+Constraints:
+- Do not change retry counts or the queue configuration.
+- Keep the public ImportFailed event shape unchanged.
+
+Evidence:
+- src/imports/worker.ts classifies errors before scheduling a retry.
+- src/imports/errors.ts has PermanentImportError but it is not recognized by worker.ts.
+- The failing test is tests/imports/worker.test.ts, "does not retry permanent errors".
+
+Current state:
+- No files changed.
+- The test fails because PermanentImportError reaches scheduleRetry.
+
+Next action:
+Update the worker's classification path, add only the regression assertion needed, then run:
+pnpm vitest tests/imports/worker.test.ts
+~~~
+
+This uses a few hundred useful tokens instead of asking a new agent to recover one rule from
+a conversation designed around several abandoned theories. It also preserves the decision not
+to change policy, which is the fact most likely to be lost in a broad retry discussion.
+
+## Common Failure Mode
+
+**What people do wrong:** they keep correcting an increasingly long session because starting
+over feels like throwing away progress.
+
+**Why it fails:** each correction preserves the mistaken route as context and adds another
+instruction beside it. Summaries and recency can obscure the actual constraint, so the agent
+keeps producing locally sensible but globally wrong work.
+
+**How to avoid it:** stop at a decision boundary, write a short handoff with current evidence,
+and open a new session. Keep source files and verification commands in the brief; discard
+logs, speculative plans, and explanations of routes you rejected.
+
+## Practice
+
+**Setup:** choose an active task in your own project that has produced at least one failed
+command, changed direction, or accumulated a long conversation.
+
+**Task:**
+
+1. List the current goal, constraints, files that matter, and exact command that will verify
+   the next change.
+2. Identify three pieces of session history that no longer change the next action.
+3. Ask your current agent to produce a restart brief, then edit it until it fits on one screen.
+4. Start a fresh session and give it only the brief.
+5. Have the new session read the named files and state the next action before it edits.
+
+**Success criteria:** the new agent can describe the task and its constraint without seeing
+the old conversation, and it does not need the discarded material to take the next step.
+
+**Stretch goal:** replace one recurring broad command with a narrow command that returns only
+the lines, test, or configuration field the next decision needs.
+
+## Verification
+
+1. A session starts repeating a constraint you already corrected. What is the first useful
+   response?
+   *Write a compact handoff and restart. More corrective discussion increases the competing
+   context instead of restoring a clean view of the task.*
+
+2. Why can a giant command log make a later code change worse even when the log is relevant?
+   *It consumes limited context and can crowd out the code, constraints, and current evidence
+   needed to choose the change.*
+
+3. What must a restart brief include to preserve useful work?
+   *The goal, constraints, current state, named evidence, unresolved question if any, and the
+   exact verification command. It should omit history that does not alter the next action.*
+
+## Key Takeaway
+
+Context is a finite working budget shared by instructions, conversation history, file contents,
+and tool output. Long sessions degrade when irrelevant history competes with the current task,
+not because the model develops memory. Keep the evidence narrow, and restart with a clean brief
+when repairing the transcript costs more than preserving its useful state.
+
+## Your Reusable Asset
+
+<ReusableAsset type="diagram">
+
+**Context Window Budget**
+
+~~~
++------------------------------------------------------------------+
+|                         CONTEXT WINDOW                           |
+|                                                                  |
+|  System and tool rules        always present                     |
+|  Project rules                CLAUDE.md or AGENTS.md             |
+|  Your current request         goal and constraints               |
+|  Conversation history         old decisions and corrections      |
+|  Files read                   code and configuration             |
+|  Tool output                  searches, tests, logs              |
+|  Model response so far        its own plan and edits             |
+|                                                                  |
+|  Everything competes for one finite budget.                      |
++------------------------------------------------------------------+
+             | keep: source of truth, active constraint
+             | cut: logs, duplicates, abandoned approaches
+             v
++------------------------------------------------------------------+
+| RESTART BRIEF: goal | constraints | current state | named files  |
+|                unresolved question | verification command        |
++------------------------------------------------------------------+
+~~~
+
+**How to use it:** when a session becomes hard to steer, label each piece of context keep or
+cut. Put the kept material in a restart brief and open a new session.
+
+**Customize by:** adding your project’s recurring evidence, such as a staging URL name, test
+command, or migration check. Do not add secret values.
+
+</ReusableAsset>
