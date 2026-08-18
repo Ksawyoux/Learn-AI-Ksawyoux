@@ -42,12 +42,18 @@
   }
 }
 
+/*
+ * Three columns rather than a flex row: the outer two are sized from their
+ * content and the nav takes the middle, so it sits on the page's centre line
+ * regardless of how wide the wordmark or the actions grow.
+ */
 .site-header-inner {
   height: 100%;
   padding-inline: var(--space-6);
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-4);
 }
 
 .wordmark {
@@ -60,15 +66,20 @@
 
 .site-nav {
   display: flex;
-  gap: var(--space-2);
+  justify-content: center;
+  gap: var(--space-1);
 }
 
 .site-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   font-size: 14px;
   color: var(--text-muted);
   text-decoration: none;
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
+  white-space: nowrap;
   transition: color 140ms ease, background-color 140ms ease;
 }
 
@@ -78,14 +89,33 @@
 }
 
 .site-nav-link.is-current {
-  color: var(--accent);
-  background: var(--accent-surface);
+  color: var(--text);
+  font-weight: 550;
+}
+
+/* The dot holds its space in every state, so switching sections does not
+   shift the labels sideways. */
+.site-nav-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--accent);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.site-nav-link.is-current .site-nav-dot {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .site-header-actions {
-  margin-left: auto;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-2);
 }
 
@@ -669,9 +699,17 @@
 }
 
 @media (max-width: 999px) {
+  /*
+   * The drawer trigger is fixed at the left edge, so the wordmark needs to
+   * clear it. That clearance belongs on the wordmark, not on the header's
+   * padding: asymmetric padding shifts the whole grid and pushes the centred
+   * nav off the page's centre line by half the difference.
+   */
   .site-header-inner {
-    padding-left: 52px;
     gap: var(--space-4);
+  }
+  .site-header-inner > .wordmark {
+    padding-left: 28px;
   }
   .lesson {
     padding: var(--space-8) var(--space-4) var(--space-16);
