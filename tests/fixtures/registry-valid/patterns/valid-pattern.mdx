@@ -1,0 +1,63 @@
+---
+pattern_id: valid-pattern
+name: A Valid Pattern
+summary: Demonstrates a pattern card that satisfies every structural rule.
+category: safety
+complexity: beginner
+related_level: 1
+combines_with: []
+alternatives: []
+status: published
+---
+
+## Problem
+You need a gate.
+
+## Context
+Arises when actions are irreversible.
+
+## Solution Architecture
+A checkpoint before execution.
+
+## When To Use
+When an action cannot be undone.
+
+## When Not To Use
+When the action is read-only.
+
+## Implementation Components
+Inputs, outputs, and a decision record.
+
+## Execution Flow
+Agent proposes, human approves, agent acts.
+
+## Failure Modes
+Approval fatigue causes rubber-stamping.
+
+## Security Considerations
+The gate is the audit boundary.
+
+## Evaluation Method
+Measure the rejection rate.
+
+## Minimal Implementation
+A confirm prompt with a recorded answer.
+
+## Implementation Notes
+
+<PlatformTabs>
+  <Track platform="claude">Use a permission hook.</Track>
+  <Track platform="codex">Use an approval policy.</Track>
+</PlatformTabs>
+
+## Variations
+Batch approval versus per-action approval.
+
+## Related Patterns
+Guardrails, Audit Logging.
+
+## Real-World Examples
+Deployment gates and payment confirmations.
+
+## References
+See the security lessons in Path 2.
