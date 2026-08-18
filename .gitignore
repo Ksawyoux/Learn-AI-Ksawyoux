@@ -38,3 +38,6 @@ blob-report/
 .superpowers/
 .playwright-mcp/
 .claude/settings.local.json
+
+# Local design-hook cache
+.impeccable/hook.cache.json

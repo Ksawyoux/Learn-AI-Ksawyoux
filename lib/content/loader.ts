@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join, relative } from "node:path"
 import matter from "gray-matter"
+import { parseDiagramSpec, type DiagramDoc } from "./assets"
 import {
   analyzeBody,
   LESSON_REQUIRED_SECTIONS,
@@ -111,14 +112,94 @@ function mdxFilesIn(dir: string): string[] {
   return files.sort()
 }
 
+function jsonFilesIn(dir: string): string[] {
+  let entries: string[]
+  try {
+    entries = readdirSync(dir)
+  } catch {
+    return []
+  }
+
+  const files: string[] = []
+  for (const entry of entries) {
+    const full = join(dir, entry)
+    if (statSync(full).isDirectory()) {
+      files.push(...jsonFilesIn(full))
+    } else if (entry.endsWith(".json")) {
+      files.push(full)
+    }
+  }
+  return files.sort()
+}
+
+function loadDiagrams(contentRoot: string): {
+  diagrams: DiagramDoc[]
+  issues: ContentIssue[]
+} {
+  const diagrams: DiagramDoc[] = []
+  const issues: ContentIssue[] = []
+
+  for (const filePath of jsonFilesIn(join(contentRoot, "assets", "diagrams"))) {
+    const rel = relative(contentRoot, filePath)
+    let raw: unknown
+    try {
+      raw = JSON.parse(readFileSync(filePath, "utf8")) as unknown
+    } catch (error) {
+      issues.push({
+        file: rel,
+        message: `invalid JSON: ${error instanceof Error ? error.message : "could not parse file"}`,
+      })
+      continue
+    }
+
+    const parsed = parseDiagramSpec(raw, rel)
+    issues.push(...parsed.issues)
+    if (parsed.data) diagrams.push({ filePath: rel, spec: parsed.data })
+  }
+
+  const ids = new Map<string, DiagramDoc>()
+  for (const diagram of diagrams) {
+    const previous = ids.get(diagram.spec.id)
+    if (previous) {
+      issues.push({
+        file: diagram.filePath,
+        field: "id",
+        message: `duplicate diagram id "${diagram.spec.id}" also defined in ${previous.filePath}`,
+      })
+    } else {
+      ids.set(diagram.spec.id, diagram)
+    }
+  }
+
+  return { diagrams, issues }
+}
+
+function validateDiagramReferences(
+  facts: BodyFacts,
+  diagramIds: ReadonlySet<string>,
+  file: string,
+): ContentIssue[] {
+  return facts.diagramIds
+    .filter((id) => !diagramIds.has(id))
+    .map((id) => ({
+      file,
+      field: "body",
+      message: `<Diagram id="${id}"> does not resolve to a diagram spec`,
+    }))
+}
+
 export function loadContent(contentRoot: string): {
   lessons: LessonDoc[]
   patterns: PatternDoc[]
+  diagrams: DiagramDoc[]
   issues: ContentIssue[]
 } {
   const lessons: LessonDoc[] = []
   const patterns: PatternDoc[] = []
-  const issues: ContentIssue[] = []
+  const loadedDiagrams = loadDiagrams(contentRoot)
+  const diagrams = loadedDiagrams.diagrams
+  const issues: ContentIssue[] = [...loadedDiagrams.issues]
+  const diagramIds = new Set(diagrams.map((diagram) => diagram.spec.id))
 
   for (const filePath of mdxFilesIn(join(contentRoot, "lessons"))) {
     const rel = relative(contentRoot, filePath)
@@ -130,8 +211,15 @@ export function loadContent(contentRoot: string): {
     issues.push(...frontmatterIssues)
     if (!data) continue
 
-    issues.push(...validateLessonBody(analyzeBody(parsed.content), data, rel))
-    lessons.push({ filePath: rel, frontmatter: data, body: parsed.content })
+    const facts = analyzeBody(parsed.content)
+    issues.push(...validateLessonBody(facts, data, rel))
+    issues.push(...validateDiagramReferences(facts, diagramIds, rel))
+    lessons.push({
+      filePath: rel,
+      frontmatter: data,
+      body: parsed.content,
+      reusableAssetSource: facts.reusableAssetSources[0],
+    })
   }
 
   for (const filePath of mdxFilesIn(join(contentRoot, "patterns"))) {
@@ -148,5 +236,20 @@ export function loadContent(contentRoot: string): {
     patterns.push({ filePath: rel, frontmatter: data, body: parsed.content })
   }
 
-  return { lessons, patterns, issues }
+  const publishedDiagramIds = new Set(
+    lessons
+      .filter((lesson) => lesson.frontmatter.status === "published")
+      .flatMap((lesson) => analyzeBody(lesson.body).diagramIds),
+  )
+  for (const diagram of diagrams) {
+    if (!publishedDiagramIds.has(diagram.spec.id)) {
+      issues.push({
+        file: diagram.filePath,
+        field: "id",
+        message: `diagram spec "${diagram.spec.id}" is not referenced by a published lesson`,
+      })
+    }
+  }
+
+  return { lessons, patterns, diagrams, issues }
 }

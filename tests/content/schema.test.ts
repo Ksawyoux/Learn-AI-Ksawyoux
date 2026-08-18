@@ -37,6 +37,20 @@ describe("parseLessonFrontmatter", () => {
     expect(result.data?.lesson_id).toBe("first-instruction-file")
   })
 
+  it("accepts the new lesson path and asset types", () => {
+    const result = parseLessonFrontmatter(
+      {
+        ...validLesson,
+        path: "agentic-system-design",
+        reusable_asset_type: "decision-record",
+      },
+      "agentic.mdx",
+    )
+    expect(result.issues).toEqual([])
+    expect(result.data?.path).toBe("agentic-system-design")
+    expect(result.data?.reusable_asset_type).toBe("decision-record")
+  })
+
   it("defaults optional array fields to empty arrays", () => {
     const { related_patterns, prerequisites, ...rest } = validLesson
     const result = parseLessonFrontmatter(rest, "a.mdx")

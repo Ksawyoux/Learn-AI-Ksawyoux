@@ -10,6 +10,7 @@ const PATH_LABELS: Record<LessonPath, string> = {
   orientation: "Orientation",
   "ai-user": "AI User",
   "ai-operator": "AI Operator",
+  "agentic-system-design": "Agentic System Design",
 }
 
 /**

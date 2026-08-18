@@ -1,0 +1,9 @@
+{
+  "id": "fixture-diagram",
+  "title": "A fixture diagram",
+  "description": "A diagram used to verify registry exposure.",
+  "viewBox": [0, 0, 320, 160],
+  "bands": [],
+  "nodes": [],
+  "edges": []
+}

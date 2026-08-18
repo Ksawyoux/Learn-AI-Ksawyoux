@@ -1,6 +1,10 @@
 import { ChevronRightIcon } from "@/components/ui/Icon"
 import { getRegistry, lessonHref } from "@/lib/content/registry"
-import { LESSON_PATHS, type LessonPath } from "@/lib/content/types"
+import {
+  LESSON_PATHS,
+  type LessonPath,
+  type ReusableAssetType,
+} from "@/lib/content/types"
 
 export const metadata = {
   title: "Curriculum — Learn It",
@@ -24,9 +28,14 @@ const PATH_COPY: Record<LessonPath, { label: string; blurb: string }> = {
     blurb:
       "Configure a workspace an agent can work inside repeatedly, and safely enough to leave running.",
   },
+  "agentic-system-design": {
+    label: "Agentic System Design",
+    blurb:
+      "Compose the patterns into systems: chain, route, parallelise, and critique work an agent does on your behalf.",
+  },
 }
 
-const ASSET_LABELS: Record<string, string> = {
+const ASSET_LABELS: Record<ReusableAssetType, string> = {
   template: "Template",
   config: "Config",
   skill: "Skill",
@@ -35,6 +44,10 @@ const ASSET_LABELS: Record<string, string> = {
   checklist: "Checklist",
   rubric: "Rubric",
   framework: "Framework",
+  architecture: "Architecture",
+  "threat-model": "Threat model",
+  "eval-harness": "Eval harness",
+  "decision-record": "Decision record",
 }
 
 export default function CurriculumPage() {

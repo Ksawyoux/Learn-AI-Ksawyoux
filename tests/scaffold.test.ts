@@ -10,11 +10,29 @@ describe("content constants", () => {
     expect(PLATFORMS).toEqual(["claude", "codex"])
   })
 
-  it("defines the MVP lesson paths only", () => {
-    expect(LESSON_PATHS).toEqual(["orientation", "ai-user", "ai-operator"])
+  it("defines the supported lesson paths in curriculum order", () => {
+    expect(LESSON_PATHS).toEqual([
+      "orientation",
+      "ai-user",
+      "ai-operator",
+      "agentic-system-design",
+    ])
   })
 
-  it("defines all eight reusable asset types", () => {
-    expect(REUSABLE_ASSET_TYPES).toHaveLength(8)
+  it("defines all twelve reusable asset types", () => {
+    expect(REUSABLE_ASSET_TYPES).toEqual([
+      "template",
+      "config",
+      "skill",
+      "snippet",
+      "diagram",
+      "checklist",
+      "rubric",
+      "framework",
+      "architecture",
+      "threat-model",
+      "eval-harness",
+      "decision-record",
+    ])
   })
 })

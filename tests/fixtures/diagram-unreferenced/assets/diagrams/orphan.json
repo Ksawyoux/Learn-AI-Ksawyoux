@@ -1,0 +1,9 @@
+{
+  "id": "orphan-diagram",
+  "title": "Orphan diagram",
+  "description": "A fixture diagram that is intentionally unreferenced.",
+  "viewBox": [0, 0, 320, 160],
+  "bands": [],
+  "nodes": [],
+  "edges": []
+}

@@ -1,7 +1,12 @@
 export const PLATFORMS = ["claude", "codex"] as const
 export type Platform = (typeof PLATFORMS)[number]
 
-export const LESSON_PATHS = ["orientation", "ai-user", "ai-operator"] as const
+export const LESSON_PATHS = [
+  "orientation",
+  "ai-user",
+  "ai-operator",
+  "agentic-system-design",
+] as const
 export type LessonPath = (typeof LESSON_PATHS)[number]
 
 export const REUSABLE_ASSET_TYPES = [
@@ -13,6 +18,10 @@ export const REUSABLE_ASSET_TYPES = [
   "checklist",
   "rubric",
   "framework",
+  "architecture",
+  "threat-model",
+  "eval-harness",
+  "decision-record",
 ] as const
 export type ReusableAssetType = (typeof REUSABLE_ASSET_TYPES)[number]
 
@@ -67,6 +76,7 @@ export type LessonDoc = {
   filePath: string
   frontmatter: LessonFrontmatter
   body: string
+  reusableAssetSource?: string
 }
 
 export type PatternDoc = {

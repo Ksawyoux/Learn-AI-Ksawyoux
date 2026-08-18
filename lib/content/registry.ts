@@ -1,4 +1,5 @@
 import { join } from "node:path"
+import type { DiagramSpec } from "./assets"
 import { buildGraph, type PrevNext } from "./graph"
 import { loadContent } from "./loader"
 import type {
@@ -32,6 +33,7 @@ export type SearchDoc = {
 export type Registry = {
   lessons: Record<string, LessonDoc>
   patterns: Record<string, PatternDoc>
+  diagrams: Record<string, DiagramSpec>
   pathOrder: Record<LessonPath, string[]>
   prevNext: Record<string, PrevNext>
   searchIndex: SearchDoc[]
@@ -46,7 +48,7 @@ export function patternHref(pattern: PatternDoc): string {
 }
 
 export function buildRegistry(contentRoot: string): Registry {
-  const { lessons, patterns, issues: loadIssues } = loadContent(contentRoot)
+  const { lessons, patterns, diagrams, issues: loadIssues } = loadContent(contentRoot)
   const graph = buildGraph(lessons, patterns)
   const issues = [...loadIssues, ...graph.issues]
 
@@ -63,6 +65,9 @@ export function buildRegistry(contentRoot: string): Registry {
     ),
     patterns: Object.fromEntries(
       publishedPatterns.map((p) => [p.frontmatter.pattern_id, p]),
+    ),
+    diagrams: Object.fromEntries(
+      diagrams.map((diagram) => [diagram.spec.id, diagram.spec]),
     ),
     pathOrder: graph.pathOrder,
     prevNext: graph.prevNext,

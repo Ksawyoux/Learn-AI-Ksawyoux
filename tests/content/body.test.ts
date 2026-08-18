@@ -42,6 +42,15 @@ describe("analyzeBody", () => {
     expect(facts.reusableAssetTypes).toEqual(["template"])
   })
 
+  it("collects diagram references and their raw reusable asset source", () => {
+    const asset = '<ReusableAsset type="architecture">\nA real asset\n</ReusableAsset>'
+    const facts = analyzeBody(
+      `<Diagram id="chain-vs-monolith" />\n\n${asset}`,
+    )
+    expect(facts.diagramIds).toEqual(["chain-vs-monolith"])
+    expect(facts.reusableAssetSources).toEqual([asset])
+  })
+
   it("returns empty facts for an empty body", () => {
     const facts = analyzeBody("")
     expect(facts).toEqual({
@@ -49,6 +58,8 @@ describe("analyzeBody", () => {
       platformTracks: [],
       securityNoteCount: 0,
       reusableAssetTypes: [],
+      diagramIds: [],
+      reusableAssetSources: [],
     })
   })
 })

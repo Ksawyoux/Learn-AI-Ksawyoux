@@ -126,4 +126,20 @@ describe("buildGraph", () => {
     )
     expect(graph.pathOrder.orientation).toEqual(["a"])
   })
+
+  it("orders lessons in the agentic system design path and resolves prev/next", () => {
+    const graph = buildGraph(
+      [
+        lesson("critique", {
+          path: "agentic-system-design",
+          prerequisites: ["chain"],
+        }),
+        lesson("chain", { path: "agentic-system-design" }),
+      ],
+      [],
+    )
+    expect(graph.issues).toEqual([])
+    expect(graph.pathOrder["agentic-system-design"]).toEqual(["chain", "critique"])
+    expect(graph.prevNext.critique).toEqual({ prev: "chain", next: null })
+  })
 })
