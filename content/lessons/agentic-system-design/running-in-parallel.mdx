@@ -1,0 +1,358 @@
+---
+lesson_id: running-in-parallel
+title: Running in Parallel
+summary: Run genuinely independent work concurrently, isolate anything that writes, and define the join before you fan out.
+level: 3
+path: agentic-system-design
+duration_minutes: 30
+prerequisites: [routing-work]
+capabilities_unlocked: [parallelizes-independent-work]
+related_patterns: []
+reusable_asset_type: architecture
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to apply an independence test to a set of tasks, isolate
+the ones that write, define what the join does with partial results, and tell the difference between
+work that is parallel and work that is merely simultaneous.
+
+## Why It Matters
+
+Your chain works and it is slow. Four sources to read, four summaries to produce, one synthesis at the
+end, and every step waits for the one before it — not because it needs the result, but because you
+wrote it as a line. Most of that wall-clock is not computation. It is waiting: on a search, on an API,
+on a file read, on a model that has not started because the previous call has not finished.
+
+The fix is obvious and the failure mode is not. Fan four agents out across your repository and two of
+them edit the same file. Neither is wrong on its own. The result is a file containing half of each
+change, a test suite that fails in a way that matches neither agent's intent, and two logs interleaved
+in one terminal so you cannot tell which agent did what. You have not made the work faster; you have
+made it non-deterministic, and you found out afterwards.
+
+Parallelism is the pattern where the speedup is easy and the correctness is the whole job.
+
+## Mental Model
+
+Concurrency is a claim about dependencies, not about speed.
+
+Two tasks can run at once when neither needs what the other produces and neither touches what the
+other touches. That is the entire test, and it has two halves that people conflate: **data dependency**
+(does B need A's output?) and **shared state** (do A and B write the same thing?). A pair can pass the
+first and fail the second — two agents fixing two unrelated bugs need nothing from each other and will
+still corrupt each other's work if both edit the same import block.
+
+The join is not a formality either. Fan-out is easy; deciding what the synthesis does when three
+branches succeed and one fails is the design.
+
+<Diagram id="fanout-join" caption="The same five tasks run as a line and as a fan-out. Wall-clock becomes the slowest branch rather than the sum — but the pair sharing state has to be isolated or serialised, and the join needs a rule for the branch that failed." />
+
+## How It Works
+
+Start with the independence test, applied to every pair of tasks you intend to run together:
+
+- **Does either task read what the other writes?** If yes, they are sequential. This is the ordering
+  dependency, and no amount of isolation removes it.
+- **Do both tasks write the same file, table, branch, or key?** If yes, they need isolation or they
+  need to be serialised. This is the collision, and it is the one that produces the silent corruption.
+- **Does either need the other's conclusion to decide what to do?** If yes, they are sequential, even
+  when they touch nothing in common.
+
+Only a pair that clears all three is parallelisable. Everything else is a race you have not noticed
+yet.
+
+**Where the gain actually comes from.** Fan-out helps most when work is latency-bound — waiting on
+searches, APIs, file reads, model calls. Five reads that each take four seconds take four seconds
+together instead of twenty. Where work is compute-bound, or where all branches contend for the same
+rate limit, you are re-dividing a fixed resource and the total barely moves. Measure the shape before
+you build for it: if the slowest branch is 80% of the sequential time, parallelising buys you 20% and
+costs you every correctness problem below.
+
+**Isolation for anything that writes.** Readers need nothing; any number of agents can read the same
+files safely. Writers need their own workspace, and for repository work that means a git worktree per
+agent — a real checkout, its own branch, its own index. The cost is real (disk, setup time), so pay it
+only for branches that write. A fan-out where three branches read and one writes needs exactly one
+worktree.
+
+**The join is where the design lives.** Three questions, decided before you fan out:
+
+- **Barrier or stream?** A barrier waits for every branch before anything downstream starts. It is
+  correct when the synthesis genuinely needs all results — deduplicating across the full set, or
+  early-exiting when the total is zero. It is wasteful otherwise: the fastest branch sits idle waiting
+  for the slowest. If each branch's result can be processed on its own, pipeline it instead.
+- **What happens to a failed branch?** Three honest answers: drop it and say so, fail the whole
+  operation, or retry it once and then drop it. The dishonest answer is the default one — synthesise
+  from what came back and never mention that a branch is missing. That produces a confident summary of
+  three sources that claims to be a summary of four.
+- **Who commits?** The join, not the branches. Branches produce candidate work; the join reviews it as
+  a set and lands it once. Four agents each committing to the same branch is four chances to land a
+  half-finished state.
+
+**Attribution.** Parallel logs interleave, and an interleaved log is a log you cannot read. Give each
+branch an identity and require it in every line it emits, or write each branch's output to its own
+file. You will need this the first time one branch is wrong.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+Fan out only after the independence test, and isolate the writers. For repository work, a worktree per
+writing branch is the isolation:
+
+~~~bash
+cd your-project
+git worktree add ../work-auth -b fix/auth-timeout
+git worktree add ../work-imports -b fix/import-retry
+~~~
+
+Two agents, two checkouts, two branches. They cannot collide because they do not share a working tree.
+
+Write the fan-out as a skill so the independence test and the join rule are part of the procedure
+rather than something you remember:
+
+~~~bash
+mkdir -p .claude/skills/fanout
+$EDITOR .claude/skills/fanout/SKILL.md
+~~~
+
+~~~
+Before running tasks concurrently, apply the independence test to every
+pair. Print the table before starting any work.
+
+| pair | reads other's output? | writes same path? | verdict |
+
+Any pair with a yes runs sequentially, or the writer gets its own
+worktree. Do not proceed until every pair has a verdict.
+
+Then:
+- Give each branch an id (b1, b2, …). Every line it emits starts with
+  that id.
+- Each branch writes its result to .fanout/<id>.json and nothing else.
+- Do not commit from a branch. The join commits.
+
+Join rule: wait for all branches. Report every branch that failed by id
+and what it was doing. Never synthesise silently over a missing branch —
+if a branch is absent, the synthesis says so in its first line.
+~~~
+
+Run it against work you have already sized:
+
+~~~bash
+claude
+~~~
+
+~~~
+Use the fanout skill. Tasks: (1) update the auth timeout in
+src/auth/session.ts, (2) fix retry classification in
+src/imports/worker.ts, (3) read the last 200 lines of deploy.log and
+extract the error codes. Show me the independence table before you
+start anything.
+~~~
+
+Tasks 1 and 2 write different files, so they pass. Task 3 only reads, so it needs no worktree. If the
+table comes back without a verdict per pair, stop — the skill is being skipped.
+
+  </Track>
+  <Track platform="codex">
+
+Same isolation, expressed as a standing rule. Put the independence test in `AGENTS.md` so it applies
+whenever concurrency comes up:
+
+~~~bash
+cd your-project
+$EDITOR AGENTS.md
+~~~
+
+~~~
+## Running work concurrently
+
+Before running anything in parallel, produce the independence table:
+for every pair of tasks, does either read the other's output, and do
+both write the same path? Any yes means sequential, or the writer runs
+in its own worktree.
+
+- Readers need no isolation.
+- Writers get a worktree: git worktree add ../work-<id> -b <branch>
+- Each branch writes only to .fanout/<id>.json.
+- Branches never commit. The join commits once, after review.
+- A failed branch is reported by id. Never synthesise over a missing
+  branch without saying it is missing.
+~~~
+
+Set the worktrees up before dispatching:
+
+~~~bash
+git worktree add ../work-auth -b fix/auth-timeout
+git worktree add ../work-imports -b fix/import-retry
+~~~
+
+Then run, requiring the table first:
+
+~~~bash
+codex
+~~~
+
+~~~
+Follow the concurrency rules in AGENTS.md. Tasks: (1) auth timeout in
+src/auth/session.ts, (2) retry classification in
+src/imports/worker.ts, (3) extract error codes from the last 200 lines
+of deploy.log. Print the independence table and stop before executing
+so I can check the verdicts.
+~~~
+
+A standing rule is cheaper to set up than a named skill and easier to skip under time pressure, which
+is exactly when concurrency bugs get written. Ask for the table explicitly whenever branches will
+write.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+Parallelism multiplies blast radius. One agent with write access is one chance to write the wrong
+thing; four agents with write access are four chances, taken simultaneously, with interleaved logs
+that make it hard to establish afterwards which one did it. If a prompt injection lands in one branch,
+it now executes alongside three other agents whose output will be synthesised together — and the join
+is the point where a poisoned branch's content gets treated as a peer of the honest ones.
+
+Scope each branch to its own job rather than granting the union: the branch reading a log needs no
+write access at all, and the branch editing one file needs no access to the others. Isolate every
+writer in its own worktree so a compromised or confused branch cannot reach another's work. Require
+branch identity on every emitted line, so attribution survives interleaving. And keep the commit in
+the join, reviewed once as a set — four agents committing independently is four unreviewed write paths
+running at the same time.
+</SecurityNote>
+
+## Practical Example
+
+An agent researching a dependency upgrade, run as a line: read the changelog, read the migration
+guide, search the repository for the deprecated APIs, check the lockfile for transitive conflicts,
+then write the upgrade plan. Five steps, four of which are pure reads, each waiting on the one before
+it. Two minutes, almost all of it waiting.
+
+The independence table:
+
+| Pair | Reads other's output? | Writes same path? | Verdict |
+|---|---|---|---|
+| changelog / migration guide | no | no (both read-only) | parallel |
+| changelog / repo search | no | no | parallel |
+| repo search / lockfile check | no | no | parallel |
+| any read / upgrade plan | **yes** — the plan needs all four | no | sequential |
+
+Four reads fan out, the plan joins them. Wall-clock drops to the slowest read plus the plan, because
+the four reads were never dependent — they were just written in a line.
+
+Now change one task: instead of searching for deprecated APIs, *fix* them, while another branch
+updates the lockfile. Both write. `package-lock.json` and the source files are different paths, so the
+table says parallel — but both branches will run the test suite, and the test run of a branch with
+half the upgrade applied fails for reasons that belong to the other branch. That is the third
+independence question doing its work: neither needs the other's output, but each needs the other's
+*state* to interpret its own results. They serialise, or they run in separate worktrees and the join
+runs the tests once, on the merged result.
+
+## Common Failure Mode
+
+**What people do wrong:** they parallelise by task count rather than by dependency, and discover the
+shared state at the merge.
+
+**Why it fails:** "these are four separate tasks" is a statement about how you described the work, not
+about what it touches. Two agents fixing two unrelated bugs in the same module share an import block, a
+test file, and a lockfile. The corruption is silent because both edits succeeded — nothing errored,
+the file simply now contains an interleaving neither agent intended, and the failing test points at
+neither.
+
+**How to avoid it:** run the independence test on pairs before dispatching, and treat the second
+question — do both write the same path — as the binding one. Where the answer is yes and you still
+want concurrency, isolate with a worktree per writer and let the join do the merge as a reviewed step.
+Never let branches merge themselves.
+
+## Practice
+
+**Setup:** take a workflow of five or more steps you currently run sequentially, where at least two
+steps write something.
+
+**Task:**
+
+1. Write out every pair and answer the three independence questions for each. Keep the table.
+2. Classify each task as reader or writer. Count the writers.
+3. Set up one worktree per writer. Confirm each is on its own branch.
+4. Define the join before running anything: barrier or stream, what happens to a failed branch, and
+   who commits.
+5. Run it. Require every branch to prefix its output with its id.
+6. Kill one branch mid-run and confirm the join reports it as missing rather than synthesising over
+   the gap.
+
+**Success criteria:** every pair has a recorded verdict; every writer has its own worktree; the join
+names the killed branch in step 6 instead of quietly producing a result.
+
+**Stretch goal:** measure it. Time the sequential run and the parallel run, and compute what the
+speedup actually was. If the slowest branch dominates, you have bought correctness risk for a few
+percent, and the honest move is to go back to the line.
+
+## Verification
+
+1. Two tasks need nothing from each other. Is that enough to run them concurrently?
+   *No. That is only the data-dependency half. They must also not write the same path, and neither
+   may need the other's state to interpret its own result.*
+
+2. When is a barrier the right join, and when is it waste?
+   *A barrier is right when the synthesis needs the full set — deduplication across all results, or an
+   early exit on zero. It is waste when each result can be handled on its own, because the fastest
+   branch then idles until the slowest finishes.*
+
+3. Why should branches not commit?
+   *Each commit is an unreviewed write path, and concurrent commits can land a half-finished combined
+   state. The join reviews the set once and lands it once.*
+
+4. Your parallel run is 8% faster than the sequential one. What does that tell you?
+   *That one branch dominates the wall-clock. You have taken on isolation, attribution, and partial-
+   failure complexity for very little — the sequential version is probably the better system.*
+
+## Key Takeaway
+
+Concurrency is a claim about dependencies, and the claim has to be checked pairwise before it is
+acted on: neither task reads the other's output, neither writes what the other writes, neither needs
+the other's state to interpret its own. Readers are free; every writer needs isolation, which for
+repository work means its own worktree. Design the join before the fan-out — barrier or stream, what a
+failed branch does to the result, and who commits — because the join is where a partial result either
+gets reported or gets silently smoothed over. And measure the speedup: if the slowest branch dominates,
+the line you replaced was the better system.
+
+## Your Reusable Asset
+
+<ReusableAsset type="architecture">
+
+**Fan-out Spec**
+
+**1. Independence table** — one row per pair. No dispatch until every row has a verdict.
+
+| Pair | Reads other's output? | Writes same path? | Needs other's state? | Verdict |
+|---|---|---|---|---|
+| | | | | parallel / sequential / isolate |
+| | | | | |
+
+**2. Branch register**
+
+| Id | Task | Reader or writer | Isolation | Capability | Output path |
+|---|---|---|---|---|---|
+| b1 | | | none / worktree `___` | | `.fanout/b1.json` |
+| b2 | | | | | |
+
+**3. Join**
+
+- Shape: **barrier** (the synthesis needs all results because `___`) / **stream** (each result stands
+  alone).
+- Failed branch: **drop and report by id** / **fail the whole operation** / **retry once, then drop
+  and report**. Never synthesise silently.
+- Commits: the join, after review. Branches never commit.
+- Attribution: every line carries its branch id.
+
+**4. Is it worth it**
+
+- Sequential wall-clock: `___`
+- Slowest single branch: `___`
+- Expected speedup: `___`. Under about 25%, prefer the sequential version — the correctness surface
+  is not free.
+
+</ReusableAsset>

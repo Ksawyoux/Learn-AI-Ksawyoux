@@ -1,0 +1,104 @@
+{
+  "id": "routing-mechanisms",
+  "title": "Four ways to decide the same question",
+  "description": "One incoming request fans out to four candidate routing mechanisms shown side by side: a rule, which is free and deterministic; an embedding comparison, which is semantic but opaque when wrong; a model call, which is flexible but costs latency and tokens per decision and is non-deterministic; and a trained classifier, which is fast in domain but needs labelled data. All four feed a dispatch bus that leads to scoped handlers and, at the right, a fallback that clarifies and stops. The fallback is marked as the least-privileged destination, because the input nobody could classify is the input that should reach the handler where the least can go wrong.",
+  "viewBox": [0, 0, 640, 316],
+  "bands": [
+    { "label": "ONE REQUEST", "y": 16 },
+    { "label": "MECHANISM — PICK THE CHEAPEST THAT SEPARATES THE BRANCHES", "y": 100 },
+    { "label": "DESTINATION — EACH GRANTS ITS OWN CAPABILITY", "y": 218 }
+  ],
+  "nodes": [
+    {
+      "id": "request",
+      "x": 170,
+      "y": 34,
+      "w": 300,
+      "h": 48,
+      "title": "Incoming request",
+      "sub": "which handler is allowed to run?",
+      "tone": "accent"
+    },
+    {
+      "id": "rule",
+      "x": 12,
+      "y": 118,
+      "w": 148,
+      "h": 62,
+      "title": "Rule",
+      "sub": "free · testable",
+      "tone": "default"
+    },
+    {
+      "id": "embedding",
+      "x": 168,
+      "y": 118,
+      "w": 148,
+      "h": 62,
+      "title": "Embedding",
+      "sub": "semantic · opaque",
+      "tone": "default"
+    },
+    {
+      "id": "model",
+      "x": 324,
+      "y": 118,
+      "w": 148,
+      "h": 62,
+      "title": "Model call",
+      "sub": "flexible · not free",
+      "tone": "default"
+    },
+    {
+      "id": "classifier",
+      "x": 480,
+      "y": 118,
+      "w": 148,
+      "h": 62,
+      "title": "Classifier",
+      "sub": "fast · needs labels",
+      "tone": "default"
+    },
+    {
+      "id": "handler-a",
+      "x": 12,
+      "y": 236,
+      "w": 196,
+      "h": 56,
+      "title": "Handler",
+      "sub": "read-only, scoped tools",
+      "tone": "default"
+    },
+    {
+      "id": "handler-b",
+      "x": 222,
+      "y": 236,
+      "w": 196,
+      "h": 56,
+      "title": "Handler + approval gate",
+      "sub": "the gate lives here",
+      "tone": "default"
+    },
+    {
+      "id": "fallback",
+      "x": 432,
+      "y": 236,
+      "w": 196,
+      "h": 56,
+      "title": "Clarify and stop",
+      "sub": "least privilege, asks first",
+      "tone": "accent"
+    }
+  ],
+  "edges": [
+    {
+      "d": "M320 82 V 100 M86 100 H 554 M86 100 V 118 M242 100 V 118 M398 100 V 118 M554 100 V 118",
+      "tone": "default"
+    },
+    {
+      "d": "M86 180 V 210 M242 180 V 210 M398 180 V 210 M554 180 V 210 M86 210 H 554 M110 210 V 236 M320 210 V 236",
+      "tone": "default"
+    },
+    { "d": "M530 210 V 236", "tone": "dashed" }
+  ]
+}

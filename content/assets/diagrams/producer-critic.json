@@ -1,0 +1,92 @@
+{
+  "id": "producer-critic",
+  "title": "The critique loop, with the two roles held apart",
+  "description": "The Producer makes the artifact and hands over the artifact and the original requirement, but not its own reasoning. A separate Critic, running in a fresh session with a different persona, reads that handover alongside objective signals — the test suite, the type checker, the linter, and the diff against the brief — and emits a structured verdict giving a pass or fail, evidence, and a requested change per criterion. Applying the verdict is a separate reviewed step; the Critic never edits. A dashed return edge closes the loop back to the Producer and carries the cap: two rounds, after which surviving objections are escalated rather than iterated away.",
+  "viewBox": [0, 0, 640, 384],
+  "bands": [
+    { "label": "PRODUCE", "y": 16 },
+    { "label": "CRITIQUE — FRESH SESSION, NO ACCESS TO THE REASONING", "y": 118 },
+    { "label": "DECIDE", "y": 228 }
+  ],
+  "nodes": [
+    {
+      "id": "producer",
+      "x": 20,
+      "y": 34,
+      "w": 268,
+      "h": 60,
+      "title": "Producer",
+      "sub": "one job: make the artifact",
+      "tone": "default"
+    },
+    {
+      "id": "handover",
+      "x": 352,
+      "y": 34,
+      "w": 276,
+      "h": 60,
+      "title": "Artifact + requirement",
+      "sub": "handed over without the reasoning",
+      "tone": "accent"
+    },
+    {
+      "id": "signals",
+      "x": 20,
+      "y": 136,
+      "w": 268,
+      "h": 64,
+      "title": "Signals",
+      "sub": "tests · types · lint · diff vs brief",
+      "tone": "sunken"
+    },
+    {
+      "id": "critic",
+      "x": 352,
+      "y": 136,
+      "w": 276,
+      "h": 64,
+      "title": "Critic",
+      "sub": "different persona · finds, never fixes",
+      "tone": "default"
+    },
+    {
+      "id": "apply",
+      "x": 20,
+      "y": 246,
+      "w": 268,
+      "h": 60,
+      "title": "Apply — a separate reviewed step",
+      "sub": "the critic holds no write access",
+      "tone": "default"
+    },
+    {
+      "id": "verdict",
+      "x": 352,
+      "y": 246,
+      "w": 276,
+      "h": 60,
+      "title": "Structured verdict",
+      "sub": "per criterion: pass · evidence · the ask",
+      "tone": "default"
+    },
+    {
+      "id": "cap",
+      "x": 20,
+      "y": 322,
+      "w": 608,
+      "h": 44,
+      "title": "Loop cap: two rounds",
+      "sub": "then escalate with what survives — never “until the critic is happy”",
+      "tone": "accent"
+    }
+  ],
+  "edges": [
+    { "d": "M288 64 H 352", "tone": "default" },
+    { "d": "M490 94 V 136", "tone": "default" },
+    { "d": "M288 168 H 352", "tone": "default" },
+    { "d": "M490 200 V 246", "tone": "default" },
+    { "d": "M352 276 H 288", "tone": "default" },
+    { "d": "M20 276 H 8 V 64 H 20", "tone": "dashed" },
+    { "d": "M154 306 V 322", "tone": "dashed" }
+  ]
+}

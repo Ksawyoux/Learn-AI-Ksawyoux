@@ -1,0 +1,87 @@
+{
+  "id": "chain-vs-monolith",
+  "title": "The same four jobs, asked once and asked as a chain",
+  "description": "Two bands. The monolithic band shows a single prompt carrying four jobs — read, summarise, extract and draft — producing one output in which the summary is good and the figures are missing, with nothing marking the omission. The chained band shows the same four jobs as four steps in a line, each with its own role: read the log and deploys, summarise what failed, extract three queries with their p95 timings, draft the postmortem. Beneath them a band notes that every seam carries a schema, a validation rule, and a stated action on failure, which is what makes the sequence a system rather than a longer prompt.",
+  "viewBox": [0, 0, 640, 372],
+  "bands": [
+    { "label": "ONE PROMPT, FOUR JOBS", "y": 16 },
+    { "label": "ONE JOB EACH, AND AT EVERY SEAM", "y": 210 }
+  ],
+  "nodes": [
+    {
+      "id": "monolith",
+      "x": 12,
+      "y": 34,
+      "w": 616,
+      "h": 56,
+      "title": "Read the log, summarise it, extract the timings, draft the postmortem",
+      "sub": "one attention budget, four constraints competing for it",
+      "tone": "sunken"
+    },
+    {
+      "id": "monolith-out",
+      "x": 140,
+      "y": 128,
+      "w": 360,
+      "h": 56,
+      "title": "One output",
+      "sub": "summary excellent · timings absent · nothing says so",
+      "tone": "default"
+    },
+    {
+      "id": "step-read",
+      "x": 12,
+      "y": 232,
+      "w": 140,
+      "h": 60,
+      "title": "1 · Read",
+      "sub": "incident responder",
+      "tone": "default"
+    },
+    {
+      "id": "step-summarise",
+      "x": 172,
+      "y": 232,
+      "w": 140,
+      "h": 60,
+      "title": "2 · Summarise",
+      "sub": "what failed",
+      "tone": "default"
+    },
+    {
+      "id": "step-extract",
+      "x": 332,
+      "y": 232,
+      "w": 140,
+      "h": 60,
+      "title": "3 · Extract",
+      "sub": "3 queries, p95",
+      "tone": "default"
+    },
+    {
+      "id": "step-draft",
+      "x": 492,
+      "y": 232,
+      "w": 140,
+      "h": 60,
+      "title": "4 · Draft",
+      "sub": "postmortem",
+      "tone": "default"
+    },
+    {
+      "id": "seam-rule",
+      "x": 12,
+      "y": 332,
+      "w": 616,
+      "h": 32,
+      "title": "a named output shape · a validation rule · a stated action when it fails",
+      "sub": "an unchecked seam is a hope",
+      "tone": "accent"
+    }
+  ],
+  "edges": [
+    { "d": "M320 90 V 128", "tone": "default" },
+    { "d": "M152 262 H 172 M312 262 H 332 M472 262 H 492", "tone": "accent" },
+    { "d": "M82 292 V 312 M242 292 V 312 M402 292 V 312 M562 292 V 312", "tone": "dashed" }
+  ]
+}
