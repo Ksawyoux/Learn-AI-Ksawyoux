@@ -1,0 +1,198 @@
+---
+lesson_id: instruction-file-vs-memory
+title: Instruction File vs. Memory
+summary: Separate standing rules from accumulated project facts so both remain useful.
+level: 2
+path: ai-operator
+duration_minutes: 20
+prerequisites: [instructions-that-hold]
+capabilities_unlocked: [separates-rules-from-facts]
+related_patterns: []
+reusable_asset_type: framework
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to place a piece of project context in instructions,
+memory, or neither, based on the job it performs.
+
+## Why It Matters
+
+You write "we use Postgres because the reporting queries need window functions" into the
+instruction file. Later, an agent treats that sentence as an order not to consider a bounded
+change that would use a different store. Then you move "never add dependencies without asking"
+into memory, and it vanishes exactly when a new session matters.
+
+Both files look like Markdown. That surface similarity causes the mix-up. But a rule and a fact
+age differently, have different owners, and fail in different ways.
+
+If you merge them, every session gets more background than it needs and less direction than it
+needs. The agent gets a diary when it needed an order, or an order when it needed history.
+
+## Mental Model
+
+An instruction file is a rulebook; memory is a case file. The rulebook says how work must be
+done. The case file records what is true because previous work discovered or decided it. A guard
+can follow the rulebook without reading every case; an investigator reads the relevant case when
+the question reaches it.
+
+## How It Works
+
+Use an instruction file for authored, versioned standing orders: required commands, edit
+boundaries, approval gates, and conventions that govern future work. Its test is imperative:
+can you rewrite the sentence as "do this" or "do not do this"? If yes, it is probably a rule.
+
+Use project memory for durable facts that explain a non-obvious decision or constraint: a
+provider's rate limit discovered in production, why a compatibility shim exists, or which
+external contract prevents a rename. Its test is declarative: would a future agent make a worse
+decision if it did not know this fact? If yes, it may earn a memory entry.
+
+Use neither for information the code, lockfile, tests, or current issue already states; facts
+that are true only today; and unverified guesses from a past session. The tradeoff is retrieval:
+instructions are always present and cost context every session; memory must be found and read,
+but stays out of unrelated work. Link to memory from instructions only when it matters to every
+task, which is rare.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+<Demo id="instruction-file-vs-memory:claude" />
+
+Create a separate memory file and make the role visible from the repository root:
+
+```bash
+cd your-project
+mkdir -p docs/agent
+touch CLAUDE.md docs/agent/project-memory.md
+```
+
+Add one root rule to `CLAUDE.md`: `Read docs/agent/project-memory.md only when a task touches an
+external integration or an explicitly recorded decision.` Claude Code receives the standing rule
+at startup; the memory stays available without becoming startup baggage.
+
+  </Track>
+  <Track platform="codex">
+
+<Demo id="instruction-file-vs-memory:codex" />
+
+Create a separate memory file and make the role visible from the repository root:
+
+```bash
+cd your-project
+mkdir -p docs/agent
+touch AGENTS.md docs/agent/project-memory.md
+```
+
+Add one root rule to `AGENTS.md`: `Read docs/agent/project-memory.md only when a task touches an
+external integration or an explicitly recorded decision.` Codex receives the standing rule at
+startup; the memory stays available without becoming startup baggage.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+Memory is often written after incident response, when details are sensitive. Record the durable
+constraint — for example, "the payment provider rejects requests over 10 MB" — not customer
+payloads, incident transcripts, credentials, or internal endpoints.
+</SecurityNote>
+
+## Practical Example
+
+A team finds that changing invoice IDs breaks an accounting export. Here are the three possible
+placements:
+
+```markdown
+# CLAUDE.md or AGENTS.md
+- Do not change externally visible invoice IDs without explicit approval.
+```
+
+That is a rule: it protects every future task.
+
+```markdown
+# docs/agent/project-memory.md
+## 2026-06 — Invoice ID compatibility
+The accounting export keys reconciliation records by invoice ID. The export has no migration
+path. Keep existing IDs stable; new formats require an approved dual-read migration.
+Evidence: `src/exports/accounting.ts`, issue ACCT-184.
+```
+
+That is memory: it explains the non-obvious rule and points to evidence. This looks useful but
+is wrong in either file:
+
+```markdown
+We use UUIDs for invoices.
+```
+
+The schema says that already. It neither directs a future action nor preserves a hard-won fact.
+It becomes stale the moment the implementation changes.
+
+## Common Failure Mode
+
+**What people do wrong:** they use a single "agent context" document for rules, rationale,
+scratch notes, and current work.
+
+**Why it fails:** standing orders become hard to find, while transient facts become permanently
+loaded and eventually wrong. The file cannot be reviewed according to one standard.
+
+**How to avoid it:** classify each sentence by verb. Imperatives belong in instructions.
+Durable, evidenced declarations belong in memory. If neither form improves a future decision,
+leave it in the code, issue, or commit where it already belongs.
+
+## Practice
+
+**Setup:** open a project with an instruction file, source control history, and at least one
+decision whose rationale is not obvious from a single source file.
+
+**Task:**
+
+1. Pick six lines from your existing agent context or notes.
+2. Label each instruction, memory, or neither.
+3. Move one imperative into the root instruction file.
+4. Add one evidenced durable fact to `docs/agent/project-memory.md`.
+5. Delete one duplicate fact the code already proves.
+
+**Success criteria:** a fresh agent can state the standing order without opening memory, and it
+can find the rationale when you give it a task that touches the recorded decision.
+
+**Stretch goal:** add an evidence link or file path to every existing memory entry that lacks
+one.
+
+## Verification
+
+1. "Ask before adding a dependency" belongs where?
+   *In the instruction file. It is a standing order that must apply before every dependency
+   decision.*
+
+2. "Provider X rejects idempotency keys longer than 255 characters" belongs where?
+   *In project memory, with evidence and the affected integration, because it is a durable fact
+   a future task may need.*
+
+3. Should memory repeat the current package version from `package.json`?
+   *No. The code is the source of truth and the fact will drift.*
+
+## Key Takeaway
+
+Instructions are authored rules; memory is accumulated, evidenced fact. Keep rules loaded and
+short because they govern every session. Keep memory findable and selective because it preserves
+what code alone cannot explain. The main caution is that neither one substitutes for reading the
+current implementation.
+
+## Your Reusable Asset
+
+<ReusableAsset type="framework">
+
+**Rules, Facts, or Neither Decision Framework**
+
+| Ask | Put it in | Example |
+| --- | --- | --- |
+| Does it tell the agent what it must or must not do? | Instruction file | `Ask before adding a dependency.` |
+| Is it a durable, non-obvious fact that prevents a bad future decision? | Project memory | `Partner IDs are immutable after export.` |
+| Does current code, tests, config, or an issue already say it? | Neither | Current Node version |
+| Is it a session note, guess, or fact true only today? | Neither; keep it in the task or issue | `CI is flaky this morning.` |
+
+**Before writing:** name the evidence and the condition under which the fact stops being true.
+
+</ReusableAsset>

@@ -1,0 +1,272 @@
+---
+lesson_id: your-first-real-task
+title: Your First Real Task
+summary: Hand an agent one real change and review the diff before you accept it.
+level: 0
+path: orientation
+duration_minutes: 25
+prerequisites: [first-instruction-file]
+capabilities_unlocked: [ships-agent-change]
+related_patterns: []
+reusable_asset_type: rubric
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will have given an agent a real task in a real project,
+reviewed the diff it produced, and either accepted or rejected it on evidence rather than
+impression.
+
+## Why It Matters
+
+Everything up to here was setup. This is the lesson where the agent does work you keep.
+
+The reason it gets its own lesson is that the failure mode is not what people expect. New
+users worry the agent will produce garbage. It rarely does. What it produces is *plausible* —
+code that reads well, follows your conventions, and does something subtly other than what you
+asked. Garbage gets rejected instantly. Plausible-but-wrong gets accepted, and you find it
+three weeks later.
+
+The skill this lesson builds is not prompting. It is reading a diff with the assumption that
+something in it is wrong.
+
+## Mental Model
+
+Treat the agent's output the way you would treat a pull request from a competent contractor
+you have never worked with before. You are not checking whether they can code. You are
+checking whether they understood the job.
+
+Competent and wrong is the combination to watch for, because it is the only one that survives
+a careless review.
+
+## How It Works
+
+A good first task has four properties, and dropping any one of them makes the review harder
+than the work.
+
+**Small.** One behavior, one or two files. A large first task produces a large diff, and a
+large diff gets skimmed rather than read.
+
+**Verifiable.** There is a command that tells you whether it worked — a test, a build, a
+script you can run. If correctness is a matter of opinion, you cannot practice review on it.
+
+**Reversible.** Committed and clean beforehand, so rejection costs one command.
+
+**Real.** Something you actually wanted done. Toy tasks teach you nothing about the judgment
+calls that matter, because toy tasks have no context to misunderstand.
+
+Then the loop: state the task, let it work, read the diff, run the check yourself, accept or
+reject. The step people skip is running the check themselves. The agent reporting that tests
+pass is evidence, not proof — it is capable of running a different command than it claims, or
+of reading a failure as a success.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+<Demo id="your-first-real-task:claude" />
+
+Start clean, then state the task:
+
+```bash
+cd ~/your-project
+git status          # must be clean
+claude
+```
+
+Give it one concrete change:
+
+```
+The formatCurrency helper rounds down. It should round half up.
+Fix it and run the tests for that module.
+```
+
+When it reports back, read what changed:
+
+```bash
+git diff
+```
+
+Run the check yourself rather than trusting the report:
+
+```bash
+npm test
+```
+
+Accept by committing, or reject with `git checkout .` — which discards everything since your
+last commit, so make sure that is what you want.
+
+  </Track>
+  <Track platform="codex">
+
+<Demo id="your-first-real-task:codex" />
+
+Start clean, then state the task:
+
+```bash
+cd ~/your-project
+git status          # must be clean
+codex
+```
+
+Give it one concrete change:
+
+```
+The formatCurrency helper rounds down. It should round half up.
+Fix it and run the tests for that module.
+```
+
+When it reports back, read what changed:
+
+```bash
+git diff
+```
+
+Run the check yourself rather than trusting the report:
+
+```bash
+npm test
+```
+
+Accept by committing, or reject with `git checkout .` — which discards everything since your
+last commit, so make sure that is what you want.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+`git checkout .` discards every uncommitted change in the working tree, including your own.
+That is why this lesson starts from a clean tree — so the only thing it can throw away is the
+agent's work. Before running it, check `git status` to see what would be lost. If you have
+your own uncommitted work in progress, commit it first, or the undo will take that too.
+</SecurityNote>
+
+## Practical Example
+
+The task: a helper rounds down when it should round half up.
+
+The agent reports success and the tests pass. Here is the diff:
+
+```diff
+ export function formatCurrency(cents: number): string {
+-  const dollars = Math.floor(cents / 100)
++  const dollars = Math.round(cents / 100)
+   return `$${dollars}.00`
+ }
+```
+
+Tests pass. The change matches the request. Accept?
+
+No. Read what the function returns. It rounds to whole dollars and hardcodes `.00`, so
+`formatCurrency(1250)` returns `$13.00` rather than `$12.50`. The rounding bug you reported
+was real, but it was a symptom — the function was never handling cents at all. The agent
+fixed exactly what you described and left the actual defect in place.
+
+The tests passed because they only covered whole-dollar amounts, which is why "the tests pass"
+is not the same as "this is correct."
+
+This is the failure mode in its natural habitat: competent, responsive, tested, and wrong. It
+did what you said. Reading the diff is how you notice that what you said was not the whole
+problem.
+
+## Common Failure Mode
+
+**What people do wrong:** they read the agent's summary instead of the diff.
+
+**Why it fails:** the summary describes intent, and intent is exactly the thing that was
+already correct. "I updated the rounding logic to round half up" is a true and complete
+description of the diff above, and it tells you nothing about whether the function works. The
+gap between what the agent meant and what the code does is invisible from the summary and
+obvious from the diff.
+
+**How to avoid it:** read the diff first, then the summary. If they disagree, the diff is
+right. And treat any diff you skimmed because it was long as unreviewed — length is the most
+common reason review quietly stops happening.
+
+## Practice
+
+**Setup:** a real project with a clean git tree and a test command that works.
+
+**Task:**
+
+1. Pick something small you have been meaning to fix. One behavior, one or two files.
+2. Confirm `git status` is clean.
+3. Give the agent the task in one or two sentences. Include how to verify it.
+4. When it reports back, **do not read the summary yet.** Run `git diff` and read the change.
+5. Ask yourself the four review questions from the rubric below.
+6. Run the verification command yourself.
+7. Accept by committing, or reject with `git checkout .`.
+
+**Success criteria:** you can state in one sentence what changed and why it is correct —
+without quoting the agent's summary.
+
+**Stretch goal:** deliberately give a slightly ambiguous instruction and see what it does with
+the ambiguity. Learning how it resolves underspecified requests is worth more than one clean
+success.
+
+## Verification
+
+Answer these before moving on:
+
+1. The agent says the tests pass. What have you learned?
+   *That it believes the tests pass. Run them yourself — it can run a different command than
+   it reports, or misread a failure.*
+
+2. The diff is 400 lines for a task you thought was small. What now?
+   *Reject and split the task. A diff you will not read carefully is a diff you cannot
+   review, and accepting it is guessing.*
+
+3. Why read the diff before the summary?
+   *The summary describes intent, which is usually right. The gap between intent and behavior
+   is the thing you are looking for, and only the diff shows it.*
+
+## Key Takeaway
+
+An agent's first real task is a review exercise, not a prompting exercise: the dangerous
+output is not garbage but plausible code that does something subtly other than what you
+needed. Read the diff before the summary, run the verification yourself, and keep first tasks
+small enough that reading carefully is realistic — because a diff you skim is a diff you
+did not review.
+
+## Your Reusable Asset
+
+<ReusableAsset type="rubric">
+
+**Diff Review Rubric**
+
+Four questions, in this order, against `git diff` — not against the summary.
+
+**1. Does it do what I asked?**
+Not "is it reasonable code" — does it match the actual request? Extra changes you did not ask
+for are a finding, even good ones.
+
+**2. Does it do anything else?**
+Renamed variables, reordered imports, a dependency added, a file touched that had nothing to
+do with the task. Scope creep in a diff is how unrelated breakage arrives.
+
+**3. Did I run the check myself?**
+The agent's report is evidence, not proof. Run the test, the build, the script. Every time.
+
+**4. Would I have written something equivalent?**
+Not identical — equivalent. If the approach surprises you, ask why before accepting. Either
+you learn something or you find the bug.
+
+**Reject when any of these is true:**
+
+- The diff is longer than you are willing to read carefully
+- It touches files unrelated to the task
+- The verification command fails, or you did not run it
+- You cannot explain in one sentence why it is correct
+
+**Accept by committing.** Reject with `git checkout .` — after checking `git status`, since it
+discards your own uncommitted work too.
+
+**How to use it:** run all four every time until the first three are automatic. The fourth
+never becomes automatic, and should not.
+
+**Customize by:** adding the checks your project needs — a migration that must be reversible,
+a public API that must not change shape, a performance budget. Those go in as question five.
+
+</ReusableAsset>

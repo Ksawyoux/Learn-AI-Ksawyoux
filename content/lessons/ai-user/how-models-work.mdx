@@ -1,0 +1,233 @@
+---
+lesson_id: how-models-work
+title: What the Model Actually Does
+summary: Predict model failure modes from what the model can and cannot know.
+level: 1
+path: ai-user
+duration_minutes: 20
+prerequisites: [your-first-real-task]
+capabilities_unlocked: [predicts-model-behavior]
+related_patterns: []
+reusable_asset_type: framework
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to predict when an agent is guessing, when it has
+lost relevant information, and what evidence it needs before you trust an answer.
+
+## Why It Matters
+
+You told the agent about a deployment decision yesterday. Today it confidently recommends the
+opposite thing, as if the conversation never happened. You assume it forgot. Then it says a
+library has an API that does not exist, with enough detail that you waste twenty minutes
+looking for it.
+
+Both failures come from the same mistake: treating the model like a person with a durable
+memory and an internal sense of certainty. It has neither. It produces the next likely piece
+of text from what it can see now.
+
+That sounds smaller than the work an agent appears to do. It is not. But it changes what your
+job is: supply the right evidence, then require a check before an answer becomes a decision.
+
+## Mental Model
+
+Treat the model as an extremely well-read autocomplete running at the end of a long document.
+The document is the current conversation, the instructions, and whatever files and tool
+results the agent loaded. It can continue that document convincingly; it does not keep a
+notebook after you close the session. A fluent answer is a prediction about what belongs next,
+not a report from an internal truth meter.
+
+## How It Works
+
+A language model generates a response one token at a time. A token is a small chunk of text,
+not necessarily a word. At each step it estimates which token is most likely to follow the
+tokens already in context, selects one, adds it to the context, and repeats. Code, plans,
+explanations, and tool calls are all produced by that same loop.
+
+The model can use patterns it learned during training and evidence present in the current
+context. It does not query its trained weights like a database, inspect why a particular answer
+was produced, or check a private confidence flag that says "this is false." It can write "I am
+sure" because that phrase fits the text it is producing. The phrase is not evidence.
+
+It also has no persistence between sessions by itself. Your terminal agent may reload project
+instructions, read files, or retain a transcript through a product feature, but those are
+systems around the model. Start a new session without those inputs and the model has no access
+to yesterday's correction. Put durable rules in CLAUDE.md or AGENTS.md; put task-specific
+facts in the new session.
+
+This mechanism is why agents can be useful despite being wrong. They can search a repository,
+run a command, read its output, and use that new evidence in the next prediction. Tool use
+does not make the model omniscient; it creates a loop where a claim can meet reality. The cost
+is time, tokens, and sometimes permissions. The break point is an answer with no external
+check: there, fluency and correctness are separable.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+<Demo id="how-models-work:claude" />
+
+In a new Claude Code session, make the agent expose the evidence behind a repository claim:
+
+~~~bash
+cd your-project
+claude
+~~~
+
+Ask:
+
+~~~
+Before answering, read CLAUDE.md and the files that define the test command.
+Tell me the exact command to run and list the files you used as evidence.
+~~~
+
+Claude Code can read those files and ground its answer in them. Start a new session tomorrow;
+the request will need the evidence again unless CLAUDE.md already states it.
+
+  </Track>
+  <Track platform="codex">
+
+<Demo id="how-models-work:codex" />
+
+In a new Codex CLI session, make the agent expose the evidence behind the same claim:
+
+~~~bash
+cd your-project
+codex
+~~~
+
+Ask:
+
+~~~
+Before answering, read AGENTS.md and the files that define the test command.
+Tell me the exact command to run and list the files you used as evidence.
+~~~
+
+Codex can inspect those files in this session. A later session needs AGENTS.md or a fresh read;
+the model does not carry this conversation forward on its own.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+Reading instructions and package files is a low-risk, read-only check. Do not turn the request
+into "inspect every configuration file": repositories often contain local files with service
+URLs or other material that does not belong in an agent context. Name the evidence you need.
+</SecurityNote>
+
+## Practical Example
+
+You ask an agent:
+
+~~~
+Why did we choose the retry limit of three for webhook delivery?
+~~~
+
+It answers:
+
+> Three retries balance reliability and load. This is a common industry default.
+
+That sounds informed. It is not an answer about your system. It says nothing about where the
+choice came from, whether it is still current, or whether your code actually uses three.
+
+Ask instead:
+
+~~~
+Read the configuration and the commit history that introduced webhook retries.
+State the configured limit, why it was chosen if the evidence says, and separate facts
+from inferences. Name every file or commit you used.
+~~~
+
+Now a useful answer can be:
+
+> FACT: config/webhooks.ts sets maxAttempts to 3. FACT: commit 8f2c1e4 changed it from 5
+> after the queue saturated in staging. INFERENCE: the current limit still favors queue
+> protection over delivery latency; no current load measurement was found.
+
+The second answer might still be wrong, but it gives you handles: a file, a commit, and an
+explicit uncertainty you can investigate. The first answer gives you polished filler.
+
+## Common Failure Mode
+
+**What people do wrong:** they treat a confident answer as evidence that the model remembers
+the project or knows the answer is true.
+
+**Why it fails:** confidence is generated text, and session memory is only whatever the agent
+system loaded into the current context. Neither tells you whether a claim matches your code,
+your history, or the outside world.
+
+**How to avoid it:** ask what evidence supports the claim, make the agent name it, and inspect
+the evidence when the decision matters. Put repeated facts in your instruction file, not in
+the hope that a previous conversation remains available.
+
+## Practice
+
+**Setup:** open a real project with a rule or decision you remember explaining to an agent.
+
+**Task:**
+
+1. Start a fresh agent session.
+2. Ask a question about that rule without supplying any files or background.
+3. Record whether the answer names evidence or merely gives a plausible explanation.
+4. Ask again, this time naming the one or two files that contain the answer.
+5. Open those files yourself and compare the agent's claim to what they say.
+
+**Success criteria:** you can point to one answer that was plausible but unsupported, and
+replace it with a claim tied to real evidence.
+
+**Stretch goal:** add one durable, behavior-changing rule you repeated in conversation to
+CLAUDE.md or AGENTS.md, then confirm a new session follows it.
+
+## Verification
+
+1. An agent repeats a project decision you discussed yesterday. What proves it remembers it?
+   *Nothing. Verify which instructions, files, or retained transcript were loaded in this
+   session; the model itself has no persistence between sessions.*
+
+2. The model says an API exists and sounds certain. What should you do before implementing it?
+   *Read the installed package documentation or source, or have the agent inspect it and name
+   the evidence. Its stated certainty is not a check.*
+
+3. Why can an agent improve its own answer after running a command?
+   *The command output becomes new context, so the next generated tokens can respond to
+   evidence instead of the model's initial guess.*
+
+## Key Takeaway
+
+The model predicts the next token from what it can see now; it does not remember yesterday by
+default, inspect its own weights, or know when it is wrong. Use tools and files to turn a
+guess into an evidence-backed claim, and treat every unsupported confident answer as a draft.
+The more consequential the decision, the more you need to inspect the evidence yourself.
+
+## Your Reusable Asset
+
+<ReusableAsset type="framework">
+
+**The Claim-to-Evidence Framework**
+
+Before accepting a model answer, classify it:
+
+| Answer type | What you require | What you do next |
+|---|---|---|
+| Project fact | Named file, command output, or commit | Open or run it |
+| External fact | Primary source or current documentation | Read the source |
+| Inference | Facts plus the reasoning that connects them | Decide whether the inference holds |
+| Creative option | Constraints and tradeoffs | Evaluate it as a proposal |
+
+Use this request when a claim matters:
+
+~~~
+Answer only after checking [named evidence]. Label each statement FACT, INFERENCE,
+or UNKNOWN. Name the file, command output, or source for every FACT.
+~~~
+
+**How to use it:** use the smallest evidence set that can prove the claim. A question about a
+test command needs the package script, not your whole repository.
+
+**Customize by:** adding project-specific sources of truth, such as a schema file, runbook,
+or decision-record directory.
+
+</ReusableAsset>

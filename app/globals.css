@@ -1,0 +1,411 @@
+@import "tailwindcss";
+@import "./components.css";
+@import "./landing.css";
+@import "./curriculum.css";
+
+/* ---------------------------------------------------------------------------
+   Ksawyoux — design tokens
+   Apple HIG structure: 8pt rhythm, type-scale hierarchy, deference to content.
+   One warm accent carries identity where Apple would spend system blue.
+   All pairs verified against WCAG 2.2 AA.
+--------------------------------------------------------------------------- */
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+:root {
+  /* surfaces */
+  --surface: #ffffff;
+  --surface-sunken: #f7f7f8;
+  --surface-raised: #ffffff;
+  --border: #e4e4e8;
+  --border-strong: #d0d0d6;
+
+  /* text — #6e6e73 on #fff is 5.1:1, #1d1d1f is 16.9:1 */
+  --text: #1d1d1f;
+  --text-muted: #6e6e73;
+
+  /* accent — #b83c08 on #fff is 5.9:1 */
+  --accent: #b83c08;
+  --accent-hover: #933006;
+  --accent-surface: #fdf0e9;
+  --accent-border: #f3d6c5;
+
+  /* active state: black on light */
+  --active: #1d1d1f;
+  --active-text: #ffffff;
+
+  /* code */
+  --code-bg: #1d1d1f;
+  --code-text: #f0ede8;
+  --code-inline-bg: #fdf0e9;
+
+  /* browser surfaces */
+  --selection-bg: #fbe3d5;
+  --selection-text: #1d1d1f;
+  --focus-ring: #b83c08;
+  --scrollbar-thumb: #d0d0d6;
+  --scrollbar-thumb-hover: #b0b0b8;
+
+  /* rhythm — 8pt grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --measure: 68ch;
+  --rail-width: 244px;
+  --track-width: 300px;
+  --header-height: 56px;
+
+  /*
+   * Brand, not theme. These two are deliberately absent from the dark block
+   * below — the mark is the one element that must look the same everywhere.
+   */
+  --brand-mark: #b83c08;
+  --brand-mark-glyph: #ffffff;
+}
+
+/*
+ * Below 640px the header carries the nav on its own second row, so it is
+ * taller. The token lives here rather than in components.css because that
+ * file is @imported above this block — a redefinition there loses to the
+ * base value on source order, silently.
+ */
+@media (max-width: 640px) {
+  :root {
+    --header-height: 104px;
+  }
+}
+
+/* Explicit dark choice wins in both directions. */
+:root[data-theme="dark"] {
+  --surface: #1d1d1f;
+  --surface-sunken: #151517;
+  --surface-raised: #252528;
+  --border: #313135;
+  --border-strong: #45454a;
+
+  /* #a1a1a6 on #1d1d1f is 7.2:1 */
+  --text: #f5f5f7;
+  --text-muted: #a1a1a6;
+
+  /* #f0a882 on #1d1d1f is 9.1:1 */
+  --accent: #f0a882;
+  --accent-hover: #f7c1a4;
+  --accent-surface: #38211a;
+  --accent-border: #55372c;
+
+  --active: #f5f5f7;
+  --active-text: #1d1d1f;
+
+  --code-bg: #101012;
+  --code-text: #e8e4de;
+  --code-inline-bg: #38211a;
+
+  --selection-bg: #5a3524;
+  --selection-text: #f5f5f7;
+  --focus-ring: #f0a882;
+  --scrollbar-thumb: #45454a;
+  --scrollbar-thumb-hover: #5e5e66;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: #1d1d1f;
+    --surface-sunken: #151517;
+    --surface-raised: #252528;
+    --border: #313135;
+    --border-strong: #45454a;
+    --text: #f5f5f7;
+    --text-muted: #a1a1a6;
+    --accent: #f0a882;
+    --accent-hover: #f7c1a4;
+    --accent-surface: #38211a;
+    --accent-border: #55372c;
+    --active: #f5f5f7;
+    --active-text: #1d1d1f;
+    --code-bg: #101012;
+    --code-text: #e8e4de;
+    --code-inline-bg: #38211a;
+    --selection-bg: #5a3524;
+    --selection-text: #f5f5f7;
+    --focus-ring: #f0a882;
+    --scrollbar-thumb: #45454a;
+    --scrollbar-thumb-hover: #5e5e66;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Base
+--------------------------------------------------------------------------- */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.647;
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Browser surfaces belong to the design system, not to the browser. */
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-text);
+}
+
+/*
+ * No border-radius here. It would apply to the element, not the outline —
+ * a focused <pre> would snap from 10px to 6px and a pill from 99px to 6px
+ * the moment it took focus. The outline already follows each element's own
+ * radius.
+ */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+  caret-color: var(--accent);
+}
+
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 99px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  background-clip: content-box;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--accent-border);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-color: var(--accent);
+}
+
+/* ---------------------------------------------------------------------------
+   Typography scale — Apple-derived. 17px body is the deliberate step
+   away from the 16px web default.
+--------------------------------------------------------------------------- */
+
+.prose {
+  max-width: var(--measure);
+}
+
+/*
+ * Two traps live in these four lines, both found by reading computed styles
+ * rather than the stylesheet:
+ *
+ * 1. `.prose :where(p)` still scores (0,1,0) — the same as the flow rule below
+ *    — so source order decides. Resets must come first.
+ * 2. The selector must be direct-child. As a descendant it reaches into
+ *    .tracks-panel and .asset-body, and since components.css is imported above,
+ *    this rule lands later and re-zeroes margins those components just set.
+ */
+.prose > :where(p, pre, blockquote, table, ul, ol) {
+  margin: 0;
+}
+
+.prose > * + * {
+  margin-top: var(--space-6);
+}
+
+.prose h2 {
+  font-size: 25px;
+  line-height: 1.28;
+  letter-spacing: -0.021em;
+  font-weight: 650;
+  margin-top: var(--space-16);
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: calc(var(--header-height) + var(--space-6));
+}
+
+.prose h2:first-child {
+  margin-top: 0;
+}
+
+/* More space above a heading than below it. */
+.prose > h2 + * {
+  margin-top: 0;
+}
+
+.prose h3 {
+  font-size: 19px;
+  line-height: 1.42;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+  margin-top: var(--space-8);
+  margin-bottom: var(--space-2);
+}
+
+.prose > h3 + * {
+  margin-top: 0;
+}
+
+.prose strong {
+  font-weight: 600;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.prose li::marker {
+  color: var(--text-muted);
+}
+
+.prose blockquote {
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--accent-border);
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Inline code: a chip, scannable in running prose. */
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.878em;
+  background: var(--code-inline-bg);
+  color: var(--accent);
+  padding: 0.12em 0.36em;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.prose pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+.prose pre code {
+  font-family: var(--font-mono);
+  background: none;
+  color: inherit;
+  padding: 0;
+  white-space: pre;
+}
+
+.prose hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: var(--space-12) 0;
+}
+
+/* Wide content scrolls in its own container; the page never scrolls sideways. */
+.prose .table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.prose .table-scroll th:first-child,
+.prose .table-scroll td:first-child {
+  padding-left: var(--space-4);
+}
+
+.prose .table-scroll th:last-child,
+.prose .table-scroll td:last-child {
+  padding-right: var(--space-4);
+}
+
+.prose .table-scroll tr:last-child td {
+  border-bottom: none;
+}
+
+.prose .table-scroll th {
+  background: var(--surface-sunken);
+  white-space: nowrap;
+}
+
+.prose th,
+.prose td {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.prose th {
+  font-weight: 600;
+  color: var(--text-muted);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}

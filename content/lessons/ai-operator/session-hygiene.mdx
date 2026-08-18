@@ -1,0 +1,200 @@
+---
+lesson_id: session-hygiene
+title: Session Hygiene
+summary: Start, continue, and end agent sessions before accumulated context degrades the work.
+level: 2
+path: ai-operator
+duration_minutes: 20
+prerequisites: [tool-allowlists]
+capabilities_unlocked: [manages-session-lifecycle]
+related_patterns: []
+reusable_asset_type: framework
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to decide when an agent session should continue,
+be summarized and restarted, or be discarded and started fresh.
+
+## Why It Matters
+
+The agent fixed the first issue well. Two hours later it is changing files you had already
+rejected, referring to an old version of the task, and treating a debugging guess as fact. You
+keep correcting it because the thread feels too valuable to abandon.
+
+The thread contains valuable history. It also contains dead ends, duplicate tool output, old
+instructions, and decisions that no longer apply. Every one competes with the code and task
+currently needed. This is the context-window problem from Path 1 in its operational form.
+
+A long session does not fail at a visible line. It slowly becomes harder to steer. Hygiene is
+the habit of ending context while you can still tell it has gone stale.
+
+## Mental Model
+
+A session is a workbench. Keeping the current drawing and tools within reach helps. Keeping
+every scrap from every failed attempt eventually hides the drawing. A restart is not amnesia if
+you carry forward the few facts needed for the next job; it is clearing the bench.
+
+## How It Works
+
+Continue a session when the task, files, constraints, and verification target are still the
+same. The agent benefits from the evidence it has already gathered.
+
+Restart when the task changes, the agent has made several failed attempts, you change a core
+assumption, or the transcript has become mostly investigation no longer needed. Do not ask a
+thread that has been debugging a flaky test to begin a database migration. That is not
+continuity; it is contamination.
+
+Before restarting, write a compact handoff: goal, current state, decisions already made,
+relevant files, commands run and their result, and the next bounded action. This preserves
+evidence without carrying every mistaken theory. Do not summarize a secret or paste logs that
+contain one.
+
+Clear or end a session after a completed task, a rejected approach, or a change in permission
+tier. The cost is reorientation. The benefit is a context budget spent on the current work.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+<Demo id="session-hygiene:claude" />
+
+Keep durable project rules in `CLAUDE.md`, not in a continued conversation. When the current
+task is over, exit and start a fresh session from the same project:
+
+```bash
+cd your-project
+claude
+```
+
+Use `claude --continue` only when the next request genuinely depends on the recent thread:
+
+```bash
+claude --continue
+```
+
+  </Track>
+  <Track platform="codex">
+
+<Demo id="session-hygiene:codex" />
+
+Keep durable project rules in `AGENTS.md`, not in a continued conversation. End the current
+Codex session and start a new one for a new task:
+
+```bash
+cd your-project
+codex
+```
+
+Use session continuation only for the same bounded objective; otherwise begin clean and paste
+the handoff below into the new session.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+Session handoffs can leak the same data as full transcripts. Do not paste `.env` output,
+request headers, customer payloads, or credentials into a summary to make a restart convenient.
+Use redacted identifiers and file paths instead.
+</SecurityNote>
+
+## Practical Example
+
+Your agent spent an hour tracing a test failure and proved it comes from a stale fixture. You
+now want a production-safe fix. Restart with this handoff:
+
+```markdown
+Goal: make invoice webhook tests deterministic without changing production expiry behavior.
+State: no files changed; working tree clean.
+Evidence: `tests/webhook.test.ts` creates fixtures with a fixed timestamp; `src/verify.ts`
+uses the current clock. `npm test -- webhook` fails after the fixture age crosses 300 seconds.
+Decision: inject a clock into the test helper, not a fixed production clock.
+Next action: propose the smallest test-only change and run `npm test -- webhook`.
+```
+
+The wrong-looking-right handoff says only “fix the flaky webhook test.” It loses the rejected
+production-clock approach, so the new agent can repeat the same plausible mistake. A good
+handoff carries decisions and evidence, not the entire conversation.
+
+## Common Failure Mode
+
+**What people do wrong:** they keep a session alive because it contains useful context, even
+after the task and assumptions have changed.
+
+**Why it fails:** old instructions and failed hypotheses remain salient while the agent has less
+room for the files and constraints that now determine correctness.
+
+**How to avoid it:** continue only for the same objective. At each task boundary, preserve the
+few facts a new session needs and restart deliberately.
+
+## Practice
+
+**Setup:** find a recent agent thread that contains at least one failed attempt or a task that
+changed direction.
+
+**Task:**
+
+1. Identify the current objective and the last objective that is no longer relevant.
+2. Write a five-line handoff with goal, state, evidence, decision, and next action.
+3. Start a fresh session in the same project.
+4. Paste the handoff and ask the agent to repeat back its scope before it acts.
+5. Compare its first action with the old thread's latest action.
+
+**Success criteria:** the new session can act correctly without reopening the old thread.
+
+**Stretch goal:** add a “session end” line to your instruction file that tells the agent to
+summarize decisions and commands only when you ask for a handoff.
+
+## Verification
+
+1. When should you continue a session?
+   *When the objective, constraints, and relevant evidence are still the same.*
+
+2. A task changes from investigation to implementation. What should you carry into a new session?
+   *The verified cause, relevant files, decisions already made, clean-state information, and
+the next bounded action—not every failed theory or tool transcript.*
+
+3. Why can a long successful session still become unsafe?
+   *Old context crowds out current constraints and makes the agent act on assumptions that are
+no longer true.*
+
+## Key Takeaway
+
+Session context is useful working memory, not a project archive. Continue while the same task
+benefits from its evidence; restart when the task, permissions, or assumptions change. Preserve
+the small set of verified facts in a redacted handoff, because clearing stale context is how you
+keep the agent pointed at the work in front of it.
+
+## Your Reusable Asset
+
+<ReusableAsset type="framework">
+
+```markdown
+# Session Decision
+
+Continue when
+- Same objective, files, constraints, and permission tier
+- Recent evidence directly informs the next action
+
+Restart when
+- The task changes or a new decision is needed
+- Two attempts failed for different reasons
+- A core assumption was corrected
+- The thread is mostly old investigation or duplicate output
+
+# Handoff
+Goal: <current bounded outcome>
+State: <changed files / clean tree / branch>
+Evidence: <verified facts and commands>
+Decision: <what not to retry and why>
+Next action: <one safe next step>
+```
+
+**How to use it:** decide at every task boundary, not only when a session feels confused.
+
+**Customize by:** adding the test command and review owner your project needs before a session
+can safely hand off work.
+
+</ReusableAsset>

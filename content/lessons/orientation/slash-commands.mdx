@@ -1,0 +1,361 @@
+---
+lesson_id: slash-commands
+title: Slash Commands
+summary: Control session state — context, model, permissions, memory — with commands instead of re-prompting the model to fix things it cannot fix.
+level: 0
+path: orientation
+duration_minutes: 25
+prerequisites: [install-your-agent]
+capabilities_unlocked: [controls-session-state]
+related_patterns: []
+reusable_asset_type: checklist
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to recognise when a problem belongs to the
+harness rather than the model, and reach for the command that fixes it instead of writing
+another paragraph of prompt.
+
+## Why It Matters
+
+A session goes wrong in a way you have seen before. The agent is working from a decision
+you reversed twenty minutes ago. Replies have slowed down. It keeps asking permission for
+something you already approved, or worse, it stopped asking.
+
+The instinct is to explain. You type "forget what I said about the caching layer, we went
+with the simpler approach." That instruction does not remove anything. The reversed decision
+is still in the context window, still being sent with every request, still costing you money
+and still competing with your correction for the model's attention. You have added noise to
+a signal problem.
+
+Slash commands are the other half of the interface. They act on the program, not the
+conversation — and the failures above are program failures. Learning a dozen of them is the
+difference between steering a session and negotiating with it.
+
+## Mental Model
+
+Two channels reach the same terminal, and they do not do the same things.
+
+**Prompts talk to the model.** They are input to a language model that will reason about
+them. Everything you have said this session is still there, influencing the next reply.
+
+**Slash commands talk to the harness** — the program running the model. They change what
+the model receives, which model it is, what it is allowed to do, and what persists to the
+next session.
+
+The distinction is not stylistic. The model cannot clear its own context window, change its
+own permission tier, or write your project's instruction file, because none of those are in
+the conversation — they are in the program around it. Asking the model to do a harness job
+produces a polite agreement and no change. Diagnosing which channel a problem lives in is
+the actual skill; the commands themselves take a minute to learn.
+
+## How It Works
+
+Commands fall into six groups, and the groups matter more than memorising names.
+
+**Session lifecycle** controls what the model can see.
+
+- `/clear` — discard the conversation and start fresh. The right response to a session that
+  has accumulated reversed decisions.
+- `/compact` — summarise the conversation into a shorter form and continue. Preserves
+  continuity at the cost of detail.
+- `/resume` — return to an earlier session.
+- `/rewind` — step back to a previous point in the current one.
+
+**Configuration** controls how the agent behaves.
+
+- `/model` — switch models mid-session. The right move when a task turns out harder or more
+  mechanical than you expected.
+- `/permissions` — govern what the agent may do without asking.
+- `/config` — open general settings.
+- `/hooks` — have the harness run your own commands automatically at defined moments.
+
+**Durable memory** controls what survives the session. This is the boundary between a
+correction you make once and a rule that holds next week.
+
+- `/init` — write a project instruction file by reading the repository.
+- `/memory` — open that file for editing.
+
+**Diagnostics** tell you what state you are actually in.
+
+- `/status` — the session's configuration.
+- `/context` — what is filling the context window. The command that turns "it feels slow"
+  into a number you can act on.
+- `/cost` — spend so far.
+- `/usage` — limits remaining.
+- `/doctor` — installation health.
+
+**Extension** adds capability.
+
+- `/plugin` — install and manage plugins.
+- `/mcp` — manage MCP server connections.
+- `/agents` — configure subagents.
+
+**Persistence** controls how long the agent keeps working without you. These are the only
+commands here that change what happens after you stop typing, which is why they deserve
+more care than the rest.
+
+- `/goal` — state a condition and keep working until a separate evaluator confirms it is
+  met. It installs a session-scoped stop hook, so the session refuses to end early; it
+  clears itself once the condition holds, and `/goal clear` ends it before that. Available
+  in trusted workspaces only, and not at all when hooks are restricted by policy.
+- `/loop` — run a prompt or command on a repeating interval, as in `/loop 5m /some-command`.
+  Omit the interval and the model paces itself.
+
+Two more things are worth knowing early. `/help` lists what your specific version actually
+has, which matters because these tools ship often and any written list — including this one
+— ages. And you can write your own: a markdown file in `.claude/commands/` becomes a slash
+command named after the file, which is how a workflow you repeat becomes a workflow you
+invoke.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+<Demo id="slash-commands:claude" />
+
+Start a session and take inventory before changing anything:
+
+~~~bash
+cd your-project
+claude
+~~~
+
+Then, inside the session, run these in order and read the output rather than skimming it:
+
+~~~text
+/help
+/status
+/context
+~~~
+
+`/help` is authoritative for your version. `/status` shows the model, working directory, and
+permission mode. `/context` breaks down what is consuming the context window — system prompt,
+instruction files, tool definitions, conversation.
+
+Now practise the two that change the most:
+
+~~~text
+/model
+/clear
+~~~
+
+`/model` lists available models and switches. `/clear` discards the conversation. Run
+`/context` again afterwards and compare the numbers; the drop is the point.
+
+To create your own command, write a markdown file whose body is the prompt:
+
+~~~bash
+mkdir -p .claude/commands
+printf 'Run the test suite, then summarise only the failures.\n' > .claude/commands/failures.md
+~~~
+
+It is available as `/failures` in the next session.
+
+  </Track>
+  <Track platform="codex">
+
+<Demo id="slash-commands:codex" />
+
+Start a session, read-only for the first pass so nothing changes while you explore:
+
+~~~bash
+cd your-project
+codex --sandbox read-only --ask-for-approval untrusted
+~~~
+
+Inside the session, the equivalents are:
+
+~~~text
+/status
+/approvals
+/model
+~~~
+
+`/status` reports the session's configuration. `/approvals` is the one to learn first — it
+sets what Codex may do without asking, and it is the same decision Claude Code exposes
+through `/permissions`.
+
+For session lifecycle:
+
+- `/new` — start a fresh conversation.
+- `/compact` — summarise and continue.
+- `/undo` — revert the last change.
+
+Then the ones that keep you in control of what lands:
+
+- `/diff` — see what has been modified before you accept anything.
+- `/review` — have the work checked.
+- `/mention` — pull a specific file into context deliberately, rather than hoping it gets
+  read.
+- `/limits` — your usage ceiling.
+
+Codex reads durable project rules from `AGENTS.md` rather than `CLAUDE.md`, and `/init`
+creates it:
+
+~~~text
+/init
+~~~
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+`/permissions` and `/approvals` are the blast-radius control for everything the agent does.
+Widening them is how a session that could only read becomes a session that can run commands
+and edit files. Widen for a specific task if you must, then narrow again — a permanent
+loosening made to unblock one afternoon is the setting that will be in force the day an
+agent acts on a prompt-injected instruction from a file it read.
+
+`/goal` deserves its own caution, because it removes the natural stopping point. A session
+that would have paused and waited for you now keeps going until an evaluator agrees the
+condition is met. That multiplies whatever permissions are in force: a wide permission tier
+plus a goal is an agent acting repeatedly, unattended, on a condition you wrote in one line.
+Set the permission tier before the goal, not after, and prefer a condition that is checkable
+— "the test suite passes" — over one that invites indefinite work, like "the code is clean."
+
+Note also that `/clear` removes the conversation from the model's context; it does not delete
+the transcript from disk, so anything sensitive you pasted is still in your session history.
+</SecurityNote>
+
+## Practical Example
+
+You are three hours into a refactor. Replies have slowed, and the agent has twice suggested
+an approach you rejected early on.
+
+The instinct is to write "stop suggesting the adapter pattern, we rejected it." Instead, run
+`/context`. It reports the conversation occupying most of the window, and the rejected
+discussion is a large part of that.
+
+Now the decision is real rather than vague. If the recent work matters, `/compact` keeps a
+summary and continues. If the session's value is already committed to files, `/clear` is
+better — it removes the rejected approach completely rather than compressing it into a
+summary that may preserve it.
+
+Then `/model` to confirm you are on the right model for what remains, since a mechanical
+refactor and an architectural decision do not need the same one.
+
+Three commands, roughly ten seconds, and the underlying problem is gone. The paragraph you
+would have written instead does not remove a single token.
+
+## Common Failure Mode
+
+**What people do wrong:** they treat every problem as a prompting problem and write longer
+instructions to correct a session that has gone off course.
+
+**Why it fails:** context is additive. "Ignore what I said above" does not delete anything;
+it adds a sentence to the material that is already misleading the model, and it competes for
+attention with the very content it is trying to suppress. Meanwhile the real fix — a command
+that removes the content or resets the state — takes one line.
+
+**How to avoid it:** when a session misbehaves, ask which channel owns the problem. Content
+the model should not be considering is a lifecycle command. Behaviour that should hold in
+every future session is a memory command. Wrong capability is a permissions command. Only
+after those come up empty is the problem actually your prompt.
+
+## Practice
+
+**Setup:** open a real project — not a scratch directory — and start your agent.
+
+**Task:**
+
+1. Run `/help` and read the whole list. Note three commands you did not know existed.
+2. Run `/status` and `/context`. Write down what is consuming the context window before you
+   have done anything.
+3. Have a short conversation, then run `/context` again and compare.
+4. Run `/compact`, then `/context` a third time. Record the difference.
+5. Create a custom command in `.claude/commands/` for something you type repeatedly, and
+   invoke it.
+
+**Success criteria:** you can state, in numbers, what your conversation costs in context, and
+you have one custom command you did not have before.
+
+**Stretch goal:** find the command that reports spend or usage limits on your platform, and
+check it after a long session. Most people never look, then guess wrong about what is
+expensive.
+
+## Verification
+
+1. You tell the agent to disregard an approach discussed an hour ago and it agrees, but keeps
+   drifting back to it. What is actually wrong?
+   *The approach is still in the context window. Agreement does not remove it — `/clear` or
+   `/compact` does.*
+
+2. Which command tells you whether a slow session is a context problem, and why does it beat
+   guessing?
+   *`/context`, because it reports what is actually filling the window instead of leaving you
+   to infer it from how the session feels.*
+
+3. You set `/goal` with the condition "the code is clean" and the session will not stop.
+   What went wrong?
+   *The condition is not checkable, so no evaluator can confirm it. A goal needs a
+   condition with an observable answer, such as a passing test suite.*
+
+4. Why is a written list of slash commands less useful than `/help`?
+   *These tools ship frequently. `/help` reflects the version you are running; any list,
+   including this lesson's, reflects the version someone wrote it against.*
+
+## Key Takeaway
+
+Prompts talk to the model; slash commands talk to the program running it. Context you want
+gone, a model you want changed, a permission you want narrowed, and a rule you want to
+outlive the session are all harness jobs, and no amount of careful prompting performs them.
+Learn to recognise which channel a problem belongs to, and most of what feels like a stubborn
+model turns out to be a session you were not steering.
+
+## Your Reusable Asset
+
+<ReusableAsset type="checklist">
+
+~~~markdown
+# Session Triage — Symptom to Command
+
+Run /help first on any new version. This card ages; /help does not.
+
+## The agent is working from something I reversed
+- /context   see whether the reversed material is still loaded
+- /clear     discard the conversation entirely (preferred after work is committed)
+- /compact   summarise and continue (preferred when recent detail still matters)
+
+## Replies have slowed or quality has dropped
+- /context   confirm it is a context problem before assuming it is a model problem
+- /compact   reduce the window
+- /model     a harder task may need a different model than the one you started on
+
+## It keeps asking permission / it stopped asking
+- /permissions   (Claude Code) review and set the tier
+- /approvals     (Codex) same decision
+- Narrow again when the task that needed it is done
+
+## It ignores a rule I have given it more than once
+- /init      generate a project instruction file from the repository
+- /memory    edit that file directly
+- A rule repeated in conversation dies with the session; a rule in the file does not
+
+## I do not know what state I am in
+- /status    model, directory, permission mode
+- /context   what is filling the window
+- /cost      spend so far
+- /usage     limits remaining
+- /doctor    installation health
+
+## I want to go back
+- /rewind    step back within this session
+- /resume    return to an earlier session
+- /undo      (Codex) revert the last change
+- /diff      (Codex) inspect changes before accepting them
+
+## I want it to keep working without me
+- /goal      set a checkable condition; the session will not stop until it holds
+- /goal clear  end that early
+- /loop      repeat a prompt or command on an interval
+- Set permissions BEFORE the goal — a goal multiplies whatever tier is in force
+
+## I type this same thing every week
+- Write .claude/commands/<name>.md — its body becomes the prompt for /<name>
+~~~
+
+</ReusableAsset>

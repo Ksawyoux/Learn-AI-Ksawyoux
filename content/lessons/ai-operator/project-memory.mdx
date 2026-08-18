@@ -1,0 +1,203 @@
+---
+lesson_id: project-memory
+title: Project Memory
+summary: Preserve durable project facts across sessions without turning memory into stale documentation.
+level: 2
+path: ai-operator
+duration_minutes: 25
+prerequisites: [instruction-file-vs-memory]
+capabilities_unlocked: [persists-project-facts]
+related_patterns: []
+reusable_asset_type: config
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will have a versioned project-memory file that preserves
+non-obvious constraints with evidence, owners, and a review condition.
+
+## Why It Matters
+
+You spend an afternoon discovering why the webhook handler retries only a subset of failures.
+The next agent removes the condition because it looks inconsistent. The code still compiles; the
+reason was in the conversation you had three sessions ago, not in the repository.
+
+Writing everything down does not solve it. A memory file that says what the code says becomes a
+second source of truth. Months later it tells an agent the cache lasts five minutes when the
+configuration changed to thirty seconds, and now it actively causes the regression you meant to
+prevent.
+
+Useful memory is a small set of facts that survived the task that discovered them.
+
+## Mental Model
+
+Project memory is a field notebook, not a photocopy of the codebase. It records the unexpected
+observations that change how you work: the rock under the water, not the entire map. Each entry
+needs a location and a reason to trust it. When the terrain changes, you either update the note
+or strike it out.
+
+## How It Works
+
+Store memory in a tracked file with a stable location, such as `docs/agent/project-memory.md`.
+An entry earns its place when it captures a durable decision, external constraint, or hard-won
+context that current code cannot fully explain. Give every entry a title, the fact, its impact,
+evidence, and a condition that triggers review. That last field makes staleness observable.
+
+Do not record source-level facts, current task progress, temporary outages, or a broad project
+summary. Those either already have a live source of truth or need to expire. Keep entries short
+enough to scan by task area. An agent should open the relevant section because the instruction
+file directs it there, not absorb all history at session start.
+
+The cost is upkeep. A memory file becomes dangerous the moment readers trust it more than code.
+Treat changes to an entry like changes to code: review the evidence, tie it to a triggering
+change, and delete it when the constraint no longer exists. Memory is a durable claim, not a
+place to preserve uncertainty.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+<Demo id="project-memory:claude" />
+
+Create the versioned memory file and add a narrowly scoped read instruction:
+
+```bash
+cd your-project
+mkdir -p docs/agent
+touch docs/agent/project-memory.md
+printf '\n- Read `docs/agent/project-memory.md` before changing integrations, compatibility paths, or recorded decisions.\n' >> CLAUDE.md
+```
+
+Use a Claude Code session to ask which existing behavior has a non-obvious rationale. Verify its
+answer against the linked code before recording it.
+
+  </Track>
+  <Track platform="codex">
+
+<Demo id="project-memory:codex" />
+
+Create the versioned memory file and add a narrowly scoped read instruction:
+
+```bash
+cd your-project
+mkdir -p docs/agent
+touch docs/agent/project-memory.md
+printf '\n- Read `docs/agent/project-memory.md` before changing integrations, compatibility paths, or recorded decisions.\n' >> AGENTS.md
+```
+
+Use a Codex session to ask which existing behavior has a non-obvious rationale. Verify its
+answer against the linked code before recording it.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+The memory file is repository content. Do not turn an incident into a secret archive: omit API
+responses, tokens, customer identifiers, and internal URLs. Capture the operational constraint
+and link to an access-controlled incident record when the detail cannot be public.
+</SecurityNote>
+
+## Practical Example
+
+This entry preserves an integration constraint without pretending to be the implementation:
+
+```markdown
+# Project Memory
+
+## Billing — idempotency keys
+
+**Fact:** The billing provider retains idempotency keys for 24 hours. Retrying a charge with a
+new key can create a second charge.
+
+**Impact:** Retry jobs must reuse the original `payment_attempt.idempotency_key`; do not create
+a key inside the retry loop.
+
+**Evidence:** `src/billing/retry-charge.ts`, provider contract in `docs/vendor/billing.md`.
+
+**Review when:** the billing provider changes, or the retry worker is replaced.
+```
+
+The entry says what is non-obvious, why it changes behavior, where to verify it, and when it
+might be stale. This is a bad memory entry:
+
+```markdown
+The billing package has a `retry-charge.ts` file and uses TypeScript.
+```
+
+An agent can see both facts in seconds. Recording them makes readers believe the file is
+authoritative while contributing nothing when the design changes.
+
+## Common Failure Mode
+
+**What people do wrong:** they add every discovery from a session to memory, including commands
+they ran, files they read, and values visible in configuration.
+
+**Why it fails:** the file becomes a stale duplicate of the codebase. The useful constraints are
+buried, and future agents cannot distinguish a verified fact from a passing note.
+
+**How to avoid it:** require four fields for every entry: fact, impact, evidence, and review
+condition. If you cannot fill all four, keep the information in the task, issue, or source file
+instead.
+
+## Practice
+
+**Setup:** choose a real integration, compatibility layer, or surprising production safeguard
+in your project. Do not start with a feature you are actively editing.
+
+**Task:**
+
+1. Find the code path and one corroborating source: a test, contract, issue, or vendor document.
+2. Write one entry using the four required fields.
+3. Add a review condition tied to a concrete future change.
+4. Start a fresh session and ask the agent to explain the recorded constraint and name its
+evidence.
+5. Read the cited code yourself and correct any claim the entry overstates.
+
+**Success criteria:** the entry would stop a future agent from making one specific wrong change,
+and a reviewer can verify it without trusting the entry alone.
+
+**Stretch goal:** delete or rewrite one existing note that lacks an evidence source.
+
+## Verification
+
+1. What four fields make a memory entry reviewable?
+   *Fact, impact, evidence, and a concrete review condition.*
+
+2. A configuration value changes every deployment. Does it belong in memory?
+   *No. Point to the live configuration source; a changing value will make memory stale.*
+
+3. What do you do when the condition named in an entry occurs?
+   *Re-verify the claim against its evidence, then update or delete the entry before relying on
+it.*
+
+## Key Takeaway
+
+Project memory keeps hard-won context available after the session that discovered it ends. Write
+only durable, non-obvious facts that change a future decision, and attach each one to evidence
+and a staleness trigger. Read it selectively, then verify against the live source. The main
+caution is simple: stale memory is worse than absent memory because it sounds authoritative.
+
+## Your Reusable Asset
+
+<ReusableAsset type="config">
+
+```markdown
+# Project Memory
+
+Use this file for durable, non-obvious project facts. Do not record secrets, current status, or
+facts that code and configuration already state.
+
+## [Area] — [short constraint]
+
+**Fact:** [A precise, durable statement.]
+
+**Impact:** [The future decision or behavior this changes.]
+
+**Evidence:** [Source file, test, contract, or issue that verifies the claim.]
+
+**Review when:** [Concrete change that could make the fact stale.]
+```
+
+</ReusableAsset>

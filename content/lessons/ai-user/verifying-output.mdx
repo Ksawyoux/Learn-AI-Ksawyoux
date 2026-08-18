@@ -1,0 +1,241 @@
+---
+lesson_id: verifying-output
+title: Verifying What You Get Back
+summary: Choose and run the right checks before you act on an agent's output.
+level: 1
+path: ai-user
+duration_minutes: 25
+prerequisites: [anatomy-of-a-request]
+capabilities_unlocked: [verifies-model-output]
+related_patterns: []
+reusable_asset_type: checklist
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to turn an agent output into a set of claims and
+select the evidence that must hold before you accept each claim.
+
+## Why It Matters
+
+The agent says the migration is safe, the tests pass, and the customer-facing behavior is
+unchanged. You accept the change. Later you discover the tests ran against SQLite while
+production is Postgres, and the migration locks the table your busiest job writes to.
+
+The output was not useless. It was incomplete evidence presented as a conclusion. An agent can
+write code, run commands, and describe what it observed. It cannot decide which unrun check
+would invalidate the conclusion unless you make that check part of the job.
+
+Verification is where you replace "this sounds right" with "these claims survived the checks
+that could prove them wrong."
+
+## Mental Model
+
+Treat an agent response like a lab result, not a verdict. A lab result is useful only when you
+know what it measured, under which conditions, and what it did not measure. "Tests pass" is a
+measurement. It does not measure deployment safety, API compatibility, data integrity, or
+whether the right tests were selected.
+
+## How It Works
+
+Start from the claims implicit in the output. A code change usually claims at least four things:
+it implements the requested behavior, it did not break a boundary, its verification command
+passed, and its changes are within scope. Research output claims that sources support a fact
+and that its conclusion follows. Configuration output claims that a setting is valid and
+applies where you think it does.
+
+Each claim needs a check that can falsify it. For behavior, use a focused test or reproduce the
+case. For a boundary, inspect the diff, contract test, or public interface. For command success,
+run the command yourself and read its output. For scope, inspect the files changed and compare
+them to your request. For a current external fact, open the primary source rather than trusting
+the agent's citation summary.
+
+Checks have cost. A full suite may take thirty minutes; a focused test may miss integration
+breakage. A staging deploy may be the only honest verification for a dependency or permission
+change. Match the check to the blast radius, but do not confuse a cheap signal with proof. A
+passing unit test is strong evidence for a branch; it is weak evidence for a production
+migration.
+
+Verification also requires independence. If the agent chose the test, ran it, and summarized
+it, you have one actor making three linked claims. Re-run the command, open the source, or use
+a separate tool when the consequence warrants it. You are not trying to catch the agent lying;
+you are breaking a loop where the same mistaken assumption can survive every step.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+<Demo id="verifying-output:claude" />
+
+Ask Claude Code to state its claims before it edits, then verify them from your terminal:
+
+~~~bash
+cd your-project
+claude
+~~~
+
+~~~
+Make the requested change. Before reporting completion, list: behavior changed, files changed,
+tests run, and checks not run. Read CLAUDE.md for the project verification rules.
+~~~
+
+After it finishes, run your independent review:
+
+~~~bash
+git diff --check
+git diff --name-only
+pnpm test -- affected-module
+~~~
+
+  </Track>
+  <Track platform="codex">
+
+<Demo id="verifying-output:codex" />
+
+Ask Codex CLI to expose the same claims, then run the checks outside its summary:
+
+~~~bash
+cd your-project
+codex
+~~~
+
+~~~
+Make the requested change. Before reporting completion, list: behavior changed, files changed,
+tests run, and checks not run. Read AGENTS.md for the project verification rules.
+~~~
+
+Then inspect independently:
+
+~~~bash
+git diff --check
+git diff --name-only
+pnpm test -- affected-module
+~~~
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+Do not paste production output wholesale to "verify" an answer. Logs can contain access tokens,
+email addresses, and payloads that are irrelevant to the claim. Run a narrow command locally,
+redact values, and provide only the result required to establish the behavior.
+</SecurityNote>
+
+## Practical Example
+
+The agent fixes an authorization bug and reports:
+
+> Added a check that prevents users from viewing another account's invoices. Tests pass.
+
+Turn that into claims:
+
+1. A user cannot fetch another account's invoice.
+2. A user can still fetch their own invoice.
+3. The public error response did not change.
+4. Only the authorization path changed.
+5. The named tests actually passed.
+
+Here is a verification sequence:
+
+~~~bash
+git diff -- src/routes/invoices.ts tests/routes/invoices.test.ts
+pnpm vitest tests/routes/invoices.test.ts
+curl -i -H "Authorization: Bearer $ACCOUNT_A_TOKEN" \
+  http://localhost:3000/invoices/$ACCOUNT_B_INVOICE
+curl -i -H "Authorization: Bearer $ACCOUNT_A_TOKEN" \
+  http://localhost:3000/invoices/$ACCOUNT_A_INVOICE
+~~~
+
+The first curl should return the existing forbidden response. The second should return the
+invoice. The diff should show no response-shape change. The test command checks the code path;
+the requests check the observable authorization boundary.
+
+A wrong-looking-right verification would be:
+
+~~~bash
+pnpm test
+~~~
+
+If that suite passes but has no cross-account test, it tells you less than the agent's sentence
+implies. Broad is not automatically complete. The check must target the claim.
+
+## Common Failure Mode
+
+**What people do wrong:** they accept the agent's summary and its single passing command as
+verification of every conclusion it drew.
+
+**Why it fails:** one command tests one slice of behavior under one set of conditions. It
+cannot prove untested boundaries, confirm the command was appropriate, or establish that a
+deployment-sensitive change is safe.
+
+**How to avoid it:** list the claims, give each one a falsifiable check, and rerun the
+important checks yourself. Record what remains unverified instead of letting "tests pass"
+stand in for it.
+
+## Practice
+
+**Setup:** pick an agent-produced change in your own project, or ask the agent for a small
+read-only analysis if you do not have an uncommitted diff.
+
+**Task:**
+
+1. Write the agent's central conclusion in one sentence.
+2. Break it into at least three claims: behavior, boundary, and command result.
+3. Choose one independent check for each claim.
+4. Run the checks yourself and write down what each did not test.
+5. Decide whether the result is accepted, needs another check, or must be rejected.
+
+**Success criteria:** you can explain why a passing command is evidence for one specific claim,
+not a universal stamp of correctness.
+
+**Stretch goal:** add a missing regression test for a boundary your current suite does not
+cover, then verify it fails before the fix and passes after it.
+
+## Verification
+
+1. An agent says a migration is safe because unit tests pass. What claim is still unverified?
+   *Whether the migration operates safely on the production database and data shape. Unit tests
+   do not establish lock behavior, deployment order, or real-data compatibility.*
+
+2. Why should you run an important command yourself after the agent reports it passed?
+   *It independently confirms the exact command, environment, and output instead of relying on
+   the same actor that selected and interpreted the check.*
+
+3. How do you choose a verification step?
+   *Name the claim that could be wrong, then choose the smallest check capable of falsifying
+   that claim. Increase the check's realism with the change's blast radius.*
+
+## Key Takeaway
+
+Verification does not mean collecting a passing test; it means connecting each important claim
+to evidence that could prove it false. Review the diff, run the relevant command yourself, and
+test the boundary the request was meant to protect. State what remains unverified plainly,
+especially when a change touches data, permissions, or production behavior.
+
+## Your Reusable Asset
+
+<ReusableAsset type="checklist">
+
+**Output Verification Checklist**
+
+~~~text
+[ ] State the conclusion in one sentence.
+[ ] List the behavior changed.
+[ ] List the behavior or interface that must not change.
+[ ] Inspect the diff for scope and unintended changes.
+[ ] Run the exact focused test or reproduction yourself.
+[ ] Check the environment and assumptions behind that test.
+[ ] Open the source for any external or configuration claim.
+[ ] Write down what is still unverified.
+[ ] Accept, reject, or request the next specific check.
+~~~
+
+**How to use it:** run it after every consequential agent response, not only code changes.
+Skip only the checks that cannot falsify any claim in the task.
+
+**Customize by:** adding project-specific gates such as migration rehearsal, API contract
+tests, accessibility checks, or a staging smoke test.
+
+</ReusableAsset>

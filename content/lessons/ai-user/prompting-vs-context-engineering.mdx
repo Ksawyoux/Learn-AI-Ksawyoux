@@ -1,0 +1,239 @@
+---
+lesson_id: prompting-vs-context-engineering
+title: Prompting vs. Context Engineering
+summary: Choose whether a weak agent result needs a better request or better evidence.
+level: 1
+path: ai-user
+duration_minutes: 20
+prerequisites: [the-context-window]
+capabilities_unlocked: [distinguishes-prompt-from-context]
+related_patterns: []
+reusable_asset_type: framework
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to tell whether a poor result needs clearer words
+from you or better information available to the agent.
+
+## Why It Matters
+
+You rewrite the same prompt four times. First it is more precise. Then it is longer. Then you
+add formatting requirements and bold warnings. The agent still edits the wrong layer because
+it never saw the routing convention buried in another file.
+
+This is the expensive prompting loop: treating an information problem as a wording problem.
+The prompt can direct attention, set a task, and define acceptance criteria. It cannot supply
+a fact the agent cannot see.
+
+Once you separate the two, the repair becomes straightforward. Change the prompt when the task
+is ambiguous. Change the context when the task is clear but the agent lacks the evidence to
+do it correctly.
+
+## Mental Model
+
+A prompt is the instruction you give a contractor at the door. Context is the folder, codebase,
+specification, and tools you leave on their desk. "Fix the billing bug carefully" is an
+instruction. The failing test, payment provider version, and local conventions are the
+materials required to perform it. Better instructions cannot replace an empty folder.
+
+## How It Works
+
+Prompting controls what you say in this turn: the requested outcome, scope, constraints,
+format, and verification. It is a steering mechanism. A good prompt turns your intent into a
+decision the agent can make: change this behavior, do not touch this interface, prove it with
+this command.
+
+Context engineering controls what the model can see when it reads that prompt. It includes
+the current conversation, instruction files, selected source files, tool output, examples,
+and any reference material you explicitly provide or ask the agent to inspect. It is an
+evidence mechanism. Good context lets the agent discover the project's actual behavior
+instead of filling gaps with a likely pattern from training.
+
+The two interact. A vague prompt makes even perfect context hard to use because the agent
+does not know what decision you want. A precise prompt with missing context creates a polished
+guess. You need both, but the bottleneck determines the repair.
+
+Start by testing the prompt. Could a competent developer, reading only these words, tell what
+done means? If not, name the behavior, boundaries, and check. Then test the context. Could
+that developer find the facts necessary to make the change from the information available?
+If not, point to the files, reproduce the failure, or ask the agent to inspect the relevant
+source before acting.
+
+Context costs time and tokens, and broad context can drown out the important detail. Do not
+solve missing evidence by dumping a repository into chat. Supply the minimum source of truth:
+the failing test, call path, contract, or documentation page. The tradeoff is specificity
+against discovery. Give direct paths when you know them; give a focused search plan when you
+do not.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+<Demo id="prompting-vs-context-engineering:claude" />
+
+Use CLAUDE.md for standing project context, then make a request that points Claude Code to
+task-specific evidence:
+
+~~~bash
+cd your-project
+printf '%s\n' 'Run pnpm test:unit before reporting completion.' >> CLAUDE.md
+claude
+~~~
+
+~~~
+The payment retry test fails for a 429 response. Read the failing test and the retry policy
+before editing. Preserve the public error shape. Fix only that behavior and run pnpm test:unit.
+~~~
+
+The permanent instruction lives in CLAUDE.md. The named test and policy are context for this
+one task.
+
+  </Track>
+  <Track platform="codex">
+
+<Demo id="prompting-vs-context-engineering:codex" />
+
+Use AGENTS.md for standing project context, then make a request that points Codex to
+task-specific evidence:
+
+~~~bash
+cd your-project
+printf '%s\n' 'Run pnpm test:unit before reporting completion.' >> AGENTS.md
+codex
+~~~
+
+~~~
+The payment retry test fails for a 429 response. Read the failing test and the retry policy
+before editing. Preserve the public error shape. Fix only that behavior and run pnpm test:unit.
+~~~
+
+The durable rule belongs in AGENTS.md; the test and policy are the evidence the current request
+needs.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+Context can include data the task does not need. Do not paste a production incident transcript,
+complete environment file, or customer payload to compensate for an unclear request. Redact
+values and provide the smallest source that establishes the behavior.
+</SecurityNote>
+
+## Practical Example
+
+The request is:
+
+~~~
+Fix the duplicate-email bug. Keep it clean.
+~~~
+
+That prompt is weak. "Duplicate-email bug" could mean a database constraint, an idempotency
+failure, a UI double-click, or a queue replay. "Keep it clean" does not decide any tradeoff.
+
+You improve the prompt:
+
+~~~
+When a signup request is retried with the same idempotency key, return the existing account
+instead of creating a second one. Do not change normal duplicate-email validation. Add a
+regression test and run the signup tests.
+~~~
+
+Now the outcome is clear, but it may still fail if the agent cannot see where idempotency keys
+are handled. Add the context:
+
+~~~
+Read tests/auth/signup.test.ts, src/auth/signup.ts, and src/http/idempotency.ts before editing.
+The database unique index is intentional and must remain unchanged.
+~~~
+
+The first revision fixes the instruction. The second fixes the evidence. A page of adjectives
+would have fixed neither.
+
+## Common Failure Mode
+
+**What people do wrong:** they keep making the prompt longer when the agent is missing a file,
+test, contract, or current source of truth.
+
+**Why it fails:** the model cannot infer your repository's specific behavior from better
+phrasing. It substitutes a common pattern, which can look correct while violating the
+unseen rule.
+
+**How to avoid it:** state the desired behavior and acceptance check, then name or obtain the
+smallest evidence set needed to implement it. If you cannot name the file, ask for a focused
+read-only investigation before you ask for a change.
+
+## Practice
+
+**Setup:** find an agent task you recently had to correct, or a current task with a known
+failing test.
+
+**Task:**
+
+1. Write the request as you first would have sent it.
+2. Mark every ambiguity: outcome, scope, constraint, or verification.
+3. Rewrite it so a developer can tell what done means.
+4. List the minimum files, tests, commands, or documentation needed to make the decision.
+5. Run the rewritten request in your project and inspect whether the agent reads that evidence.
+
+**Success criteria:** you can identify one improvement that changed your words and one that
+changed what the agent could see.
+
+**Stretch goal:** move one repeated, project-wide rule from a task prompt into CLAUDE.md or
+AGENTS.md so it stops consuming every future request.
+
+## Verification
+
+1. The agent changes the wrong file even though your requested behavior is precise. What is
+   most likely missing?
+   *Context: it needs the call path, project convention, failing test, or other evidence that
+   locates the correct implementation.*
+
+2. The agent sees the failing test and relevant implementation but makes an unrelated change.
+What should you improve first?
+   *The prompt. State the scope boundary and verification requirement that distinguishes the
+   requested change from reasonable extra work.*
+
+3. Why is pasting an entire repository not strong context engineering?
+   *It spends the context budget on mostly irrelevant material and makes the actual source of
+   truth harder to find. Context must be sufficient and focused.*
+
+## Key Takeaway
+
+Prompting is what you ask for; context engineering is what the model can see while it answers.
+Use a prompt to specify outcome, boundaries, and proof. Use context to supply the actual code,
+tests, conventions, and sources that make the outcome possible, and keep that context narrow
+enough to remain usable.
+
+## Your Reusable Asset
+
+<ReusableAsset type="framework">
+
+**Prompt or Context? A Repair Framework**
+
+| Symptom | Repair | Example |
+|---|---|---|
+| Agent asks what "done" means | Prompt | State behavior and acceptance check |
+| Agent changes an unrelated layer | Prompt | State scope and explicit exclusions |
+| Agent follows a generic pattern, not your project | Context | Name the source file or contract |
+| Agent claims a fact with no support | Context | Require a source, command, or test |
+| Agent misses a durable project rule | Context | Put a short rule in CLAUDE.md or AGENTS.md |
+
+Use this request shape:
+
+~~~
+Outcome: [observable behavior]
+Scope: [files or boundary; what must not change]
+Evidence: [tests, source, contract, or source to inspect]
+Verify: [exact command or check]
+~~~
+
+**How to use it:** diagnose the first missing item before adding more words. Fix that item,
+then rerun the task.
+
+**Customize by:** replacing Evidence examples with the sources your project actually uses:
+schema, ADR, runbook, fixture, or integration contract.
+
+</ReusableAsset>

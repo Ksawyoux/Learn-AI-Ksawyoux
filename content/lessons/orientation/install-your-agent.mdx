@@ -1,0 +1,275 @@
+---
+lesson_id: install-your-agent
+title: Install Your Agent
+summary: Get a terminal agent running against a real project and confirm it can see it.
+level: 0
+path: orientation
+duration_minutes: 20
+prerequisites: [why-terminal-agents]
+capabilities_unlocked: [runs-terminal-agent]
+related_patterns: []
+reusable_asset_type: checklist
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will have a terminal agent installed, authenticated, and
+answering a question about a real project on your machine.
+
+## Why It Matters
+
+Installation is where most people quietly stop. Not because it is hard — it is four commands
+— but because the first session gives no signal. A prompt appears, you type something, text
+comes back, and you cannot tell whether the thing is actually wired to your project or just
+talking.
+
+That uncertainty matters more than it sounds. Every lesson after this one assumes the agent
+can see your files. If it cannot, nothing later will work and the failure will look like the
+lesson's fault rather than the setup's.
+
+So this lesson ends with a specific check: a question only something reading your actual
+repository could answer.
+
+## Mental Model
+
+Installing an agent is like hiring someone and walking them to a desk. The install puts them
+in the building. The working directory is the desk. Until you check that they are sitting at
+the right one, you do not have a colleague — you have a hire.
+
+## How It Works
+
+Three things have to be true before an agent is useful, and they fail independently.
+
+**Installed.** The binary is on your `PATH`. Failures here are loud and obvious: command not
+found.
+
+**Authenticated.** It has credentials for the model provider. Failures here are also loud,
+usually on the first message.
+
+**Pointed at the right directory.** This is the quiet one. A terminal agent's scope is the
+directory you started it in — not the project you have open in your editor, not the last
+directory you were thinking about. Start it one level too high and it will search a hundred
+thousand files. Start it in the wrong repository and it will confidently answer questions
+about the wrong code.
+
+The fix is a habit, not a setting: `cd` into the project, confirm with `pwd`, then start the
+agent. Every session, until it is automatic.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+<Demo id="install-your-agent:claude" />
+
+Install Claude Code. It needs Node 18 or newer:
+
+```bash
+npm install -g @anthropic-ai/claude-code
+```
+
+Confirm the binary is on your `PATH`:
+
+```bash
+claude --version
+```
+
+Start it in a real project:
+
+```bash
+cd ~/your-project
+pwd
+claude
+```
+
+The first run walks you through authentication in the browser. After that, credentials
+persist and sessions start immediately.
+
+To verify it is reading your project rather than talking generally, ask it something only
+your repository can answer:
+
+```
+What does this project do, and which files did you read to decide?
+```
+
+  </Track>
+  <Track platform="codex">
+
+<Demo id="install-your-agent:codex" />
+
+Install the Codex CLI. It needs Node 18 or newer:
+
+```bash
+npm install -g @openai/codex
+```
+
+Confirm the binary is on your `PATH`:
+
+```bash
+codex --version
+```
+
+Authenticate once:
+
+```bash
+codex login
+```
+
+Start it in a real project:
+
+```bash
+cd ~/your-project
+pwd
+codex
+```
+
+To verify it is reading your project rather than talking generally, ask it something only
+your repository can answer:
+
+```
+What does this project do, and which files did you read to decide?
+```
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+Your first session should be in a project under version control with no uncommitted work.
+An agent's early mistakes are usually harmless, but "usually" is doing real work in that
+sentence, and `git status` showing a clean tree before you start is what turns any mistake
+into a one-command undo. Avoid pointing a first session at your home directory: it is not a
+project, it is every file you own, and the agent will treat it as scope.
+</SecurityNote>
+
+## Practical Example
+
+Here is a real first session, including the part that matters.
+
+```
+$ cd ~/projects/invoice-api
+$ pwd
+/Users/you/projects/invoice-api
+$ git status
+On branch main
+nothing to commit, working tree clean
+$ claude
+```
+
+Then, at the prompt:
+
+```
+What does this project do, and which files did you read to decide?
+```
+
+A correct answer looks like this:
+
+> This is a Fastify service for issuing and reconciling invoices. I read `package.json` for
+> the dependencies, `src/routes/invoices.ts` for the endpoints, and `README.md` for the
+> overview.
+
+Note what makes it correct: it names files that exist in your project. That is the check.
+
+A wrong answer looks like this:
+
+> This appears to be a Node.js API project. Based on typical project structures, it likely
+> handles invoice operations.
+
+"Appears to be", "typical", and "likely" mean it read nothing. Either the directory is wrong
+or the agent lacks file access, and both are worth fixing now rather than three lessons from
+now.
+
+## Common Failure Mode
+
+**What people do wrong:** they start the agent from wherever the terminal already was —
+usually the home directory or a parent folder holding a dozen projects.
+
+**Why it fails:** the agent's scope is that directory. From your home directory it may search
+your entire machine, which is slow, expensive in context, and occasionally reads things you
+did not mean to expose. From a parent folder it will answer questions about the wrong project
+with total confidence, because it has no way to know which one you meant.
+
+**How to avoid it:** `cd` then `pwd` then start. Reading the path back before launching takes
+one second and eliminates the whole class of problem.
+
+## Practice
+
+**Setup:** pick a real project you know well. Not a scratch directory — you need to be able
+to judge whether the agent's answers are right.
+
+**Task:**
+
+1. `cd` into the project and run `pwd`. Read the output.
+2. Run `git status` and confirm the tree is clean.
+3. Start the agent.
+4. Ask: `What does this project do, and which files did you read to decide?`
+5. Check the answer names files that actually exist.
+6. Ask a second question you already know the answer to — something like
+   `Which HTTP framework does this use, and where is it configured?`
+
+**Success criteria:** both answers reference real files by name, and the second one matches
+what you already knew.
+
+**Stretch goal:** ask something you do *not* know the answer to, then verify it by hand. This
+is the last time you will trust an agent's answer without checking, so make the habit start
+here.
+
+## Verification
+
+Answer these before moving on:
+
+1. The agent gives a plausible description of your project but names no files. What is wrong?
+   *It read nothing. Either you started it in the wrong directory, or it does not have file
+   access. Plausibility is not evidence.*
+
+2. Why is `pwd` before starting worth the second it costs?
+   *The agent's entire scope is that directory, and starting one level too high is both slow
+   and wrong in ways that are hard to notice from the answers.*
+
+3. Why should the first session run against a clean git tree?
+   *So any mistake is a one-command undo. Without version control there is no undo at all.*
+
+## Key Takeaway
+
+An agent is only useful once it is installed, authenticated, and pointed at the right
+directory, and the third condition is the one that fails quietly. Confirm it every session
+with `cd`, `pwd`, and a question only your real repository could answer — an agent that names
+files is reading them, and an agent that hedges is guessing.
+
+## Your Reusable Asset
+
+<ReusableAsset type="checklist">
+
+**Session Start Checklist**
+
+Run this until it is muscle memory. It takes about ten seconds.
+
+```
+[ ] cd into the project — the specific one, not its parent
+[ ] pwd — read the path back, do not assume it
+[ ] git status — clean tree, or changes you are willing to lose
+[ ] start the agent
+[ ] ask a question only this repository can answer
+[ ] confirm the answer names real files
+```
+
+**The one question:**
+
+```
+What does this project do, and which files did you read to decide?
+```
+
+**Reading the answer:**
+
+- Names real files → it is reading your project. Continue.
+- "Appears to be", "typically", "likely" → it read nothing. Stop and fix the directory
+  before doing anything else.
+
+**How to use it:** run it at the start of every session for your first week. After that you
+will do the first three steps without thinking, which is the point.
+
+**Customize by:** adding whatever your project needs before an agent can be useful in it —
+activating a virtualenv, starting a database, exporting an environment variable. Those belong
+on this list too.
+
+</ReusableAsset>

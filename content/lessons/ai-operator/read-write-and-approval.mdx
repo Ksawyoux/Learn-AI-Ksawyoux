@@ -1,0 +1,236 @@
+---
+lesson_id: read-write-and-approval
+title: Read, Write, and Approval
+summary: Deliberately choose what your agent may read, write, and do only after you approve it.
+level: 2
+path: ai-operator
+duration_minutes: 25
+prerequisites: [skills-that-compose]
+capabilities_unlocked: [scopes-agent-permissions]
+related_patterns: []
+reusable_asset_type: config
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to assign a real agent task to read-only,
+write-with-approval, or write-freely access and explain why that tier fits the task.
+
+## Why It Matters
+
+You asked the agent to find why a test was flaky. It asked permission to run `git status`,
+then `rg`, then the test command. By the fourth prompt, you clicked approve without reading
+the command. Later it asked to rewrite the lockfile, and you approved that too.
+
+The permission gate was present, but it had stopped doing any work. Approval fatigue turns a
+careful setting into a button you press to make the interruption go away.
+
+The opposite failure is just as common: unrestricted write access for a task that only needed
+inspection. You did not buy speed; you removed a decision point you would have wanted when the
+agent misunderstood the job.
+
+## Mental Model
+
+Permissions are a key ring, not a statement of trust. You hand over the smallest key that
+opens the room needed for this visit. A key that opens every room is convenient only until the
+person walks into the wrong one. Approval is the reception desk between rooms: use it at the
+boundary where a mistake becomes costly.
+
+## How It Works
+
+Use three operating tiers.
+
+**Read-only** lets the agent inspect files, search history, and run commands that do not alter
+the working tree or external state. Use it to understand a codebase, investigate a failure, or
+review a diff. It is the default for questions because it makes the agent prove it understands
+before it changes anything.
+
+**Write with approval** lets the agent propose edits, but pauses at each write or command that
+falls outside your safe list. Use it for an unfamiliar repository, a task with an unclear blast
+radius, or any work near migrations, deployment, or credentials. This tier is slower. The cost
+is intentional: you inspect the command at the moment it matters.
+
+**Write freely** lets the agent edit within a deliberately narrow workspace without asking for
+each ordinary change. Use it only when the task is bounded, the workspace is disposable or
+recoverable, and you have already defined the verification command. It is not a reward for a
+good agent session. It is a way to remove prompts that you have decided are low-risk.
+
+The tradeoff is friction versus review. Too many approvals cause reflexes; too few turn a
+misread request into an unattended change. Move a repeated, genuinely safe action into the
+allowlist. Do not solve approval fatigue by making everything free.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+Widen the tier only when the task demands it, and watch what each step unlocks.
+
+<Demo id="read-write-and-approval:claude" />
+
+For investigation, start Claude Code in plan mode. It can inspect and explain, but cannot
+edit or run commands:
+
+```bash
+cd your-project
+claude --permission-mode plan
+```
+
+For a bounded edit, use normal permission mode and approve each non-read action after reading
+it. Do not start with `--dangerously-skip-permissions`; that bypasses the gate entirely.
+
+To make one short-lived task freely editable, first isolate it in a worktree, then start the
+session there:
+
+```bash
+claude --worktree fix-empty-state
+```
+
+  </Track>
+  <Track platform="codex">
+
+The same escalation in Codex. Read the diff before you let anything run.
+
+<Demo id="read-write-and-approval:codex" />
+
+For investigation, give Codex a read-only sandbox:
+
+```bash
+cd your-project
+codex --sandbox read-only --ask-for-approval untrusted
+```
+
+For a bounded edit, keep workspace writes available but require approval for commands the
+sandbox cannot safely contain:
+
+```bash
+codex --sandbox workspace-write --ask-for-approval on-request
+```
+
+For a routine edit, use the same workspace-write setting only from an isolated worktree and
+keep approval on request. Codex's sandbox constrains filesystem writes; approval remains the
+decision point for broader actions.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+Approval does not make a command safe. It asks you to decide whether that exact command is
+safe in the current directory with the current state. Read the command, its target paths, and
+any flags that delete, publish, install, or use network access. If you cannot explain it, deny
+it and ask the agent to explain first.
+</SecurityNote>
+
+## Practical Example
+
+Your production checkout has a failing integration test. The request is: “Find why the invoice
+webhook test is flaky. Do not change anything.” Choose read-only. The useful output is an
+evidence trail, not a patch:
+
+```text
+I read tests/invoices/webhook.test.ts and src/webhooks/verify.ts.
+The test depends on Date.now(), while the signature fixture is generated from a fixed timestamp.
+The failure appears after the fixture age crosses the verification window.
+No files changed. I ran: git status, rg "Date.now|timestamp", and npm test -- webhook.
+```
+
+That answer names files, a mechanism, and commands. It gives you something to verify without
+having created a diff.
+
+The wrong-looking-right answer is a patch that replaces `Date.now()` with a fixed date before
+you agreed on the behavior. It may make the test pass and still conceal a real expiry bug. The
+agent did useful analysis, then crossed from diagnosis into a product decision. The tier was
+wrong for the task.
+
+## Common Failure Mode
+
+**What people do wrong:** they approve every prompt quickly because the agent asks for the
+same harmless commands repeatedly.
+
+**Why it fails:** the visual act of approving becomes disconnected from the command. The first
+destructive, external, or broad write then receives the same automatic approval as `git diff`.
+
+**How to avoid it:** keep common read-only commands available without prompting, keep writes
+gated until the task earns freer access, and restart at a stricter tier whenever scope changes.
+
+## Practice
+
+**Setup:** choose a real issue in your project that you have not diagnosed yet. Start with a
+clean or intentionally recorded `git status`.
+
+**Task:**
+
+1. Write the issue in one sentence and label it **investigate**, **change**, or **routine**.
+2. Start your agent at read-only for investigate, approval-gated for change, or writable only
+   in a recoverable workspace for routine.
+3. Ask it to state the files it read and the commands it wants to run before acting.
+4. If it discovers the task needs a write, stop and explicitly move to the next tier.
+5. Record the tier and reason in your project notes.
+
+**Success criteria:** you can point to one task where a stricter tier prevented an unnecessary
+change or a freer tier removed a prompt you were genuinely reviewing every time.
+
+**Stretch goal:** identify one approval you approved without reading this week and replace the
+underlying repeated safe action with a narrowly scoped allow rule.
+
+## Verification
+
+1. An agent is investigating a flaky test. Which tier begins the task?
+   *Read-only. Diagnosis needs evidence first; a patch is a separate decision.*
+
+2. The agent asks to run a database migration during a workspace-write session. What do you do?
+   *Read the exact command and its target, then approve only if running that migration is part
+   of the task you intended. Workspace write does not authorize external state changes.*
+
+3. You approve every prompt without reading it. Is the approval gate protecting you?
+   *No. It has become approval fatigue. Narrow the repeated safe actions or reduce the task's
+   scope instead of treating every prompt as harmless.*
+
+## Key Takeaway
+
+Permission tiers make the agent's access match the job: read-only to understand, approval-gated
+to change under review, and free writes only in a recoverable, narrow workspace. The point is
+not maximum friction; it is keeping your attention at the boundary where a mistake matters.
+When approvals become automatic, the gate has failed and your configuration needs adjustment.
+
+## Your Reusable Asset
+
+<ReusableAsset type="config">
+
+```markdown
+# Agent Permission Decision
+
+## Task
+<one sentence; include the requested outcome>
+
+## Tier
+- [ ] Read-only — inspect, search, run non-mutating checks
+- [ ] Write with approval — edits and unusual commands require review
+- [ ] Write freely — only in a recoverable workspace with a defined check
+
+## Why this tier
+<what could the agent change, and what makes that acceptable here?>
+
+## Safe without a prompt
+- `git status`
+- `git diff`
+- `git log --oneline`
+- `rg <pattern>`
+
+## Still requires my approval
+- Any file write outside the task's files
+- Dependency installs, migrations, deploys, pushes, or network calls
+- Commands with deletion or recursive flags
+
+## Verification before accepting work
+<the exact test, build, or manual check>
+```
+
+**How to use it:** fill it in before any task that can write. Put the tier in your first agent
+message so the agent knows the boundary as well as you do.
+
+**Customize by:** adding safe commands only after you have reviewed them repeatedly in your
+own project. The list is a record of earned trust, not a wish list.
+
+</ReusableAsset>

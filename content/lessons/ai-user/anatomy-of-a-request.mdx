@@ -1,0 +1,238 @@
+---
+lesson_id: anatomy-of-a-request
+title: Anatomy of a Request That Works
+summary: Write agent requests with an outcome, constraints, evidence, and verification.
+level: 1
+path: ai-user
+duration_minutes: 25
+prerequisites: [prompting-vs-context-engineering]
+capabilities_unlocked: [structures-agent-request]
+related_patterns: []
+reusable_asset_type: template
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to write a request that gives an agent enough
+direction to make a small change without turning your prompt into a specification document.
+
+## Why It Matters
+
+You write "add rate limiting to the login endpoint." The agent adds a package, stores state in
+memory, applies the limit to every route, and returns a response shape your client does not
+handle. Every choice was reasonable. None was necessarily yours.
+
+The problem was not that the request was short. It was that the decisions hidden inside it had
+no owner. When you do not state the behavior, boundary, evidence, and proof, the agent fills
+the gap with its own likely defaults.
+
+A useful request does not narrate implementation. It pins down the decisions that would make a
+plausible solution unacceptable, then gives the agent room to inspect the project and choose
+the rest.
+
+## Mental Model
+
+Treat a request as an interface contract, not a wish. An interface says what must come in, what
+must come out, and what remains stable. It does not dictate every line inside the function.
+Your agent request should do the same: make correctness testable while leaving implementation
+choices to the codebase.
+
+## How It Works
+
+Four parts make a request operational.
+
+**Outcome** names the observable behavior, not an activity. "Return 429 after five failed
+login attempts in ten minutes" is an outcome. "Add rate limiting" leaves the behavior open.
+
+**Constraints** identify boundaries: what must stay unchanged, who the behavior applies to,
+what not to add, or what implementation path is off-limits. Constraints prevent the agent
+from solving a wider problem than you intended. State only real boundaries; invented rules
+make the task brittle.
+
+**Evidence** tells the agent where truth lives. Name relevant tests, implementation files,
+contracts, existing patterns, or a focused investigation it must perform first. This prevents
+generic answers when your project already has an established approach.
+
+**Verification** says how success will be checked. An exact test command is best. A manual
+observable check is acceptable when no automated test exists, but name who performs it and
+what result they will see.
+
+The tradeoff is between underspecification and overcontrol. An underspecified request delegates
+product decisions by accident. An overcontrolled request tells the agent which functions to
+edit before it has read the code, so it cannot find a better local fit. Write the acceptance
+boundary, not a line-by-line plan. If the task needs many independent decisions, split it or
+ask for a read-only plan before asking for an edit.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+<Demo id="anatomy-of-a-request:claude" />
+
+Keep project-wide checks in CLAUDE.md, then give Claude Code a request with the four parts:
+
+~~~bash
+cd your-project
+printf '%s\n' 'Do not add dependencies without asking.' >> CLAUDE.md
+claude
+~~~
+
+~~~
+Outcome: return 429 after five failed login attempts from one IP in ten minutes.
+Constraints: apply only to POST /login; do not add a dependency or change successful-login flow.
+Evidence: read the login route, its tests, and the existing cache wrapper before editing.
+Verify: add the regression test and run pnpm test -- login.
+~~~
+
+Claude has the durable dependency rule in CLAUDE.md and the task contract in this request.
+
+  </Track>
+  <Track platform="codex">
+
+<Demo id="anatomy-of-a-request:codex" />
+
+Keep project-wide checks in AGENTS.md, then give Codex CLI the same contract structure:
+
+~~~bash
+cd your-project
+printf '%s\n' 'Do not add dependencies without asking.' >> AGENTS.md
+codex
+~~~
+
+~~~
+Outcome: return 429 after five failed login attempts from one IP in ten minutes.
+Constraints: apply only to POST /login; do not add a dependency or change successful-login flow.
+Evidence: read the login route, its tests, and the existing cache wrapper before editing.
+Verify: add the regression test and run pnpm test -- login.
+~~~
+
+AGENTS.md carries the standing rule while Codex reads the concrete evidence for this one change.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+Requests can authorize harmful scope by accident. "Make authentication more secure" gives an
+agent room to change credential handling, access controls, and production configuration. State
+the endpoint, behavior, and files in scope, and never include secret values as task evidence.
+</SecurityNote>
+
+## Practical Example
+
+The original request:
+
+~~~
+Make invoice exports faster.
+~~~
+
+The agent could cache a report, remove data, add an index, change pagination, or parallelize a
+query. It cannot know whether a stale export is acceptable or whether the reported delay is
+the query, file generation, or network delivery.
+
+Here is the request that works:
+
+~~~
+Outcome: the monthly invoice CSV export completes without loading every invoice into memory.
+
+Constraints:
+- Preserve columns, sort order, and authorization behavior.
+- Do not change the endpoint or add a dependency.
+- This task covers exports for one account only, not cross-account aggregation.
+
+Evidence:
+- Read src/reports/invoice-export.ts and tests/reports/invoice-export.test.ts.
+- Follow the existing streaming pattern in src/reports/audit-export.ts.
+
+Verify:
+- Add a test proving the exporter consumes a paginated iterator.
+- Run pnpm vitest tests/reports/invoice-export.test.ts.
+~~~
+
+Notice what it does not say: which loop to write, which library API to call, or how to name
+the helper. Those are implementation choices the existing streaming pattern can answer. It
+does say what a faster-looking but unacceptable solution would break: behavior, endpoint,
+authorization, and memory use.
+
+## Common Failure Mode
+
+**What people do wrong:** they write either a one-line wish or a detailed implementation plan
+before the agent has inspected the code.
+
+**Why it fails:** the wish forces the agent to make unowned product decisions. The plan forces
+it through assumptions that may not match the repository, even when the agent could have found
+the correct pattern itself.
+
+**How to avoid it:** specify outcome, constraints, evidence, and verification. Leave local
+implementation choices open unless the implementation method itself is a requirement.
+
+## Practice
+
+**Setup:** choose one small change in your own project that has an existing test command.
+
+**Task:**
+
+1. Write the outcome as a behavior a user, caller, or test can observe.
+2. Write two constraints: one behavior that must not change and one scope boundary.
+3. Name the minimum evidence the agent must read before it edits.
+4. Write the exact verification command you will run yourself.
+5. Give the four-part request to your agent and review its proposed plan or diff.
+
+**Success criteria:** you can reject a plausible change by pointing to one explicit constraint
+or verification condition in your request.
+
+**Stretch goal:** find a request you sent recently and remove implementation details that the
+agent could discover from a named existing pattern.
+
+## Verification
+
+1. Why is "add caching" not a complete outcome?
+   *It names an activity, not the behavior that caching must produce or the staleness and
+   correctness boundaries it must preserve.*
+
+2. When should you name a file in Evidence rather than dictate the function to edit?
+   *When the file contains the source of truth or an existing pattern. The agent can inspect
+   it and choose the correct local implementation rather than obeying a guessed edit point.*
+
+3. What does a verification line do that a request for tests does not?
+   *It names the command or observable check that decides success, so both you and the agent
+   can tell whether the task is actually complete.*
+
+## Key Takeaway
+
+A request that works names an observable outcome, the boundaries that protect it, the evidence
+the agent needs, and the check that proves completion. This gives the agent direction without
+pretending you already know the implementation. Use it for every change that matters, and
+split a task when its unstated decisions will not fit in one reviewable diff.
+
+## Your Reusable Asset
+
+<ReusableAsset type="template">
+
+**Agent Request Template**
+
+~~~
+Outcome:
+[Describe the observable behavior that will exist when this is done.]
+
+Constraints:
+- [Behavior, interface, or data that must not change.]
+- [Scope boundary or explicit exclusion.]
+
+Evidence:
+- Read [file, test, contract, or focused source] before editing.
+- Follow [existing pattern] if it applies.
+
+Verify:
+- [Test to add or update.]
+- Run: [exact command]
+~~~
+
+**How to use it:** fill all four sections for a task that changes code or configuration. Delete
+any line that does not change a decision; do not replace it with a vague adjective.
+
+**Customize by:** adding one project-specific guardrail, such as a migration check, API
+compatibility check, or required lint command.
+
+</ReusableAsset>

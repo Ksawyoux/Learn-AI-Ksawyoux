@@ -1,0 +1,93 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif; }
+    a { color: #b83c08; } a:hover { color: #933006; }
+  </style>
+</helmet>
+<div style="width: 880px; background: {{bg}}; color: {{fg}}; box-sizing: border-box; display: flex; flex-direction: column">
+
+  <div style="padding: 40px 48px 0; display: flex; flex-direction: column; gap: 6px">
+    <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{accent}}">Option C</div>
+    <div style="font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.12">Editorial</div>
+    <div style="font-size: 15px; line-height: 1.6; color: {{muted}}; max-width: 54ch; text-wrap: pretty">Apple's product-page rhythm rather than its control set: type that starts very large and steps down hard, full-bleed bands alternating ground, one claim per screen. Costs: it is a landing-page voice, and it would fight the reading surface if it spread past the front door.</div>
+  </div>
+
+  <div style="margin-top: 34px; padding: 64px 48px 56px; text-align: center; background: {{band}}; border-top: 1px solid {{border}}; border-bottom: 1px solid {{border}}">
+    <div style="font-size: 68px; font-weight: 700; letter-spacing: -0.045em; line-height: 1.02; text-wrap: balance">Stop pasting code<br>into a chat box.</div>
+    <div style="margin: 22px auto 0; max-width: 46ch; font-size: 19px; line-height: 1.5; letter-spacing: -0.014em; color: {{muted}}; text-wrap: pretty">26 lessons that take you from running an agent to designing one you would trust unattended.</div>
+    <div style="margin-top: 28px; display: flex; gap: 12px; justify-content: center">
+      <span style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 99px; background: {{active}}; color: {{activeText}}; font-size: 15px; font-weight: 550">Start with lesson one
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.5l5.5 5.5L8 15.5"></path></svg>
+      </span>
+      <span style="display: inline-flex; align-items: center; padding: 12px 22px; border-radius: 99px; border: 1px solid {{borderStrong}}; font-size: 15px">See the curriculum</span>
+    </div>
+    <div style="margin-top: 18px; font-size: 13px; color: {{muted}}">No account. Nothing to install before lesson one.</div>
+  </div>
+
+  <div style="padding: 56px 48px; display: flex; flex-direction: column; gap: 14px; text-align: center">
+    <div style="font-size: 44px; font-weight: 700; letter-spacing: -0.038em; line-height: 1.08; text-wrap: balance">Both tools.<br>Every lesson.</div>
+    <div style="margin: 0 auto; max-width: 48ch; font-size: 17px; line-height: 1.647; color: {{muted}}; text-wrap: pretty">Not a concept with vendor footnotes. Each lesson carries a working Claude implementation and a working Codex one — and a lesson missing either fails the build and cannot ship.</div>
+  </div>
+
+  <div style="padding: 0 48px 56px">
+    <div style="border-radius: 18px; overflow: hidden; border: 1px solid {{border}}">
+      <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: {{band}}; border-bottom: 1px solid {{border}}">
+        <span style="display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: {{track}}">
+          <span style="padding: 4px 16px; border-radius: 6px; background: {{active}}; color: {{activeText}}; font-size: 13px; font-weight: 550">Claude</span>
+          <span style="padding: 4px 16px; border-radius: 6px; color: {{muted}}; font-size: 13px">Codex</span>
+        </span>
+        <span style="font-size: 12px; color: {{muted}}">Your choice carries across lessons</span>
+      </div>
+      <div style="padding: 22px; background: {{codeBg}}; color: {{codeFg}}; font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace; font-size: 13.5px; line-height: 1.75">
+        <span style="color: {{codeMuted}}">$</span> cd your-project<br>
+        <span style="color: {{codeMuted}}">$</span> claude<br><br>
+        <span style="color: {{codeAccent}}">&gt;</span> Read CLAUDE.md and tell me what it commits you to.
+      </div>
+    </div>
+  </div>
+
+  <div style="padding: 0 48px 64px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+    <sc-for list="{{paths}}" as="p" hint-placeholder-count="3">
+      <div style="padding: 22px; border: 1px solid {{border}}; border-radius: 14px; display: flex; flex-direction: column; gap: 8px; background: {{raised}}">
+        <div style="font-size: 12px; color: {{accent}}; font-weight: 550">{{p.level}}</div>
+        <div style="font-size: 19px; font-weight: 600; letter-spacing: -0.015em">{{p.label}}</div>
+        <div style="font-size: 14px; line-height: 1.55; color: {{muted}}; text-wrap: pretty">{{p.blurb}}</div>
+        <div style="margin-top: auto; padding-top: 12px; font-size: 12px; color: {{muted}}; font-variant-numeric: tabular-nums">{{p.meta}}</div>
+      </div>
+    </sc-for>
+  </div>
+
+</div>
+</x-dc>
+<script data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":880,"height":1320}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const t = dark
+      ? { bg:'#1d1d1f', fg:'#f5f5f7', muted:'#98989d', border:'#3a3a3c', borderStrong:'#4a4a4d',
+          band:'#161617', raised:'#252527', accent:'#f0a882', active:'#f5f5f7', activeText:'#1d1d1f',
+          track:'rgba(255,255,255,0.10)', codeBg:'#0b0b0c', codeFg:'#f0ede8', codeMuted:'#6e6e73', codeAccent:'#f0a882' }
+      : { bg:'#ffffff', fg:'#1d1d1f', muted:'#6e6e73', border:'#e4e4e8', borderStrong:'#d0d0d6',
+          band:'#f7f7f8', raised:'#ffffff', accent:'#b83c08', active:'#1d1d1f', activeText:'#ffffff',
+          track:'rgba(0,0,0,0.06)', codeBg:'#1d1d1f', codeFg:'#f0ede8', codeMuted:'#8a8a8f', codeAccent:'#f0a882' };
+    return {
+      ...t,
+      paths: [
+        { level: 'Start here', label: 'Orientation', blurb: 'Get an agent running against a real project and ship one change you actually reviewed.', meta: '5 lessons · 1.8h' },
+        { level: 'Level 1', label: 'AI User', blurb: 'Understand what the model is doing well enough to drive it deliberately instead of hopefully.', meta: '8 lessons · 3.2h' },
+        { level: 'Level 2', label: 'AI Operator', blurb: 'Configure a workspace an agent can work inside repeatedly, and safely enough to leave running.', meta: '13 lessons · 5.6h' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

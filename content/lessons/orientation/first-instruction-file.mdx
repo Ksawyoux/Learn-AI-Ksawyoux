@@ -1,0 +1,233 @@
+---
+lesson_id: first-instruction-file
+title: Your First Instruction File
+summary: Write a project instruction file your agent actually follows.
+level: 0
+path: orientation
+duration_minutes: 25
+prerequisites: [slash-commands]
+capabilities_unlocked: [authors-instruction-file]
+related_patterns: []
+reusable_asset_type: template
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to write a project instruction file
+that changes how your agent behaves on every future session in that project.
+
+## Why It Matters
+
+You asked your agent to add a function, and it wrote one with different naming
+conventions than the rest of your file. You corrected it. The next session, it
+did the same thing again.
+
+Correction does not accumulate. Every session starts cold, and anything you
+explained last time is gone. The instinct is to paste your conventions into the
+prompt each time, which works and costs you the same paragraph forever.
+
+An instruction file is where that paragraph goes so you write it once.
+
+## Mental Model
+
+An instruction file is a note you leave on the desk for whoever sits down next.
+Your agent reads it before it reads anything else, every time, without being
+asked. It is not memory of what happened — it is standing orders for what to do.
+
+## How It Works
+
+When your agent starts in a project directory, it looks for an instruction file
+by a conventional name and loads the contents into context before your first
+message. Everything in that file is in scope for the whole session.
+
+Two properties follow from this, and both matter:
+
+It is **always loaded**, so length is a real cost. Every line competes for the
+same context budget your actual work needs. A focused file of twenty lines
+outperforms a thorough one of four hundred, because the long one pushes out the
+code the agent needs to read.
+
+It is **not enforced**. The file is text in context, not a rule engine. Specific,
+checkable statements survive; vague ones evaporate. "Use tabs, not spaces" holds.
+"Write clean code" does nothing.
+
+Write instructions the way you would brief a competent contractor who has never
+seen your codebase: what to do, what not to do, and how to tell if they got it
+right.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+<Demo id="first-instruction-file:claude" />
+
+Create `CLAUDE.md` in your project root:
+
+```bash
+cd your-project
+touch CLAUDE.md
+```
+
+Claude Code reads it automatically at session start. To have Claude draft a first
+pass from what is already in the repository, run `/init` — then edit what it
+produces, because a generated file is a starting point and not an answer.
+
+Verify it loaded by starting a session and asking:
+
+```
+What instructions are you working under in this project?
+```
+
+  </Track>
+  <Track platform="codex">
+
+<Demo id="first-instruction-file:codex" />
+
+Create `AGENTS.md` in your project root:
+
+```bash
+cd your-project
+touch AGENTS.md
+```
+
+Codex reads `AGENTS.md` at session start. The format is the same Markdown, and
+the same rules about length and specificity apply.
+
+Verify it loaded by starting a session and asking:
+
+```
+What instructions are you working under in this project?
+```
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+An instruction file is committed to your repository and travels to everyone who
+clones it, including anyone reading the repo on a public host. Never put
+credentials, API keys, internal hostnames, or customer data in it. Point at the
+environment variable by name instead: "the database URL is in `DATABASE_URL`" is
+useful and safe; the URL itself is neither.
+</SecurityNote>
+
+## Practical Example
+
+Here is a complete instruction file for a small TypeScript API. Every line is
+checkable — you could hand it to a stranger and they could tell whether they
+complied.
+
+```markdown
+# Project Instructions
+
+## Stack
+Fastify + Postgres, TypeScript strict mode. Package manager is pnpm, not npm.
+
+## Conventions
+- Route handlers live in `src/routes/`, one file per resource.
+- Database access goes through `src/db/queries.ts`. No inline SQL in handlers.
+- Errors return the shape `{ error: { code, message } }`. Never a bare string.
+
+## Testing
+Vitest. Run `pnpm test` before saying a change is done, and show me the output.
+
+## Do not
+- Do not add dependencies without asking. Check `pnpm-lock.yaml` first.
+- Do not edit `src/generated/` — it is regenerated from the schema.
+```
+
+Notice what is absent. No description of what the project does, no architectural
+history, no explanation of why Fastify was chosen. None of that changes what the
+agent should do next, so none of it earns its place in a file loaded on every
+single session.
+
+## Common Failure Mode
+
+**What people do wrong:** they write the file as documentation — describing the
+system, its history, and its goals — and end up with three hundred lines that
+change no behavior.
+
+**Why it fails:** documentation answers "what is this?" Instructions answer "what
+should you do?" An agent reading three hundred lines of background still does not
+know whether to use tabs, and now has less room to read your actual code.
+
+**How to avoid it:** before every line, ask what the agent would do differently
+because of it. If the answer is nothing, cut the line. Aim for under fifty lines
+to start. You will add to it as you catch mistakes worth preventing.
+
+## Practice
+
+**Setup:** open a real project you work in — not a scratch directory.
+
+**Task:**
+
+1. Create the instruction file for your tool (`CLAUDE.md` or `AGENTS.md`).
+2. Write three sections: **Stack**, **Conventions**, **Do not**.
+3. Under Conventions, write two rules a stranger could verify compliance with.
+4. Under Do not, write one thing your agent has actually gotten wrong before.
+5. Start a fresh session and ask it to make a small change that touches one of
+   your rules.
+
+**Success criteria:** the change respects the rule without you mentioning the
+rule in your prompt.
+
+**Stretch goal:** find a correction you have given twice in the past month and
+turn it into a fourth line.
+
+## Verification
+
+Answer these before moving on:
+
+1. Your instruction file says "write good code." What will the agent do
+   differently as a result?
+   *Nothing. It is not checkable — there is no state of the code that clearly
+   violates it.*
+
+2. Why does a four-hundred-line instruction file often perform worse than a
+   forty-line one?
+   *It is loaded on every session and consumes the context budget the agent needs
+   for your actual code.*
+
+3. Where does the database password go?
+   *Not in this file. Name the environment variable that holds it.*
+
+## Key Takeaway
+
+An instruction file turns a correction you repeat into a rule your agent reads
+before every session. Its power comes from being specific and checkable, and its
+cost is that it consumes context every single time — so write the smallest file
+that changes behavior, and grow it only when you catch a mistake worth
+preventing.
+
+## Your Reusable Asset
+
+<ReusableAsset type="template">
+
+```markdown
+# Project Instructions
+
+## Stack
+<!-- Language, framework, package manager. Name the tool the agent would
+     otherwise guess wrong — pnpm vs npm, pytest vs unittest. -->
+
+## Conventions
+<!-- Rules a stranger could verify compliance with. Where files go, what
+     shape things return, what to run before claiming done. -->
+
+## Testing
+<!-- The exact command, and your standard for "done". -->
+
+## Do not
+<!-- Things your agent has actually gotten wrong. Add to this list every
+     time you correct the same thing twice. -->
+```
+
+**How to use it:** save as `CLAUDE.md` or `AGENTS.md` in your project root.
+Fill in the sections and delete the comments.
+
+**Customize by:** treating the "Do not" section as a running log. Every time you
+correct the same mistake twice, it becomes a line. That is the section that makes
+the file worth having.
+
+</ReusableAsset>

@@ -1,0 +1,240 @@
+---
+lesson_id: when-the-model-is-wrong
+title: When the Model Is Wrong
+summary: Recover from bad agent output by correcting, restating, or restarting at the right time.
+level: 1
+path: ai-user
+duration_minutes: 20
+prerequisites: [reading-the-diff]
+capabilities_unlocked: [recovers-from-bad-output]
+related_patterns: []
+reusable_asset_type: framework
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to choose whether a wrong model result needs one
+local correction, a restated task, or a clean session restart.
+
+## Why It Matters
+
+The agent takes the wrong approach. You say "no, not like that." It tries again but preserves
+the same assumption in a new form. You add three more corrections, it apologizes, and now the
+session has six competing explanations of the task plus a diff you no longer trust.
+
+Correction feels cheaper than restart because the model has already read the code. Often that
+is true for one missed detail. Past that point, the old mistake is context the model keeps
+predicting from, and each correction adds more material for it to reconcile.
+
+Recovery is not persistence. It is choosing the smallest reset that removes the wrong
+assumption without discarding useful evidence.
+
+## Mental Model
+
+Think of the session as a whiteboard. A missed filename is one incorrect line: erase it and
+continue. A wrong interpretation of the task fills the board with a bad diagram: erase the
+diagram and redraw the task. A long argument about several wrong diagrams means the board is
+no longer readable: take a photograph of the facts, clean the board, and start again.
+
+## How It Works
+
+Use an in-place correction when the agent understood the task and evidence but missed one local
+fact. Examples: it changed the right function but reversed one comparison; it used the wrong
+test command; it omitted a stated file. State the concrete discrepancy, the source of truth,
+and the next check. Do not reopen the whole task.
+
+Restate the task when the output reveals a wrong interpretation of outcome, scope, or
+constraint. The model may have read the right files but optimized for the wrong behavior.
+Stop it from editing, discard the proposal, and give a fresh four-part request: outcome,
+constraints, evidence, verification. This is still the same session, but it replaces a
+misleading goal with a testable one.
+
+Restart when the correction thread has multiple conflicting instructions, abandoned
+implementations, broad tool output, or a diff you cannot safely untangle. A clean restart is
+also right after a security-sensitive misunderstanding, such as an agent reading a secret
+file or changing access control more broadly than requested. Preserve facts in a compact
+handoff, not the argument: current goal, non-negotiable constraints, files and tests that
+matter, working-tree state, and next verification.
+
+The tradeoff is continuity against contamination. Restarting loses conversational convenience
+and requires re-reading key files. Continuing preserves discovery but risks anchoring the model
+to its previous route. Count failed corrections, not apologies. If you have explained the same
+core constraint twice, or cannot summarize the current task in a few lines, restart.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+<Demo id="when-the-model-is-wrong:claude" />
+
+For a local Claude Code error, correct the fact and require a check:
+
+~~~bash
+cd your-project
+claude
+~~~
+
+~~~
+The behavior is correct except for one boundary: an empty email must return 400, not 500.
+Read the existing validation test, change only that path, and run pnpm vitest -- email.
+~~~
+
+For a contaminated session, ask Claude for a handoff that preserves CLAUDE.md rules, then
+start a new Claude session:
+
+~~~
+Write a restart brief with goal, constraints, working-tree state, named files, and verification.
+Exclude failed proposals and command logs.
+~~~
+
+  </Track>
+  <Track platform="codex">
+
+<Demo id="when-the-model-is-wrong:codex" />
+
+For a local Codex error, make the correction bounded and observable:
+
+~~~bash
+cd your-project
+codex
+~~~
+
+~~~
+The behavior is correct except for one boundary: an empty email must return 400, not 500.
+Read the existing validation test, change only that path, and run pnpm vitest -- email.
+~~~
+
+For a compromised thread, produce a concise restart brief that carries AGENTS.md rules into a
+new Codex session:
+
+~~~
+Summarize only goal, constraints, working-tree state, source files, unresolved question, and
+verification command. Omit failed approaches and long tool output.
+~~~
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+If the model handled a secret, accessed a directory outside the task, or proposed a broad
+permission change, stop the task rather than correcting it conversationally. Inspect what was
+read or changed, rotate any exposed credential if required by your policy, and restart with a
+narrower scope. Do not paste the secret into the correction.
+</SecurityNote>
+
+## Practical Example
+
+You ask the agent to stop retrying validation errors in an import worker. It changes the global
+queue retry count from five to zero.
+
+This is not a local implementation mistake. The requested outcome applies to one class of
+errors; the agent changed policy for every failure. Restate the task:
+
+~~~
+Discard the queue configuration proposal. Outcome: validation errors from the import parser
+must fail once without scheduling a retry. Constraints: do not change global retry counts or
+other workers. Evidence: read the parser error types, import worker, and worker tests. Verify:
+add a permanent-error case and run pnpm vitest tests/imports/worker.test.ts.
+~~~
+
+Suppose it then edits three files, argues that its first approach was still better, and the
+conversation includes two rejected patch plans. Restart. Your handoff is:
+
+~~~
+Goal: prevent retries only for parser validation errors.
+Constraints: no queue configuration changes; other workers unchanged.
+Evidence: src/imports/errors.ts, src/imports/worker.ts, tests/imports/worker.test.ts.
+Working tree: clean; rejected proposals were not applied.
+Verify: pnpm vitest tests/imports/worker.test.ts.
+~~~
+
+The restart does not need the argument. It needs the decision that survived it.
+
+## Common Failure Mode
+
+**What people do wrong:** they keep saying "no, do it differently" after the model has
+misunderstood the task at a structural level.
+
+**Why it fails:** the original wrong approach, the corrections, and the partial code all remain
+in context. The agent has to reconcile incompatible routes, so it continues to produce variants
+of the same mistake.
+
+**How to avoid it:** correct one local defect in place, restate a misunderstood task once, and
+restart when the thread contains competing task definitions or you have repeated the central
+constraint twice.
+
+## Practice
+
+**Setup:** choose a recent agent correction, a rejected diff, or a task you can safely ask the
+agent to analyze without editing.
+
+**Task:**
+
+1. Identify the first wrong assumption in the agent's output.
+2. Classify it as a local fact, a task interpretation, or session contamination.
+3. Write the response you would use: local correction, four-part restatement, or restart brief.
+4. If you restart, include only the facts that change the next action.
+5. Ask the new or corrected session to state the constraint before it edits.
+
+**Success criteria:** you can explain why your recovery method removes the wrong assumption
+instead of adding another competing instruction beside it.
+
+**Stretch goal:** deliberately compare a two-correction thread with a clean restart on the same
+small task, then inspect which one produced the easier diff to review.
+
+## Verification
+
+1. The agent used the wrong filename but otherwise implemented the requested behavior. Which
+recovery action fits?
+   *Correct it in place. Name the right file or source of truth, constrain the change to that
+   local issue, and run the relevant check.*
+
+2. The agent implements the right feature for the wrong user role. What should you do?
+   *Restate the task with the intended outcome, role boundary, relevant evidence, and
+   verification. The task interpretation, not one line of code, is wrong.*
+
+3. You have corrected the same access-control constraint twice and the session contains two
+abandoned approaches. What is the safer move?
+   *Restart with a compact handoff. The old thread now competes with the real task and is more
+   likely to anchor the next answer than help it.*
+
+## Key Takeaway
+
+Do not treat every wrong result as a prompt to argue longer. Correct a single local fact in
+place, restate the task when its meaning was wrong, and restart when the conversation itself is
+the problem. A clean brief preserves the evidence you need while removing the route that keeps
+pulling the model back toward an abandoned answer.
+
+## Your Reusable Asset
+
+<ReusableAsset type="framework">
+
+**Recovery Decision Framework**
+
+| What went wrong | Use | Your next message |
+|---|---|---|
+| One fact, condition, or file is wrong | Correct in place | Name the discrepancy, source, narrow fix, and check |
+| Outcome, scope, or constraint was misunderstood | Restate task | Reissue outcome, constraints, evidence, and verification |
+| Multiple corrections, rejected approaches, or noisy context | Restart | Create a brief with only surviving facts and open a new session |
+| Secrets, unexpected access, or broad permission change | Stop and inspect | Contain the exposure, assess changes, then restart narrowly |
+
+Restart brief:
+
+~~~
+Goal:
+Constraints:
+Current working-tree state:
+Evidence to read:
+Unresolved question:
+Verify:
+~~~
+
+**How to use it:** choose the first row that describes the root cause, not the most recent bad
+line of output.
+
+**Customize by:** setting a restart trigger for your team, such as two repeated corrections,
+one unsafe permission change, or any diff that crosses a service boundary.
+
+</ReusableAsset>

@@ -1,0 +1,231 @@
+---
+lesson_id: sandboxing-your-agent
+title: Sandboxing Your Agent
+summary: Put the agent in a workspace where the damage a bad command can do is contained.
+level: 2
+path: ai-operator
+duration_minutes: 30
+prerequisites: [read-write-and-approval]
+capabilities_unlocked: [isolates-agent-workspace]
+related_patterns: []
+reusable_asset_type: config
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to choose and create an isolated workspace for an
+agent task before it receives write access.
+
+## Why It Matters
+
+The agent was meant to refactor one component. It updated generated files, rewrote a lockfile,
+and deleted a local fixture it mistook for output. You can repair all three, but your worktree
+was already carrying an unrelated change. Now undoing the agent means reconstructing your own
+work too.
+
+Version control helps after the fact. Isolation prevents the unrelated work from sharing a
+blast radius in the first place.
+
+You do not need a container for every typo. You do need to stop treating the repository you
+are actively using, your home directory, and a disposable agent workspace as the same place.
+
+## Mental Model
+
+Sandboxing is a drop cloth, not a vault. It catches the paint you spill while working; it does
+not make paint harmless everywhere. A git worktree separates changes inside one repository. A
+container separates a process and its filesystem view. A disposable machine separates the job
+from your daily machine. Pick the drop cloth that covers the mess you actually expect.
+
+## How It Works
+
+Isolation has levels, and each one costs setup.
+
+**A git worktree** gives the agent a separate checkout of the same repository and branch
+history. It is the right default for code changes: the agent can edit and test without sharing
+your current uncommitted files. It does not isolate network access, credentials exposed through
+your shell, or files outside the repository if the agent is allowed to reach them.
+
+**A copied repository** is simpler when worktrees conflict with your tools or the task is
+disposable. It costs disk space and can drift from the source checkout, but nothing in the
+copy touches the original unless you carry it back deliberately.
+
+**A container** limits the filesystem and dependencies visible to the process. It is useful
+for untrusted repositories, risky installs, or tasks that should not see your host tools. It
+costs image setup, volume design, and time debugging environment differences. Mounting your
+home directory into it defeats the point.
+
+**A machine you do not care about** is for jobs with a large or unknown blast radius: running
+untrusted code, broad automation, or long-lived credentials. It is the strongest boundary here
+and the most expensive to maintain. Isolation is not binary; choose the least costly boundary
+that makes a wrong command survivable.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+<Demo id="sandboxing-your-agent:claude" />
+
+Create an isolated git worktree, then ask Claude Code to work in it:
+
+```bash
+cd your-project
+git worktree add ../your-project-agent -b agent/fix-empty-state
+cd ../your-project-agent
+claude
+```
+
+Claude Code can also create a worktree itself for a focused session:
+
+```bash
+cd your-project
+claude --worktree fix-empty-state
+```
+
+  </Track>
+  <Track platform="codex">
+
+<Demo id="sandboxing-your-agent:codex" />
+
+Create the worktree explicitly, then start Codex with writes restricted to it:
+
+```bash
+cd your-project
+git worktree add ../your-project-codex -b codex/fix-empty-state
+cd ../your-project-codex
+codex --sandbox workspace-write --ask-for-approval on-request
+```
+
+The sandbox limits ordinary writes to the current workspace; it does not replace the separate
+checkout or approval policy.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+A worktree is not a security container. It shares the repository's object database and your
+user account still owns the process. Do not put secrets in the worktree, grant access to parent
+directories, or assume it blocks network calls. Use a container or separate machine when those
+are the risks you need to contain.
+</SecurityNote>
+
+## Practical Example
+
+You need an agent to upgrade a dependency whose changelog mentions a breaking build change.
+Your main checkout contains an unfinished invoice fix. The wrong move is to start in the main
+checkout and promise yourself you will inspect the diff later.
+
+Create an upgrade workspace instead:
+
+```bash
+cd ~/projects/billing-api
+git status
+git worktree add ../billing-api-upgrade -b agent/upgrade-fastify
+cd ../billing-api-upgrade
+npm install fastify@latest
+git diff -- package.json package-lock.json
+```
+
+Now the agent can update, run the suite, and even leave a broken experiment without mixing it
+with the invoice fix. The branch is the handoff: bring back only a reviewed commit or a small
+diff.
+
+The wrong-looking-right result is a clean test run in the worktree followed by copying the
+entire directory over the main checkout. That bypasses review and overwrites the worktree
+isolation just created. Carry the change back through git, not through the filesystem.
+
+## Common Failure Mode
+
+**What people do wrong:** they create a worktree and then give the agent their home directory
+as an additional working directory “so it can find everything.”
+
+**Why it fails:** the agent now sees the original checkout, shell files, and any credentials or
+documents under that directory. The boundary exists on paper and not in the session.
+
+**How to avoid it:** start in the isolated directory, grant no extra directories by default,
+and pass only the inputs the task explicitly needs.
+
+## Practice
+
+**Setup:** choose one small code task and make sure your current checkout has a recorded state.
+
+**Task:**
+
+1. Run `git status` in your main checkout and leave any existing work there.
+2. Create a named worktree on a new branch for the agent task.
+3. Start your agent from the new worktree, not its parent directory.
+4. Give it a change that has a test or build command.
+5. Review the worktree's diff and verification output.
+6. Decide whether to keep the branch, merge a reviewed commit, or remove the worktree.
+
+**Success criteria:** your original checkout's status is unchanged after the agent finishes.
+
+**Stretch goal:** run a deliberately risky install or untrusted script in a container that
+mounts only a copied repository, then compare the setup cost with a worktree.
+
+## Verification
+
+1. What isolation level fits a normal, reviewable code edit?
+   *A git worktree. It separates the agent's changes from your active checkout with little
+   setup cost.*
+
+2. Does a worktree protect secrets in your shell environment?
+   *No. It separates the checkout, not the process identity, environment, network, or every
+   path the agent may reach.*
+
+3. The agent's worktree test passes. How do you bring the change back?
+   *Review the branch and carry back a specific commit or diff through git. Do not copy the
+   whole directory over your main checkout.*
+
+## Key Takeaway
+
+Sandboxing makes a wrong command cheap to recover from by placing the agent in a workspace
+separate from work you care about. Use a worktree for ordinary code changes, a container for
+riskier execution environments, and a disposable machine when the job exceeds your local
+machine's blast radius. The boundary only works if you do not punch holes through it with broad
+mounts or additional directories.
+
+## Your Reusable Asset
+
+<ReusableAsset type="config">
+
+```markdown
+# Agent Workspace Boundary
+
+## Task
+<one bounded change or investigation>
+
+## Isolation level
+- [ ] Main checkout — read-only only
+- [ ] Git worktree — normal code changes
+- [ ] Repository copy — disposable experiment
+- [ ] Container — risky installs or untrusted code
+- [ ] Separate machine — broad or unknown blast radius
+
+## Workspace
+- Source checkout: <absolute path>
+- Agent workspace: <absolute path>
+- Branch/container name: <name>
+
+## Inputs explicitly allowed
+- <repository files or mounted directories>
+
+## Inputs explicitly excluded
+- Home directory
+- Credential files and `.env` files
+- Main checkout's uncommitted work
+
+## Exit condition
+- [ ] Reviewed commit moved back through git
+- [ ] Workspace removed after review
+- [ ] Experiment retained with its purpose recorded
+```
+
+**How to use it:** complete this before a task that writes. The “inputs explicitly excluded”
+line is as important as the workspace path.
+
+**Customize by:** adding the container image, test service, or network boundary your project
+actually requires. Do not add a stronger layer until you can name the risk it contains.
+
+</ReusableAsset>

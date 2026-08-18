@@ -1,0 +1,244 @@
+---
+lesson_id: skills-that-compose
+title: Skills That Compose
+summary: Combine narrowly scoped skills without creating ambiguous triggers or hidden authority.
+level: 2
+path: ai-operator
+duration_minutes: 25
+prerequisites: [writing-your-first-skill]
+capabilities_unlocked: [composes-skills]
+related_patterns: []
+reusable_asset_type: skill
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to design a coordinating skill that invokes smaller
+skills in a visible order while preserving each skill's boundary.
+
+## Why It Matters
+
+Your `release-check` skill calls `diff-review`, `test-failure-triage`, and `changelog-check`.
+Then somebody asks it to "check the release" and it picks two, skips the third, and reports
+success. Nothing crashed. The triggers overlapped, the order was implicit, and no one owned the
+final decision.
+
+Composition can turn reliable small procedures into a dependable workflow. It can also hide a
+chain of actions behind one pleasant name. The more skills compose, the harder it is to know
+which one got authority to read a secret, write a file, or declare the work complete.
+
+Do not compose because a workflow has more than one step. Compose only when the handoff between
+stable procedures is itself stable and worth preserving.
+
+## Mental Model
+
+Composed skills are a relay team. Each runner owns a leg and hands off a visible baton. A coach
+can set the order and judge the finish, but cannot make the runners' responsibilities disappear.
+If every runner starts when they hear "race," you do not have a team; you have a collision.
+
+## How It Works
+
+A leaf skill does one bounded job: review a diff, run a focused test, or check a release note.
+A coordinating skill owns only the workflow: eligibility, order, handoff inputs, stop conditions,
+and final report. It should name which leaf skill handles each leg and pass concrete output
+forward. It must not quietly absorb the leaf skills' implementation details.
+
+Triggers are the first boundary. Leaf skills need narrow triggers; the coordinator needs a
+trigger that describes the complete workflow, not a vague umbrella like "help with quality."
+If an ordinary request could select a leaf or coordinator, tell the agent how to choose: use the
+leaf for a single specified check; use the coordinator only when all named checks are requested.
+
+Composition costs context, latency, and failure handling. Each call can fail or return an
+incomplete result, and a coordinator must stop rather than fabricate a green outcome. It is not
+worth composing a two-step workflow you run once a month. Keep the workflow as a normal request
+until its order, inputs, and handoffs have repeated enough to be stable.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+<Demo id="skills-that-compose:claude" />
+
+Create a project-local coordinating skill alongside its leaf skills:
+
+```bash
+cd your-project
+test -f CLAUDE.md
+mkdir -p .claude/skills/change-check
+touch .claude/skills/change-check/SKILL.md
+```
+
+Write the coordinator from the reusable asset, then make sure `.claude/skills/diff-review/`
+exists before invoking `change-check`. Ask Claude Code for a complete change check only when you
+want every listed leg, not for a normal one-off diff review.
+
+  </Track>
+  <Track platform="codex">
+
+<Demo id="skills-that-compose:codex" />
+
+Create a Codex coordinating skill alongside its leaf skills:
+
+```bash
+cd your-project
+test -f AGENTS.md
+mkdir -p "$CODEX_HOME/skills/change-check"
+touch "$CODEX_HOME/skills/change-check/SKILL.md"
+```
+
+Write the coordinator from the reusable asset, then make sure
+`$CODEX_HOME/skills/diff-review/` exists before invoking `change-check`. Ask Codex for a
+complete change check only when you want every listed leg, not for a normal one-off diff review.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+Composition does not make authority safer; it aggregates it. A coordinator must preserve every
+leaf skill's approval boundary and stop before a privileged leg when approval is absent. Do not
+hide deployment, secret access, or commits behind a read-only coordinator name.
+</SecurityNote>
+
+## Practical Example
+
+A team repeatedly needs a pre-review change check. It has two leaf skills:
+
+```text
+diff-review       → inspect an uncommitted diff; report findings; never edit
+focused-test      → run the nearest relevant test command; report its exact result
+```
+
+The coordinator calls them in that order. If `diff-review` says the patch is too large to read,
+the coordinator stops and reports that condition. It does not run tests, say "mostly ready," or
+ask another skill to repair the diff.
+
+This tempting version is wrong:
+
+```text
+Use whenever the user asks anything about a change. Review it, test it, fix it, and prepare it to ship.
+```
+
+It overlaps normal review, testing, implementation, and release work. It hides write authority
+behind a broad trigger. Splitting it into leaf skills plus one explicitly read-only coordinator
+makes the selection and the stop conditions reviewable.
+
+## Common Failure Mode
+
+**What people do wrong:** they make a coordinator a broad super-skill that invokes everything
+it can find.
+
+**Why it fails:** its trigger collides with leaf skills, its actions become unpredictable, and a
+failure in one leg is easy to conceal behind a polished final summary.
+
+**How to avoid it:** compose only named leaf skills in a fixed order. Define inputs, handoffs,
+and stop conditions, and make the coordinator's permission no broader than the least-safe leg.
+
+## Practice
+
+**Setup:** start with one working, read-only leaf skill from the previous lesson. Add a second
+only if you have a separate repeated procedure with its own clear verification.
+
+**Task:**
+
+1. Write the trigger for each leaf skill and mark any overlap.
+2. Define one complete workflow that needs both skills in a fixed order.
+3. Write a coordinator with a stop condition after each leg.
+4. Invoke it on a real, small change.
+5. Force one leg to be unavailable or inapplicable and confirm the coordinator stops plainly.
+
+**Success criteria:** the final report names every leaf skill run, passes visible output between
+them, and never claims success after a failed or skipped required leg.
+
+**Stretch goal:** delete a coordinator whose workflow has not repeated enough to justify it.
+
+## Verification
+
+1. What belongs in a coordinating skill rather than a leaf skill?
+   *Eligibility, execution order, handoffs, stop conditions, and the final combined report.*
+
+2. A leaf skill fails to produce required evidence. What should the coordinator report?
+   *That the workflow stopped at that leg and why; it must not infer a passing result or continue
+as if the leg ran.*
+
+3. When is composition not worth it?
+   *When the order and handoffs are not stable, the work is rare, or one ordinary prompt is
+clearer than maintaining several triggers and a coordinator.*
+
+## Key Takeaway
+
+Skills compose when stable procedures have a stable, valuable handoff. Keep leaf skills narrow,
+make the coordinator own only the workflow, and expose every stop condition. This increases
+reliability only when triggers remain unambiguous and permissions remain visible. The main
+caution is that composition multiplies maintenance; a normal prompt is often the better system.
+
+## Your Reusable Asset
+
+<ReusableAsset type="skill">
+
+```markdown
+---
+name: change-check
+description: Run the complete read-only pre-review change check. Use only when the user asks for both a diff review and focused test evidence; do not use for a single review or to fix a change.
+---
+
+# Change Check
+
+## Required leaf skills
+1. `diff-review`
+2. `focused-test`
+
+## Eligibility
+Run only for an uncommitted change when both review and test evidence are requested.
+
+## Procedure
+1. Confirm the working tree has a target diff with `git status --short`.
+2. Invoke `diff-review` with the current diff and any supplied acceptance criteria.
+3. Stop if `diff-review` reports an unreadable scope or a blocking finding.
+4. Pass the changed paths to `focused-test`.
+5. Stop if `focused-test` cannot select or complete a relevant test command.
+6. Return both leaf outputs in order. Do not add implementation or repair work.
+
+## Boundaries
+- Read-only: do not edit, stage, commit, reset, deploy, or access secrets.
+- Do not substitute a different leaf skill without asking.
+- Never report the change ready when a required leg stopped or failed.
+
+## Final report
+State: target diff, leaf skills run, each result, any stop condition, and remaining human
+decision. A passing change check is evidence for review, not permission to merge.
+```
+
+Create this second leaf skill before using the coordinator if your project does not already have
+an equivalent focused-test procedure:
+
+```markdown
+---
+name: focused-test
+description: Run the smallest relevant test command for the supplied changed paths. Use when a change needs test evidence; do not use to edit code, select a deployment command, or claim full-suite coverage.
+---
+
+# Focused Test
+
+## Inputs
+- Changed paths from a diff or a supplied task.
+- The repository's documented test command.
+
+## Procedure
+1. Read the root instruction file for the package manager and required test command.
+2. Find the nearest tests covering the changed paths.
+3. Run the smallest documented command that executes those tests.
+4. Return the exact command, exit status, and relevant failure output.
+
+## Boundaries
+- Do not edit source or test files to make a command pass.
+- Do not claim full-suite coverage from a focused command.
+- Stop and report when no documented relevant test command exists.
+
+## Verification
+Report `passed`, `failed`, or `not runnable`; include the command and the evidence for the
+selected scope.
+```
+
+</ReusableAsset>

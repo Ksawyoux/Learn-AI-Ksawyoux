@@ -1,0 +1,147 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif; }
+    a { color: #b83c08; } a:hover { color: #933006; }
+  </style>
+</helmet>
+<div style="width: 880px; padding: 40px 48px; background: {{bg}}; color: {{fg}}; box-sizing: border-box; display: flex; flex-direction: column; gap: 30px">
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{accent}}">Option B</div>
+    <div style="font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.12">Controls</div>
+    <div style="font-size: 15px; line-height: 1.6; color: {{muted}}; max-width: 54ch; text-wrap: pretty">The half of the Apple system the site never adopted: sliders, switches, steppers. Not decoration — each one here replaces a setting the reader currently cannot reach at all. Costs: every control is state to persist, and a reading surface can drown in knobs.</div>
+  </div>
+
+  <div style="padding: 26px; border: 1px solid {{border}}; border-radius: 14px; background: {{raised}}; display: flex; flex-direction: column; gap: 26px">
+
+    <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{muted}}">Reading settings</div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between">
+        <span style="font-size: 15px; font-weight: 550">Text size</span>
+        <span style="font-size: 13px; color: {{muted}}; font-variant-numeric: tabular-nums">{{size}}px</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 14px">
+        <span style="font-size: 13px; color: {{muted}}">A</span>
+        <div style="position: relative; flex: 1; height: 28px; display: flex; align-items: center" onClick="{{nudgeSize}}">
+          <div style="position: absolute; left: 0; right: 0; height: 4px; border-radius: 99px; background: {{track}}"></div>
+          <div style="position: absolute; left: 0; width: {{sizePct}}; height: 4px; border-radius: 99px; background: {{accent}}"></div>
+          <div style="position: absolute; left: calc({{sizePct}} - 13px); width: 26px; height: 26px; border-radius: 99px; background: {{knob}}; border: 1px solid {{knobBorder}}; box-shadow: 0 1px 3px rgba(0,0,0,0.18), 0 4px 12px rgba(0,0,0,0.10)"></div>
+        </div>
+        <span style="font-size: 20px; color: {{muted}}">A</span>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between">
+        <span style="font-size: 15px; font-weight: 550">Measure</span>
+        <span style="font-size: 13px; color: {{muted}}; font-variant-numeric: tabular-nums">{{measure}}ch</span>
+      </div>
+      <div style="position: relative; height: 28px; display: flex; align-items: center" onClick="{{nudgeMeasure}}">
+        <div style="position: absolute; left: 0; right: 0; height: 4px; border-radius: 99px; background: {{track}}"></div>
+        <div style="position: absolute; left: 0; width: {{measurePct}}; height: 4px; border-radius: 99px; background: {{accent}}"></div>
+        <div style="position: absolute; left: calc({{measurePct}} - 13px); width: 26px; height: 26px; border-radius: 99px; background: {{knob}}; border: 1px solid {{knobBorder}}; box-shadow: 0 1px 3px rgba(0,0,0,0.18), 0 4px 12px rgba(0,0,0,0.10)"></div>
+      </div>
+    </div>
+
+    <div style="height: 1px; background: {{border}}"></div>
+
+    <sc-for list="{{switches}}" as="s" hint-placeholder-count="3">
+      <div style="display: flex; align-items: center; gap: 16px">
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; font-weight: 550">{{s.label}}</span>
+          <span style="font-size: 13px; line-height: 1.5; color: {{muted}}">{{s.hint}}</span>
+        </div>
+        <div style="position: relative; width: 51px; height: 31px; flex: none; border-radius: 99px; background: {{s.trackBg}}" onClick="{{s.toggle}}">
+          <div style="position: absolute; top: 2px; left: {{s.knobLeft}}; width: 27px; height: 27px; border-radius: 99px; background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.22), 0 3px 8px rgba(0,0,0,0.10)"></div>
+        </div>
+      </div>
+    </sc-for>
+
+    <div style="height: 1px; background: {{border}}"></div>
+
+    <div style="display: flex; align-items: center; gap: 16px">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 15px; font-weight: 550">Platform</span>
+        <span style="font-size: 13px; color: {{muted}}">Carries across every lesson.</span>
+      </div>
+      <div style="display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: {{track}}">
+        <span style="padding: 5px 18px; border-radius: 6px; background: {{active}}; color: {{activeText}}; font-size: 13px; font-weight: 550">Claude</span>
+        <span style="padding: 5px 18px; border-radius: 6px; color: {{muted}}; font-size: 13px">Codex</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{muted}}">Applied — path progress</div>
+    <div style="padding: 20px; border: 1px solid {{border}}; border-radius: 14px; background: {{raised}}; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between">
+        <span style="font-size: 19px; font-weight: 600; letter-spacing: -0.015em">Orientation</span>
+        <span style="font-size: 13px; color: {{muted}}; font-variant-numeric: tabular-nums">3 of 5</span>
+      </div>
+      <div style="position: relative; height: 6px; border-radius: 99px; background: {{track}}">
+        <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 60%; border-radius: 99px; background: {{accent}}"></div>
+      </div>
+      <div style="font-size: 13px; color: {{muted}}">Next: Your First Instruction File</div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":880,"height":1160}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { size: 17, measure: 68, on: { motion: true, mono: false, progress: true } };
+  }
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const t = dark
+      ? { bg:'#1d1d1f', fg:'#f5f5f7', muted:'#98989d', border:'#3a3a3c', raised:'#252527',
+          accent:'#f0a882', track:'rgba(255,255,255,0.12)', knob:'#f5f5f7', knobBorder:'#3a3a3c',
+          active:'#f5f5f7', activeText:'#1d1d1f', offTrack:'rgba(255,255,255,0.16)' }
+      : { bg:'#ffffff', fg:'#1d1d1f', muted:'#6e6e73', border:'#e4e4e8', raised:'#ffffff',
+          accent:'#b83c08', track:'#e4e4e8', knob:'#ffffff', knobBorder:'#d0d0d6',
+          active:'#1d1d1f', activeText:'#ffffff', offTrack:'#d0d0d6' };
+
+    const size = this.state.size;
+    const measure = this.state.measure;
+    const pct = (v, lo, hi) => Math.round(((v - lo) / (hi - lo)) * 100) + '%';
+
+    const rows = [
+      { key: 'motion', label: 'Reduce motion', hint: 'Drops the tab-switch animation and the palette entrance.' },
+      { key: 'mono', label: 'Monospace code blocks', hint: 'Off uses the reading face for short inline commands.' },
+      { key: 'progress', label: 'Show reading progress', hint: 'The 2px accent rule across the top of a lesson.' },
+    ];
+
+    return {
+      ...t,
+      size, measure,
+      sizePct: pct(size, 15, 21),
+      measurePct: pct(measure, 56, 84),
+      nudgeSize: () => this.setState({ size: this.state.size >= 21 ? 15 : this.state.size + 2 }),
+      nudgeMeasure: () => this.setState({ measure: this.state.measure >= 84 ? 56 : this.state.measure + 7 }),
+      switches: rows.map((r) => {
+        const on = this.state.on[r.key];
+        return {
+          ...r,
+          trackBg: on ? t.accent : t.offTrack,
+          knobLeft: on ? '22px' : '2px',
+          toggle: () => this.setState({ on: { ...this.state.on, [r.key]: !on } }),
+        };
+      }),
+    };
+  }
+}
+</script>
+</body>
+</html>

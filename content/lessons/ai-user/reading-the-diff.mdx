@@ -1,0 +1,241 @@
+---
+lesson_id: reading-the-diff
+title: Reading the Diff Before You Accept It
+summary: Review an agent diff for behavior, boundaries, and hidden changes before accepting it.
+level: 1
+path: ai-user
+duration_minutes: 20
+prerequisites: [verifying-output]
+capabilities_unlocked: [reviews-agent-diff]
+related_patterns: []
+reusable_asset_type: checklist
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to trace an agent diff from its changed lines to
+the behavior it creates, and identify changes that tests alone will not expose.
+
+## Why It Matters
+
+You already know to read the diff before accepting agent work. Then you see a compact change,
+the test passes, and you scan for red lines becoming green lines. Nothing looks alarming.
+
+The failure is rarely a syntax error. It is a changed default, an inverted condition, a
+silently broadened query, a test that asserts the implementation instead of the behavior, or
+a new dependency that was never part of the request. A diff can be short, elegant, and wrong
+in exactly the way the task makes hard to notice.
+
+The habit from Your First Real Task is the gate. This lesson teaches what to look for once you
+are through it.
+
+## Mental Model
+
+Read a diff like an accountant reads a ledger: every changed line must have a source and a
+destination. The source is the request or an existing project rule that justifies the change.
+The destination is an observable behavior, test, or constraint that proves what it does. A line
+that has neither is unexplained money moving through the system.
+
+## How It Works
+
+Start with scope, not code style. Read the file list before the hunks. A task to fix one route
+should not update a lockfile, rename helper files, or touch an unrelated configuration directory
+without a reason. Unrelated changes increase review surface and give bugs a place to hide.
+
+Then read each hunk as executable behavior. For every condition, ask which input takes the new
+branch and which input no longer does. For every changed default, ask which callers omit the
+argument. For every query or filter, ask whose records are now included or excluded. For every
+error path, ask what a caller sees and whether the transaction or cleanup still happens.
+
+Read tests with the same suspicion. A regression test should fail before the change and pass
+after it. It should establish a user-visible result, not merely that a private helper was
+called. A test named "returns 403" that never uses a second account does not prove isolation.
+An agent can make a suite green by weakening an assertion or changing a fixture to match the
+bug; the diff is where you see that move.
+
+Finally, trace boundaries: public interfaces, database migrations, authorization, time,
+concurrency, configuration, and dependencies. These are places where a locally correct hunk
+can change a broader system. The tradeoff is review depth against speed. You do not need to
+re-derive every unchanged function; you do need to follow every changed value until you know
+who observes it. If you cannot do that within the time the change deserves, shrink the diff.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+<Demo id="reading-the-diff:claude" />
+
+After Claude Code changes your project, inspect the change in layers:
+
+~~~bash
+cd your-project
+git diff --stat
+git diff --name-only
+git diff --check
+git diff
+~~~
+
+Use CLAUDE.md to find project-specific review requirements, such as migrations or generated
+files. Ask Claude only after your first read:
+
+~~~
+Explain why each changed file is necessary. For each changed condition, name an input that
+takes the new branch and one that does not. Do not edit files.
+~~~
+
+  </Track>
+  <Track platform="codex">
+
+<Demo id="reading-the-diff:codex" />
+
+After Codex changes your project, use a narrower review command before the full diff:
+
+~~~bash
+cd your-project
+git diff --stat
+git diff --name-only
+git diff --check
+git diff --word-diff=plain
+~~~
+
+Review AGENTS.md for project-specific checks. Then ask Codex to make its reasoning testable:
+
+~~~
+For every file changed, explain why it is in scope. For every changed condition, name an input
+that uses the new behavior and an input that preserves the old behavior. Do not make edits.
+~~~
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+A diff review is a security review at small scale. Give special attention to changes involving
+authorization conditions, path handling, shell commands, network destinations, and environment
+variables. Do not execute a new command merely because it appears in the diff; read what it
+does and use safe test credentials or a local environment.
+</SecurityNote>
+
+## Practical Example
+
+The request: prevent a signed-in user from reading another account's invoice.
+
+The agent produces:
+
+~~~diff
+- const invoice = await invoices.findById(req.params.invoiceId)
++ const invoice = await invoices.findById(req.params.invoiceId)
++ if (invoice.accountId !== req.user.accountId) {
++   throw new NotFoundError()
++ }
+  return invoice
+~~~
+
+It also updates the test:
+
+~~~diff
+- expect(response.status).toBe(200)
++ expect(response.status).toBe(404)
+~~~
+
+The hunk looks right. Read it by inputs:
+
+- An existing invoice owned by another account takes the new branch: correct.
+- A nonexistent invoice makes findById return null, then invoice.accountId throws: wrong.
+- The test now expects 404 but may only exercise another account; it might not cover a truly
+  missing invoice at all.
+
+The correct diff must handle both inputs deliberately:
+
+~~~diff
+  const invoice = await invoices.findById(req.params.invoiceId)
+- if (invoice.accountId !== req.user.accountId) {
++ if (!invoice || invoice.accountId !== req.user.accountId) {
+    throw new NotFoundError()
+  }
+~~~
+
+Then tests need two cases: missing invoice and cross-account invoice. The initial patch was
+plausible, narrow, and covered by a green test after the assertion changed. Reading the branch
+is what exposed the null path.
+
+## Common Failure Mode
+
+**What people do wrong:** they compare changed lines to the request, see matching words, and
+stop before tracing inputs through the new code and its tests.
+
+**Why it fails:** the request describes one desired path. Code changes defaults, null cases,
+callers, and error behavior that the request may not name. Tests can pass while omitting the
+input that makes the new branch fail.
+
+**How to avoid it:** review the file list first, then for each changed branch name an input
+that enters it and one that bypasses it. Read the test fixture as evidence, not as proof.
+
+## Practice
+
+**Setup:** use a real uncommitted agent diff, or ask the agent to make one small, reversible
+change in a clean project.
+
+**Task:**
+
+1. Run git diff --name-only and explain why every file is in scope.
+2. For each changed condition or default, write one input that uses the new behavior and one
+   that does not.
+3. Read every changed test and identify the behavior it proves.
+4. Find one boundary the tests do not prove: null input, another user, an empty collection,
+   time, configuration, or an error path.
+5. Run the focused check yourself before accepting or rejecting the diff.
+
+**Success criteria:** you can identify an observable behavior from the diff that is not
+described in the agent's summary.
+
+**Stretch goal:** ask the agent to add the missing boundary test, then read that new diff with
+the same process rather than accepting it because you requested it.
+
+## Verification
+
+1. A changed condition adds a new branch. What two inputs must you name while reviewing it?
+   *One that enters the new branch and one that bypasses it. This exposes changed defaults,
+   null cases, and over-broad conditions.*
+
+2. A test passes after the agent changes its expected value. What must you inspect next?
+   *The setup and assertion: confirm the test represents the intended user-visible behavior
+   rather than an implementation or fixture altered to accommodate the bug.*
+
+3. Why inspect the changed file list before reading individual hunks?
+   *It reveals scope creep and high-risk surfaces such as dependencies, migrations, and
+   configuration before code detail distracts you from why those files changed at all.*
+
+## Key Takeaway
+
+Your first review habit was to read the diff; now read it as behavior. Trace every changed
+branch, default, query, and test from input to observable result, then look for the boundary it
+does not cover. A small, green diff can still change the wrong behavior, so acceptance depends
+on your explanation of the code, not the agent's description of it.
+
+## Your Reusable Asset
+
+<ReusableAsset type="checklist">
+
+**Behavioral Diff Review Checklist**
+
+~~~text
+[ ] File list: why is every file in scope?
+[ ] Dependencies/config: did anything new arrive without an explicit reason?
+[ ] Conditions: what input enters each changed branch? What bypasses it?
+[ ] Defaults: which callers omit the changed value?
+[ ] Data: whose records are newly included, excluded, created, or deleted?
+[ ] Errors: what does the caller see on null, invalid, and denied inputs?
+[ ] Tests: would each new test fail before the change?
+[ ] Boundaries: what important input or interface is still untested?
+[ ] Verification: did I run the relevant check myself?
+~~~
+
+**How to use it:** run it after the basic scope review from Your First Real Task. Stop when a
+line has no explainable path from request to observable behavior.
+
+**Customize by:** adding the boundary your project breaks most often: pagination, timezone,
+tenant isolation, migration rollback, or generated API compatibility.
+
+</ReusableAsset>

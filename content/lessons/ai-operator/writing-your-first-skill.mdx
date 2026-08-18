@@ -1,0 +1,201 @@
+---
+lesson_id: writing-your-first-skill
+title: Writing Your First Skill
+summary: Package a repeated, bounded workflow as a skill with a trigger and verification step.
+level: 2
+path: ai-operator
+duration_minutes: 30
+prerequisites: [skill-vs-prompt]
+capabilities_unlocked: [authors-skill]
+related_patterns: []
+reusable_asset_type: skill
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will have a working skill that turns one repeated workflow into
+a bounded procedure with inputs, steps, and proof of completion.
+
+## Why It Matters
+
+You have identified the repeated workflow, but the first version of a skill says only "review
+the change carefully." It has a name and a file now, yet it produces the same vague output as a
+prompt because it never said what to inspect or when to stop.
+
+A skill is not a saved prompt. It has to survive being invoked without you standing beside it.
+That means a trigger narrow enough to select it, an input contract, ordered work, explicit
+boundaries, and an observable result.
+
+The first skill should be boring. Choose a read-only procedure with a small output so you can
+tell whether the package helped rather than whether the task happened to be easy.
+
+## Mental Model
+
+A skill is an operating procedure hung above a workbench. It is useful because someone can pick
+it up at the right moment and perform the same safe sequence. A procedure that says "do good
+repair work" is decoration. A procedure that lists every repair in the factory is unusable.
+
+## How It Works
+
+Write a skill around a job, not a topic. Its description or trigger tells the agent when it
+applies and, just as importantly, when it does not. Inputs name the material the procedure needs.
+Steps state the sequence that makes the result dependable. Boundaries prevent scope creep.
+Verification defines the evidence the skill must return.
+
+Start with read-only work because it keeps the failure surface small: review a diff, summarize a
+test failure, or inspect a migration plan. The skill can direct shell reads and tests, but must
+not silently edit, commit, deploy, or access a system outside the stated task. Expand it only
+after several successful uses reveal a stable need.
+
+The tradeoff is specificity. A tightly scoped skill reliably handles its one job but does not
+generalize. Resist making it smarter by adding branches for every edge case. When the trigger no
+longer matches, stop and ask for a normal prompt or a different skill.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+<Demo id="writing-your-first-skill:claude" />
+
+Create a project-local Claude Code skill named `diff-review`:
+
+```bash
+cd your-project
+test -f CLAUDE.md
+mkdir -p .claude/skills/diff-review
+touch .claude/skills/diff-review/SKILL.md
+```
+
+Put the complete definition from this lesson's reusable asset in that file. Start a new Claude
+Code session and request: `Use diff-review on the current uncommitted change.` Give the target
+in the request; the skill supplies the procedure.
+
+  </Track>
+  <Track platform="codex">
+
+<Demo id="writing-your-first-skill:codex" />
+
+Create a Codex skill named `diff-review` in your Codex skills directory:
+
+```bash
+cd your-project
+test -f AGENTS.md
+mkdir -p "$CODEX_HOME/skills/diff-review"
+touch "$CODEX_HOME/skills/diff-review/SKILL.md"
+```
+
+Put the complete definition from this lesson's reusable asset in that file. Start a new Codex
+session and request: `Use diff-review on the current uncommitted change.` Give the target in the
+request; the skill supplies the procedure.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+This first skill is intentionally read-only: it reads a Git diff and runs no write commands.
+Keep it that way. Do not add `git commit`, checkout, deployment, or commands that could expose
+secrets merely because the workflow becomes familiar.
+</SecurityNote>
+
+## Practical Example
+
+The `diff-review` skill is invoked for an uncommitted patch. Its input is the repository and an
+optional task statement. Its procedure reads `git diff`, checks changed tests, and produces
+findings; it does not repair anything.
+
+That boundary catches a common wrong-looking-right result. An agent might report:
+
+> I fixed two inconsistent names while reviewing and all tests pass.
+
+That sounds helpful. It is a failure: the review skill changed the evidence it was supposed to
+inspect. A reviewer cannot now distinguish the original change from the reviewer's cleanup.
+The correct result is a list of findings or an explicit `No findings`, with the commands used.
+
+## Common Failure Mode
+
+**What people do wrong:** they write a skill title and a broad paragraph, then call it a
+procedure.
+
+**Why it fails:** the agent still chooses its own order, scope, and completion standard. The
+file adds a label but does not make repeated work more reliable.
+
+**How to avoid it:** write five parts: trigger, inputs, steps, boundaries, and verification.
+If you cannot say what evidence proves completion, the skill is a request, not a procedure.
+
+## Practice
+
+**Setup:** choose one read-only workflow you have performed at least three times. A diff review,
+failure triage, or release-note check works; do not choose a deployment.
+
+**Task:**
+
+1. Write one sentence each for trigger, inputs, boundaries, and verification.
+2. List no more than six ordered steps.
+3. Confirm your root `CLAUDE.md` or `AGENTS.md` exists, then create the platform-specific
+   `SKILL.md` file.
+4. Invoke it on a real change or real failure in your project.
+5. Compare the output against your verification contract and revise one unclear instruction.
+
+**Success criteria:** a fresh session produces the specified evidence without editing files or
+asking you to restate the workflow.
+
+**Stretch goal:** run the skill a second time on a different target and remove any step that did
+not influence either result.
+
+## Verification
+
+1. What does a skill need beyond a useful prompt?
+   *A narrow trigger, named inputs, ordered steps, boundaries, and a verification contract.*
+
+2. Why make the first skill read-only?
+   *It lets you test whether the procedure works without mixing its failure with an irreversible
+or unreviewed change.*
+
+3. A review skill edits the diff it is reviewing. Did it succeed?
+   *No. It crossed its boundary and contaminated the evidence; report the issue or ask before
+making a separate change.*
+
+## Key Takeaway
+
+Your first skill is a small operating procedure, not a prompt with a filename. Give it a narrow
+trigger, stable inputs, ordered steps, explicit boundaries, and observable proof that it ran.
+Start read-only so you can evaluate the procedure safely. The main caution is scope: a skill
+that tries to review, fix, and ship a change does none of those jobs reliably.
+
+## Your Reusable Asset
+
+<ReusableAsset type="skill">
+
+```markdown
+---
+name: diff-review
+description: Review an uncommitted Git diff for behavioral regressions. Use when asked to review the current change; do not use to implement or repair it.
+---
+
+# Diff Review
+
+## Inputs
+- Repository working tree.
+- Optional task statement or acceptance criteria.
+
+## Procedure
+1. Run `git status --short` and `git diff --stat` to establish the target.
+2. Run `git diff` and read every changed hunk before forming conclusions.
+3. Read the nearest relevant tests and the code immediately called by the changed lines.
+4. Compare behavior against the task statement when it is supplied.
+5. Report only findings that can name a file, location, impact, and evidence.
+
+## Boundaries
+- Do not edit files, stage changes, commit, reset, or run deployment commands.
+- Do not report style preferences as findings unless they create a behavioral defect.
+- If the diff is too large to read carefully, say so and ask to split the review.
+
+## Verification
+Return either `No findings` or a numbered finding list. For every finding include:
+`file:line`, expected behavior, observed risk, and the evidence that supports it.
+Also list the commands you ran.
+```
+
+</ReusableAsset>

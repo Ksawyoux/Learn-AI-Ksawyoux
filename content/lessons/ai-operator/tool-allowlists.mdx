@@ -1,0 +1,213 @@
+---
+lesson_id: tool-allowlists
+title: Tool Allowlists
+summary: Let the agent run common safe commands without prompts while keeping writes and irreversible actions gated.
+level: 2
+path: ai-operator
+duration_minutes: 25
+prerequisites: [secrets-and-your-agent]
+capabilities_unlocked: [restricts-tool-access]
+related_patterns: []
+reusable_asset_type: config
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to define a narrow allowlist that removes routine
+read-only approval prompts without granting an agent a general shell.
+
+## Why It Matters
+
+You block `rm` and call the agent restricted. It still has `find -delete`, `git clean`, a
+package script that deletes files, and every other command you did not remember to forbid.
+That is a blocklist: an inventory of surprises waiting to be incomplete.
+
+Then you swing to the other extreme and require approval for every `git diff`, `rg`, and test
+query. The agent becomes slow, and you start approving on reflex. Your restrictions now
+produce noise instead of decisions.
+
+The practical middle is an allowlist. Make the twenty read-only commands you review fifty times
+a day available. Gate writes, installations, network calls, and irreversible operations. The
+absence of permission is safer than a list of dangerous strings you hope is comprehensive.
+
+## Mental Model
+
+An allowlist is a menu, not a list of foods you dislike. The kitchen can prepare what is on the
+menu; everything else requires asking the chef. A blocklist tries to name every bad meal in the
+world. It will miss one, and the missed one is still available.
+
+## How It Works
+
+Allow rules match tools and, for shell tools, command patterns. A narrow pattern names both the
+program and the safe shape of its arguments: `git diff *`, not `git *`; `rg *`, not `Bash`.
+The exact syntax differs by tool, but the operating principle does not: grant a capability only
+when you can describe its normal effect.
+
+Start with reading: file reads, directory listing, repository status, history, diffs, and
+search. Some projects can safely allow a narrow test command, but be honest about it: tests can
+write snapshots, caches, coverage files, temporary databases, or execute code from the
+repository. A test command is not read-only merely because its name begins with `test`.
+
+Keep edits, package installation, process management, network clients, git pushes, migrations,
+and deletion outside the list. They can still be used after a specific approval. An allowlist
+does not ban work; it makes the agent stop before it expands the task's effect.
+
+Review the list whenever a command gets added. The cost is a few approval prompts. The benefit
+is that each automatic action has a reason to be automatic. If a tool can execute arbitrary
+subcommands or scripts, do not permit it broadly just to avoid a prompt.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+<Demo id="tool-allowlists:claude" />
+
+Use Claude Code's `--allowedTools` flag for a single session. These patterns permit inspection
+without authorizing a general shell:
+
+```bash
+cd your-project
+claude \
+  --allowedTools "Read" "Glob" "Grep" \
+  --allowedTools "Bash(git status)" "Bash(git diff *)" \
+  --allowedTools "Bash(git log --oneline *)" "Bash(rg *)"
+```
+
+Keep `Edit`, dependency commands, and broad `Bash` out of the allowlist. Claude will ask when
+the task reaches one of those boundaries.
+
+  </Track>
+  <Track platform="codex">
+
+<Demo id="tool-allowlists:codex" />
+
+Codex uses its sandbox and approval policy rather than a Claude-style command allowlist. Start
+with a read-only sandbox for inspection, then let approval handle any command outside that
+safe scope:
+
+```bash
+cd your-project
+codex --sandbox read-only --ask-for-approval on-request
+```
+
+For a bounded edit, switch only the filesystem boundary while retaining approvals for broader
+actions:
+
+```bash
+codex --sandbox workspace-write --ask-for-approval on-request
+```
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+Do not allow a generic shell tool just because you have denied a few dangerous commands. A
+general shell can reach deletion, credential tools, network clients, and project scripts by
+many paths. An allowlist is only useful when its entries are narrow enough to audit.
+</SecurityNote>
+
+## Practical Example
+
+An agent must answer: “Which endpoints still use the legacy error format?” It needs to inspect,
+not edit. The useful command set is small:
+
+```bash
+git status
+rg -n 'legacyError|error: string' src test
+git diff -- src test
+```
+
+Those commands read repository state and search source. Add them to the safe surface. If the
+agent finds an endpoint and wants to change it, that is a new action: it asks before using an
+editor or a write-capable shell command.
+
+The wrong-looking-right configuration is `Bash(git *)`. It feels git-specific, but it permits
+`git clean -fd`, `git reset --hard`, and `git push`. The word “git” does not make a command
+read-only. Permission belongs to the complete operation, not the executable name.
+
+## Common Failure Mode
+
+**What people do wrong:** they build a blocklist of commands they personally fear and leave the
+general shell allowed.
+
+**Why it fails:** shell commands overlap. A blocked `rm` does not prevent deletion through git,
+find, a package script, or a small program the agent writes itself.
+
+**How to avoid it:** start from no shell capability, add specific read-only command shapes, and
+leave anything that writes, installs, publishes, or calls the network outside the list.
+
+## Practice
+
+**Setup:** use a real repository and a question whose answer requires searching several files.
+
+**Task:**
+
+1. Write the five commands you expect the agent to need before starting it.
+2. Classify each as read-only, writes local files, affects external state, or unknown.
+3. Allow only the read-only commands whose behavior you can explain.
+4. Run the agent on the question and note every approval it requests.
+5. Add a command only if you would approve that exact shape repeatedly without reconsidering.
+
+**Success criteria:** the agent answers the question without an edit, install, network, or
+destructive command running automatically.
+
+**Stretch goal:** audit an existing broad permission and replace it with two or three narrow
+rules. Keep a record of the approval prompts that return; those show the real task boundary.
+
+## Verification
+
+1. Why is `Bash(git *)` too broad for a read-only allowlist?
+   *Git includes destructive and external operations such as clean, reset, and push. The
+   program name does not define the safety of its arguments.*
+
+2. A test command writes coverage output. Does it belong in a read-only allowlist?
+   *Not automatically. Treat it as a write until you understand and accept its side effects.*
+
+3. An agent needs a command that is not on the list. What should happen?
+   *It should request approval. That pause is the mechanism that lets you assess the expanded
+   capability in the current task.*
+
+## Key Takeaway
+
+An allowlist turns the safe, repetitive part of agent work into an automatic path without
+opening a general shell. Start with reads and narrow command shapes, then gate writes,
+irreversible actions, package commands, and network access. The occasional prompt is cheaper
+than discovering a blocklist missed a second way to do the same damage.
+
+## Your Reusable Asset
+
+<ReusableAsset type="config">
+
+```markdown
+# Agent Tool Allowlist
+
+## Automatically allowed
+- File reads, file-name search, and content search
+- `git status`
+- `git diff <scoped paths>`
+- `git log --oneline <scoped paths>`
+- `rg <pattern> <scoped paths>`
+
+## Requires approval every time
+- File edits and generated output
+- Test commands unless their writes are understood
+- Package install, update, or publish commands
+- `git commit`, `git push`, reset, clean, or branch deletion
+- Database migrations and deployment commands
+- Network clients, credential tools, and process control
+- Commands with recursive, force, or delete flags
+
+## Rule for adding an automatic command
+I can state its normal side effects, its target paths, and why I would approve
+this exact command without rereading it in this project.
+```
+
+**How to use it:** translate the allowed rows into your tool's permission syntax, then test the
+configuration on an investigation task before relying on it for edits.
+
+**Customize by:** replacing generic path scopes with project directories such as `src/` and
+`test/`. Keep generated, deployment, and credential directories out of automatic access.
+
+</ReusableAsset>
