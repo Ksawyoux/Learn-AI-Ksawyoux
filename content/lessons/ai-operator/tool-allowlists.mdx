@@ -62,6 +62,8 @@ subcommands or scripts, do not permit it broadly just to avoid a prompt.
 <PlatformTabs>
   <Track platform="claude">
 
+<Demo id="tool-allowlists:claude" />
+
 Use Claude Code's `--allowedTools` flag for a single session. These patterns permit inspection
 without authorizing a general shell:
 
@@ -78,6 +80,8 @@ the task reaches one of those boundaries.
 
   </Track>
   <Track platform="codex">
+
+<Demo id="tool-allowlists:codex" />
 
 Codex uses its sandbox and approval policy rather than a Claude-style command allowlist. Start
 with a read-only sandbox for inspection, then let approval handle any command outside that
