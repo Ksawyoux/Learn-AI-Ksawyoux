@@ -128,3 +128,25 @@ export function CopyIcon(props: IconProps) {
     </Svg>
   )
 }
+
+/** A lesson: pages with a spine, drawn open rather than as a stack. */
+export function LessonIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M10 5.5v10" />
+      <path d="M10 5.5C8.8 4.6 7.4 4.2 5.5 4.2H3.5v10h2c1.9 0 3.3.4 4.5 1.3" />
+      <path d="M10 5.5c1.2-.9 2.6-1.3 4.5-1.3h2v10h-2c-1.9 0-3.3.4-4.5 1.3" />
+    </Svg>
+  )
+}
+
+/** A tool: the terminal prompt, echoing the logo mark's chevron. */
+export function ToolIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="3" y="4" width="14" height="12" rx="2.5" />
+      <path d="M6.75 8.5L9 10.25 6.75 12" />
+      <path d="M10.75 12.5h2.5" />
+    </Svg>
+  )
+}

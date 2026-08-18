@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { SearchIcon } from "@/components/ui/Icon"
+import { LessonIcon, SearchIcon, ToolIcon } from "@/components/ui/Icon"
 
 export type SearchEntry = {
   id: string
@@ -9,6 +9,26 @@ export type SearchEntry = {
   summary: string
   href: string
   group: string
+  kind: "lesson" | "tool"
+}
+
+/**
+ * Splits a string on the matched run so the palette can show *why* a row came
+ * back. Without it the reader has to re-scan the row to find their own query,
+ * which is the work the search was supposed to do.
+ */
+function Highlight({ text, query }: { text: string; query: string }) {
+  const q = query.trim()
+  if (!q) return <>{text}</>
+  const at = text.toLowerCase().indexOf(q.toLowerCase())
+  if (at === -1) return <>{text}</>
+  return (
+    <>
+      {text.slice(0, at)}
+      <mark className="palette-mark">{text.slice(at, at + q.length)}</mark>
+      {text.slice(at + q.length)}
+    </>
+  )
 }
 
 /**
@@ -155,7 +175,12 @@ export function SiteSearch({ index }: { index: SearchEntry[] }) {
 
           {results.length === 0 ? (
             <p className="palette-empty">
-              Nothing matches “{query.trim()}”.
+              <span className="palette-empty-line">
+                Nothing matches “{query.trim()}”.
+              </span>
+              <span className="palette-empty-hint">
+                Try a shorter word, or browse the curriculum and the toolkit.
+              </span>
             </p>
           ) : (
             <ul
@@ -176,8 +201,19 @@ export function SiteSearch({ index }: { index: SearchEntry[] }) {
                     href={entry.href}
                     onMouseEnter={() => setActive(i)}
                   >
-                    <span className="palette-row-title">{entry.title}</span>
-                    <span className="palette-row-summary">{entry.summary}</span>
+                    <span className="palette-row-icon" aria-hidden="true">
+                      {entry.kind === "lesson" ? (
+                        <LessonIcon size={16} />
+                      ) : (
+                        <ToolIcon size={16} />
+                      )}
+                    </span>
+                    <span className="palette-row-title">
+                      <Highlight text={entry.title} query={query} />
+                    </span>
+                    <span className="palette-row-summary">
+                      <Highlight text={entry.summary} query={query} />
+                    </span>
                     <span className="palette-row-group">{entry.group}</span>
                   </a>
                 </li>

@@ -29,6 +29,7 @@ function buildIndex(): SearchEntry[] {
         summary: lesson.frontmatter.summary,
         href: lessonHref(lesson),
         group: PATH_LABELS[path],
+        kind: "lesson" as const,
       }
     }),
   )
@@ -38,7 +39,8 @@ function buildIndex(): SearchEntry[] {
     title: entry.name,
     summary: entry.description,
     href: "/patterns",
-    group: `Toolkit · ${TOOLKIT_CATEGORY_LABELS[entry.category]}`,
+    group: TOOLKIT_CATEGORY_LABELS[entry.category],
+    kind: "tool" as const,
   }))
 
   return [...lessons, ...tools]
