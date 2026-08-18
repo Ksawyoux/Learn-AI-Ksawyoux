@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-08-17T23:50:13.187Z",
+        "reason": "Claude decision: user chose Apple visual imitation; SF Pro cannot be legally web-served, so -apple-system/BlinkMacSystemFont/SF Pro Text lead the stack and Inter is the metric-compatible fallback for non-Apple hardware. Not a personality default."
+      }
+    ]
+  }
+}
