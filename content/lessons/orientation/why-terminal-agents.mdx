@@ -1,0 +1,222 @@
+---
+lesson_id: why-terminal-agents
+title: Why a Terminal Agent, Not a Chat Box
+summary: Decide which surface a task belongs on, and stop pasting code between windows.
+level: 0
+path: orientation
+duration_minutes: 15
+prerequisites: []
+capabilities_unlocked: [chooses-agent-surface]
+related_patterns: []
+reusable_asset_type: framework
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to decide which of your tasks belong in a chat
+window and which belong in a terminal agent, and explain the difference to someone else in
+one sentence.
+
+## Why It Matters
+
+You paste a file into a chat window. The model suggests a change. You copy the change back,
+run it, and it fails because the model could not see the other file that mattered. You paste
+that one too. Now you are the integration layer between a model and your own codebase, and
+you will be that layer for as long as you keep working this way.
+
+The problem is not the model's ability. It is that a chat window can only reason about what
+you manually carried into it, and it cannot check whether its own suggestion worked.
+
+A terminal agent removes you from that loop. It reads the files itself, runs the command
+itself, sees the error itself, and tries again. Your job changes from courier to reviewer.
+
+## Mental Model
+
+A chat window is a conversation with someone who has no hands. A terminal agent is a
+colleague sitting at your keyboard.
+
+The first can tell you what to do. The second does it, sees what happened, and adjusts. Both
+run on the same model — the difference is entirely in what the surface lets it touch.
+
+## How It Works
+
+Three capabilities separate the two surfaces, and every practical difference follows from
+them.
+
+**It reads.** A terminal agent can open any file in the working directory. You describe the
+change; it finds the code. Nothing gets pasted, and nothing gets missed because you forgot it
+existed.
+
+**It runs.** It can execute commands — your test suite, your linter, your build. This is the
+one that matters most, because it closes the loop. A chat model asserts that its code works.
+An agent runs the tests and finds out. That single difference is why agent output tends to be
+correct in ways chat output is not: it is checked before you ever see it.
+
+**It persists.** Configuration files in the project apply to every session automatically, so
+the conventions you explain once keep applying. A chat window starts from nothing every time.
+
+What you give up is real and worth naming. A terminal agent operates on your actual
+filesystem, so a bad edit is a bad edit on disk rather than a bad suggestion in a window.
+That is why review discipline matters more here, and why the rest of Path 0 is about
+establishing it before you hand over anything important.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+Claude is available on both surfaces, and they are different products.
+
+**claude.ai** — the chat window. No filesystem, no command execution. Correct for thinking
+out loud, drafting prose, and questions with no repository attached.
+
+**Claude Code** — the terminal agent. Reads and writes files in the working directory, runs
+commands, and reads `CLAUDE.md` at session start.
+
+```bash
+cd your-project
+claude
+```
+
+The prompt that appears is attached to that directory. Everything it does happens there.
+
+  </Track>
+  <Track platform="codex">
+
+Codex is available on both surfaces, and they are different products.
+
+**ChatGPT** — the chat window. No filesystem, no command execution. Correct for thinking out
+loud, drafting prose, and questions with no repository attached.
+
+**Codex CLI** — the terminal agent. Reads and writes files in the working directory, runs
+commands, and reads `AGENTS.md` at session start.
+
+```bash
+cd your-project
+codex
+```
+
+The prompt that appears is attached to that directory. Everything it does happens there.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+The capability that makes a terminal agent useful is the same one that makes it dangerous:
+it acts on real files and runs real commands. Start it in a project under version control,
+so every change it makes is one `git diff` away from being visible and one `git checkout`
+away from being gone. Do not point your first sessions at a directory you cannot restore.
+</SecurityNote>
+
+## Practical Example
+
+The task: a function returns the wrong value on empty input, and you do not know which file
+it lives in.
+
+**In a chat window.** You search the repository yourself, find the file, paste it in, and
+describe the bug. The model proposes a fix. You paste it back, run the tests, and one fails
+in a different file that imports this function. You find that file, paste it in, explain the
+new failure. Four exchanges, and you performed every step that required knowing the codebase.
+
+**In a terminal agent.** You type:
+
+```
+The parser returns null on empty input instead of an empty array. Find it and fix it,
+then run the tests.
+```
+
+It searches, finds the function, makes the change, runs the suite, sees the downstream
+failure, fixes that too, and reports what it did. You read the diff and accept or reject.
+
+The model was equally capable in both cases. The surface decided how much of the work landed
+on you.
+
+## Common Failure Mode
+
+**What people do wrong:** they move everything to the terminal agent, including the
+questions.
+
+**Why it fails:** an agent's instinct is to act. Ask one "how should I approach this?" and
+you will often get a plan plus four files already changed. Now you are reviewing an
+implementation of an idea you had not finished evaluating, which is more work than thinking
+about the idea would have been.
+
+**How to avoid it:** match the surface to the verb. Deciding, comparing, and exploring belong
+in a chat window where nothing can be written. Doing belongs in the terminal. When you want
+an agent to think without acting, say so explicitly — "don't change anything yet" is a real
+instruction and it works.
+
+## Practice
+
+**Setup:** open the list of things you did with an AI assistant this week. Your chat history
+works if you cannot remember.
+
+**Task:**
+
+1. Write down five tasks you actually gave a model.
+2. Mark each one **read**, **write**, or **decide** — did it need to look at your files,
+   change your files, or neither?
+3. Every **write** belongs in a terminal agent. Every **decide** belongs in a chat window.
+   The **read** ones go to the terminal if the answer lives in more than one file.
+4. Count how many you ran on the wrong surface.
+
+**Success criteria:** you can name at least one task you have been doing by copy-paste that
+should have been a terminal session.
+
+**Stretch goal:** find a task you ran in the terminal that should have been a conversation.
+That mistake is less obvious and more expensive.
+
+## Verification
+
+Answer these before moving on:
+
+1. Why is a terminal agent's output often more reliable than the same model's chat output?
+   *It can run your tests and see the failure, so the work is checked before you read it.
+   A chat model can only assert that its code works.*
+
+2. You want to compare three approaches to a data model. Which surface?
+   *Chat. Nothing needs writing yet, and an agent will tend to start building one.*
+
+3. What do you give up by moving to the terminal?
+   *A mistake lands on disk rather than in a window, which is why version control and diff
+   review stop being optional.*
+
+## Key Takeaway
+
+A terminal agent is the same model with hands: it reads your files, runs your commands, and
+checks its own work, which is why its output arrives verified rather than asserted. Use it
+for anything that touches your project, keep a chat window for deciding what to do, and
+remember that acting on real files is exactly why review discipline is the skill this path
+teaches next.
+
+## Your Reusable Asset
+
+<ReusableAsset type="framework">
+
+**The Surface Decision**
+
+Ask one question about the task: **does the answer require touching my files?**
+
+| The task is | Surface | Because |
+|---|---|---|
+| Deciding between approaches | Chat | Nothing to write yet, and an agent will start building |
+| Explaining a concept | Chat | No repository involved |
+| Drafting prose | Chat | No verification step exists |
+| Finding something across files | Terminal | It searches faster than you paste |
+| Changing code | Terminal | It can run the tests afterward |
+| Anything you would verify by running | Terminal | The loop closes without you |
+
+Two rules that override the table:
+
+- **When unsure, start in chat.** Moving a decided plan into the terminal costs one message.
+  Undoing files an agent changed while you were still thinking costs more.
+- **Say "don't change anything yet"** when you want an agent to think in the terminal. It is
+  a real instruction and it holds.
+
+**How to use it:** run the question before starting a session, not after.
+
+**Customize by:** adding the rows you get wrong. If you keep opening chat for multi-file
+searches, write that row down until it stops happening.
+
+</ReusableAsset>
