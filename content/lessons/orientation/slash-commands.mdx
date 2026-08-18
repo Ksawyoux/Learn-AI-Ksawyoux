@@ -55,28 +55,43 @@ the actual skill; the commands themselves take a minute to learn.
 
 Commands fall into five groups, and the groups matter more than memorising names.
 
-**Session lifecycle** controls what the model can see. `/clear` discards the conversation
-and starts fresh — the correct response to a session that has accumulated reversed decisions.
-`/compact` summarises the conversation into a shorter form and continues, which preserves
-continuity at the cost of detail. `/resume` returns to an earlier session. `/rewind` steps
-back to a previous point in the current one.
+**Session lifecycle** controls what the model can see.
 
-**Configuration** controls how the agent behaves. `/model` switches models mid-session —
-the right move when a task turns out harder or more mechanical than expected. `/permissions`
-governs what the agent may do without asking. `/config` opens general settings, and `/hooks`
-configures the harness to run your own commands automatically at defined moments.
+- `/clear` — discard the conversation and start fresh. The right response to a session that
+  has accumulated reversed decisions.
+- `/compact` — summarise the conversation into a shorter form and continue. Preserves
+  continuity at the cost of detail.
+- `/resume` — return to an earlier session.
+- `/rewind` — step back to a previous point in the current one.
 
-**Durable memory** controls what survives the session. `/init` writes a project instruction
-file by reading the repository. `/memory` opens that file for editing. This is the boundary
-between a correction you make once and a rule that holds next week.
+**Configuration** controls how the agent behaves.
 
-**Diagnostics** tell you what state you are actually in. `/status` reports the session's
-configuration. `/context` shows what is filling the context window — the command that turns
-"it feels slow" into a number you can act on. `/cost` reports spend, `/usage` reports limits,
-and `/doctor` checks the installation itself.
+- `/model` — switch models mid-session. The right move when a task turns out harder or more
+  mechanical than you expected.
+- `/permissions` — govern what the agent may do without asking.
+- `/config` — open general settings.
+- `/hooks` — have the harness run your own commands automatically at defined moments.
 
-**Extension** adds capability. `/plugin` installs and manages plugins, `/mcp` manages MCP
-server connections, and `/agents` configures subagents.
+**Durable memory** controls what survives the session. This is the boundary between a
+correction you make once and a rule that holds next week.
+
+- `/init` — write a project instruction file by reading the repository.
+- `/memory` — open that file for editing.
+
+**Diagnostics** tell you what state you are actually in.
+
+- `/status` — the session's configuration.
+- `/context` — what is filling the context window. The command that turns "it feels slow"
+  into a number you can act on.
+- `/cost` — spend so far.
+- `/usage` — limits remaining.
+- `/doctor` — installation health.
+
+**Extension** adds capability.
+
+- `/plugin` — install and manage plugins.
+- `/mcp` — manage MCP server connections.
+- `/agents` — configure subagents.
 
 Two more things are worth knowing early. `/help` lists what your specific version actually
 has, which matters because these tools ship often and any written list — including this one
@@ -151,18 +166,17 @@ through `/permissions`.
 
 For session lifecycle:
 
-~~~text
-/new
-/compact
-/undo
-~~~
+- `/new` — start a fresh conversation.
+- `/compact` — summarise and continue.
+- `/undo` — revert the last change.
 
-`/new` starts a fresh conversation, `/compact` summarises and continues, and `/undo` reverts
-the last change. Use `/diff` to see what has been modified before you accept anything, and
-`/review` to have the work checked.
+Then the ones that keep you in control of what lands:
 
-`/mention` pulls a specific file into context deliberately, rather than hoping it gets read.
-`/limits` reports your usage ceiling.
+- `/diff` — see what has been modified before you accept anything.
+- `/review` — have the work checked.
+- `/mention` — pull a specific file into context deliberately, rather than hoping it gets
+  read.
+- `/limits` — your usage ceiling.
 
 Codex reads durable project rules from `AGENTS.md` rather than `CLAUDE.md`, and `/init`
 creates it:
