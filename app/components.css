@@ -64,6 +64,14 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  /*
+   * Inset from the header's own padding so the mark does not sit hard against
+   * the page edge. It lives on the wordmark rather than the header's
+   * padding-inline: the header is a three-column grid whose outer columns must
+   * stay equal, and padding one side shifts the centred nav by half the
+   * difference.
+   */
+  padding-left: var(--space-3);
   font-size: 16px;
   letter-spacing: -0.022em;
   text-decoration: none;
