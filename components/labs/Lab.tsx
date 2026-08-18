@@ -3,6 +3,10 @@ import type { LabId } from "@/lib/content/labs"
 import { ChainReliability } from "./ChainReliability"
 import { CritiquePanel } from "./CritiquePanel"
 import { LoopSimulator } from "./LoopSimulator"
+import { MemoryBudget } from "./MemoryBudget"
+import { EvalSampleSize } from "./EvalSampleSize"
+import { ChunkingLab } from "./ChunkingLab"
+import { RetrievalRanking } from "./RetrievalRanking"
 import { RaceDetector } from "./RaceDetector"
 import { RouterBench } from "./RouterBench"
 import { RuleCoverage } from "./RuleCoverage"
@@ -18,6 +22,10 @@ const LAB_COMPONENTS = {
   "race-detector": RaceDetector,
   "critique-panel": CritiquePanel,
   "loop-simulator": LoopSimulator,
+  "memory-budget": MemoryBudget,
+  "eval-sample-size": EvalSampleSize,
+  "chunking-lab": ChunkingLab,
+  "retrieval-ranking": RetrievalRanking,
 } as const
 
 export function Lab({ id, caption }: { id: LabId; caption?: ReactNode }) {

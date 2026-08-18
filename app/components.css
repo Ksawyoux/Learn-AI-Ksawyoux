@@ -450,6 +450,144 @@
   stroke-width: 2;
 }
 
+.chart-reference {
+  stroke: var(--border-strong);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.chart-budget {
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.chart-overflow {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.memory-chart-wrap,
+.lab-table-wrap {
+  overflow-x: auto;
+}
+
+.memory-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.memory-key {
+  display: inline-block;
+  width: 18px;
+  height: 3px;
+  margin-inline-end: var(--space-1);
+  vertical-align: middle;
+  background: var(--border-strong);
+}
+
+.memory-key.selected {
+  background: var(--accent);
+}
+
+.memory-key.budget {
+  background: var(--accent-border);
+}
+
+.lab-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.lab-table th,
+.lab-table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+}
+
+.lab-table th {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.chunk-list,
+.ranking-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.chunk-card,
+.ranking-row {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.chunk-card[data-broken="true"] {
+  border-color: var(--accent-border);
+  background: var(--accent-surface);
+}
+
+.chunk-head,
+.ranking-row-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.chunk-index,
+.ranking-rank {
+  min-width: 24px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.chunk-cite {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.chunk-meta,
+.ranking-score {
+  margin-inline-start: auto;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.chunk-text,
+.ranking-row p {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.ranking-row strong {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.ranking-tag {
+  padding: 2px var(--space-1);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  font-size: 11px;
+}
+
 .mode-summary {
   display: flex;
   flex-wrap: wrap;

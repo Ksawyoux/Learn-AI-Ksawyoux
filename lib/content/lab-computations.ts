@@ -629,3 +629,435 @@ export function simulateLoop(input: LoopInput): LoopResult {
   const verdict = oscillating ? "oscillating" : remaining === 0 ? "converged" : `hit the cap with ${remaining} remaining`
   return { rounds, oscillating, verdict, remaining }
 }
+
+export type MemoryStrategy = "full-buffer" | "sliding-window" | "summarize" | "retrieve"
+export type MemoryBudgetInput = {
+  turns: number
+  tokensPerTurn: number
+  contextBudget: number
+  strategy: MemoryStrategy
+  windowSize: number
+  compression: number
+  retrieveK: number
+}
+export type MemoryBudgetResult = {
+  turns: number
+  tokensPerTurn: number
+  contextBudget: number
+  strategy: MemoryStrategy
+  contexts: number[]
+  fullBufferContexts: number[]
+  selectedCumulative: number
+  fullBufferCumulative: number
+  selectedOverflowTurn: number | null
+  fullBufferOverflowTurn: number | null
+  selectedToFullRatio: number
+}
+
+const MEMORY_BASE_TOKENS = 1500
+
+function firstOverflow(contexts: readonly number[], budget: number): number | null {
+  const index = contexts.findIndex((value) => value > budget)
+  return index < 0 ? null : index + 1
+}
+
+export function computeMemoryBudget(input: MemoryBudgetInput): MemoryBudgetResult {
+  const turns = Math.max(1, Math.min(30, Math.round(input.turns)))
+  const tokensPerTurn = Math.max(100, Math.min(2000, Math.round(input.tokensPerTurn / 50) * 50))
+  const contextBudget = Math.max(8000, Math.min(128000, Math.round(input.contextBudget / 4000) * 4000))
+  const strategy: MemoryStrategy = ["full-buffer", "sliding-window", "summarize", "retrieve"].includes(input.strategy)
+    ? input.strategy
+    : "full-buffer"
+  const windowSize = Math.max(1, Math.min(10, Math.round(input.windowSize)))
+  const compression = Math.max(0.05, Math.min(0.5, input.compression))
+  const retrieveK = Math.max(1, Math.min(8, Math.round(input.retrieveK)))
+  const fullBufferContexts = Array.from({ length: turns }, (_, index) => MEMORY_BASE_TOKENS + (index + 1) * tokensPerTurn)
+  const contexts = Array.from({ length: turns }, (_, index) => {
+    const turn = index + 1
+    if (strategy === "sliding-window") return MEMORY_BASE_TOKENS + Math.min(turn, windowSize) * tokensPerTurn
+    if (strategy === "summarize") {
+      return MEMORY_BASE_TOKENS
+        + Math.floor((turn - 1) / 5) * (5 * tokensPerTurn * compression)
+        + (((turn - 1) % 5) + 1) * tokensPerTurn
+    }
+    if (strategy === "retrieve") return MEMORY_BASE_TOKENS + retrieveK * tokensPerTurn + tokensPerTurn
+    return fullBufferContexts[index]
+  })
+  const selectedCumulative = contexts.reduce((sum, value) => sum + value, 0)
+  const fullBufferCumulative = fullBufferContexts.reduce((sum, value) => sum + value, 0)
+  return {
+    turns,
+    tokensPerTurn,
+    contextBudget,
+    strategy,
+    contexts,
+    fullBufferContexts,
+    selectedCumulative,
+    fullBufferCumulative,
+    selectedOverflowTurn: firstOverflow(contexts, contextBudget),
+    fullBufferOverflowTurn: firstOverflow(fullBufferContexts, contextBudget),
+    selectedToFullRatio: fullBufferCumulative === 0 ? 0 : selectedCumulative / fullBufferCumulative,
+  }
+}
+
+export type EvalConfidence = 0.8 | 0.9 | 0.95 | 0.99
+export type EvalPower = 0.8 | 0.9
+export type EvalSampleSizeInput = {
+  baseline: number
+  delta: number
+  confidence: EvalConfidence
+  power: EvalPower
+  available: number
+}
+export type EvalConfidenceRow = { confidence: EvalConfidence; casesPerArm: number }
+export type EvalSampleSizeResult = {
+  baseline: number
+  delta: number
+  confidence: EvalConfidence
+  power: EvalPower
+  available: number
+  casesPerArm: number
+  totalCases: number
+  detectableDelta: number
+  confidenceRows: EvalConfidenceRow[]
+}
+
+const EVAL_CONFIDENCES: EvalConfidence[] = [0.8, 0.9, 0.95, 0.99]
+const CONFIDENCE_Z: Record<EvalConfidence, number> = { 0.8: 1.2816, 0.9: 1.6449, 0.95: 1.96, 0.99: 2.5758 }
+const POWER_Z: Record<EvalPower, number> = { 0.8: 0.8416, 0.9: 1.2816 }
+
+function evalInputs(input: EvalSampleSizeInput): { baseline: number; delta: number; available: number; confidence: EvalConfidence; power: EvalPower } {
+  const confidence = EVAL_CONFIDENCES.includes(input.confidence) ? input.confidence : 0.95
+  const power = input.power === 0.9 ? 0.9 : 0.8
+  return {
+    baseline: Math.max(0.5, Math.min(0.99, input.baseline)),
+    delta: Math.max(0.01, Math.min(0.2, input.delta)),
+    available: Math.max(10, Math.min(500, Math.round(input.available / 10) * 10)),
+    confidence,
+    power,
+  }
+}
+
+function requiredEvalCases(baseline: number, delta: number, confidence: EvalConfidence, power: EvalPower): number {
+  const p1 = baseline
+  const p2 = Math.max(0.01, p1 - delta)
+  const pbar = (p1 + p2) / 2
+  const numerator = CONFIDENCE_Z[confidence] * Math.sqrt(2 * pbar * (1 - pbar))
+    + POWER_Z[power] * Math.sqrt(p1 * (1 - p1) + p2 * (1 - p2))
+  return numerator ** 2 / delta ** 2
+}
+
+function detectableEvalDelta(baseline: number, available: number, confidence: EvalConfidence, power: EvalPower): number {
+  let low = 0.001
+  let high = 0.5
+  for (let iteration = 0; iteration < 60; iteration += 1) {
+    const middle = (low + high) / 2
+    if (requiredEvalCases(baseline, middle, confidence, power) > available) low = middle
+    else high = middle
+  }
+  return high
+}
+
+export function computeEvalSampleSize(input: EvalSampleSizeInput): EvalSampleSizeResult {
+  const normalized = evalInputs(input)
+  const rawCases = requiredEvalCases(normalized.baseline, normalized.delta, normalized.confidence, normalized.power)
+  const casesPerArm = Math.ceil(rawCases)
+  return {
+    ...normalized,
+    casesPerArm,
+    totalCases: casesPerArm * 2,
+    detectableDelta: detectableEvalDelta(normalized.baseline, normalized.available, normalized.confidence, normalized.power),
+    confidenceRows: EVAL_CONFIDENCES.map((confidence) => ({
+      confidence,
+      casesPerArm: Math.ceil(requiredEvalCases(normalized.baseline, normalized.delta, confidence, normalized.power)),
+    })),
+  }
+}
+
+export type ChunkStrategy = "fixed" | "overlap" | "paragraph" | "heading" | "sentence"
+export type Chunk = { text: string; start: number; end: number; citation: string }
+export type ChunkResult = {
+  strategy: ChunkStrategy
+  size: number
+  chunks: Chunk[]
+  averageSize: number
+  minSize: number
+  maxSize: number
+  cutMidIdea: number
+  indexedShare: number
+}
+
+export const CHUNKING_SOURCE = [
+  "# Reverting a payments release",
+  "",
+  "## When to revert",
+  "Revert when the worker rejects more than two percent of imports for five consecutive minutes, or when a release ships a schema change the consumer cannot read. Do not revert for a single failed import; that is a poison message, not a bad release.",
+  "",
+  "## Before you start",
+  "You need deploy access to payments-prod, the tag of the last known good release, and the on-call channel open. Reverting without the previous tag turns a five minute operation into an archaeology exercise.",
+  "",
+  "## Reverting",
+  "1. Pause the queue with payments-cli queue pause --wait. The flag blocks until the worker reports idle.",
+  "2. Revert the deployment to the last known good tag with payments-cli deploy --tag TAG --confirm.",
+  "3. Watch the health check for two minutes. A healthy worker reports a rising processed count and a flat error count.",
+  "4. Replay the dead letter queue with payments-cli dlq replay --since INCIDENT_START. Replay is idempotent; the importer deduplicates on the provider reference.",
+  "",
+  "## After reverting",
+  "File an incident note with the release tag, the first failing timestamp, and the number of replayed messages. Link the note from the release so the next person reading the tag sees why it was pulled.",
+  "",
+  "## Do not",
+  "Do not raise retry counts to make the alert stop. The retry policy is not the failure; it is the thing surfacing the failure. Do not edit rows in the payments table by hand."
+].join("\n")
+
+type HeadingStart = { index: number; title: string }
+const CHUNK_HEADINGS: HeadingStart[] = Array.from(CHUNKING_SOURCE.matchAll(/^##\s+.+$/gm), (match) => ({
+  index: match.index ?? 0,
+  title: match[0].replace(/^##\s+/, ""),
+}))
+
+export function headingAt(offset: number): string {
+  let current: HeadingStart | null = null
+  for (const heading of CHUNK_HEADINGS) {
+    if (heading.index <= offset) current = heading
+    else break
+  }
+  return current?.title ?? "document preamble"
+}
+
+function crossesHeading(chunk: Pick<Chunk, "start" | "end">): boolean {
+  return CHUNK_HEADINGS.some(({ index }) => index > chunk.start && index < chunk.end)
+}
+
+function citationFor(chunk: Pick<Chunk, "start" | "end">): string {
+  return crossesHeading(chunk)
+    ? "spans 2 sections — no clean citation"
+    : `reverting-a-release.md § ${headingAt(chunk.start)}`
+}
+
+function withCitation(chunk: Omit<Chunk, "citation">): Chunk {
+  return { ...chunk, citation: citationFor(chunk) }
+}
+
+function fixedChunks(size: number, overlap: number): Chunk[] {
+  const out: Chunk[] = []
+  const step = Math.max(20, size - overlap)
+  for (let start = 0; start < CHUNKING_SOURCE.length; start += step) {
+    const end = Math.min(start + size, CHUNKING_SOURCE.length)
+    if (CHUNKING_SOURCE.slice(start, end).trim()) out.push(withCitation({ text: CHUNKING_SOURCE.slice(start, end), start, end }))
+    if (end >= CHUNKING_SOURCE.length) break
+  }
+  return out
+}
+
+function paragraphChunks(): Chunk[] {
+  const out: Chunk[] = []
+  let cursor = 0
+  CHUNKING_SOURCE.split(/\n{2,}/).forEach((part) => {
+    const start = CHUNKING_SOURCE.indexOf(part, cursor)
+    if (start < 0) return
+    cursor = start + part.length
+    if (part.trim()) out.push(withCitation({ text: part, start, end: start + part.length }))
+  })
+  return out
+}
+
+function headingChunks(): Chunk[] {
+  if (CHUNK_HEADINGS.length === 0) return [withCitation({ text: CHUNKING_SOURCE, start: 0, end: CHUNKING_SOURCE.length })]
+  const out: Chunk[] = []
+  if (CHUNK_HEADINGS[0].index > 0) out.push(withCitation({ text: CHUNKING_SOURCE.slice(0, CHUNK_HEADINGS[0].index).trim(), start: 0, end: CHUNK_HEADINGS[0].index }))
+  CHUNK_HEADINGS.forEach((heading, index) => {
+    const end = index + 1 < CHUNK_HEADINGS.length ? CHUNK_HEADINGS[index + 1].index : CHUNKING_SOURCE.length
+    out.push(withCitation({ text: CHUNKING_SOURCE.slice(heading.index, end).trim(), start: heading.index, end }))
+  })
+  return out
+}
+
+function sentenceChunks(): Chunk[] {
+  const out: Chunk[] = []
+  const parts = CHUNKING_SOURCE.split(/(?<=[.!?])\s+/)
+  let cursor = 0
+  const group = 2
+  for (let index = 0; index < parts.length; index += group) {
+    const window = parts.slice(index, index + group + 1)
+    const text = window.join(" ").trim()
+    if (!text) continue
+    let start = CHUNKING_SOURCE.indexOf(parts[index], cursor)
+    if (start < 0) start = cursor
+    cursor = start + parts[index].length
+    const last = window[window.length - 1]
+    const lastAt = CHUNKING_SOURCE.indexOf(last, start)
+    const end = lastAt < 0 ? start + text.length : lastAt + last.length
+    out.push(withCitation({ text, start, end: Math.min(end, CHUNKING_SOURCE.length) }))
+  }
+  return out
+}
+
+export function isChunkBoundaryBroken(chunk: Pick<Chunk, "text" | "start" | "end">): boolean {
+  if (!chunk.text.trim()) return true
+  if (crossesHeading(chunk)) return true
+  let index = chunk.start - 1
+  let openedLine = false
+  while (index >= 0 && /\s/.test(CHUNKING_SOURCE.charAt(index))) {
+    if (CHUNKING_SOURCE.charAt(index) === "\n") openedLine = true
+    index -= 1
+  }
+  const startsClean = index < 0 || openedLine || /[.!?]/.test(CHUNKING_SOURCE.charAt(index))
+  const raw = CHUNKING_SOURCE.slice(chunk.start, chunk.end)
+  let next = chunk.end
+  while (next < CHUNKING_SOURCE.length && /[ \t]/.test(CHUNKING_SOURCE.charAt(next))) next += 1
+  const endsClean = chunk.end >= CHUNKING_SOURCE.length
+    || /\n\s*$/.test(raw)
+    || CHUNKING_SOURCE.charAt(next) === "\n"
+    || /[.!?]["')\]]?$/.test(raw.replace(/\s+$/, ""))
+  return !(startsClean && endsClean)
+}
+
+export function chunkDocument(strategy: ChunkStrategy, size: number): ChunkResult {
+  const normalizedSize = Math.max(120, Math.min(600, Math.round(size / 20) * 20))
+  const chunks = strategy === "fixed"
+    ? fixedChunks(normalizedSize, 0)
+    : strategy === "overlap"
+      ? fixedChunks(normalizedSize, Math.round(normalizedSize * 0.2))
+      : strategy === "paragraph"
+        ? paragraphChunks()
+        : strategy === "sentence"
+          ? sentenceChunks()
+          : headingChunks()
+  const sizes = chunks.map((chunk) => chunk.text.length)
+  const total = sizes.reduce((sum, value) => sum + value, 0)
+  return {
+    strategy,
+    size: normalizedSize,
+    chunks,
+    averageSize: Math.round(total / (sizes.length || 1)),
+    minSize: sizes.length === 0 ? 0 : Math.min(...sizes),
+    maxSize: sizes.length === 0 ? 0 : Math.max(...sizes),
+    cutMidIdea: chunks.filter(isChunkBoundaryBroken).length,
+    indexedShare: Math.round((total / CHUNKING_SOURCE.length) * 100),
+  }
+}
+
+export type RankingMode = "lexical" | "semantic" | "hybrid"
+export type CorpusDocument = {
+  id: string
+  text: string
+  vec: number[]
+  owner: string
+  verified: string
+  status: "current" | "superseded"
+  supersedes: string | null
+}
+export type RankingQuery = { text: string; vec: number[]; want: number; expansions: string[] }
+export type RankingEntry = { index: number; score: number }
+export type RankingResult = {
+  query: RankingQuery
+  mode: RankingMode
+  expanded: boolean
+  filtered: boolean
+  ranked: RankingEntry[]
+  allowed: boolean[]
+  unit: "cos" | "rrf"
+  correctRank: number | null
+}
+
+export const RETRIEVAL_CORPUS: CorpusDocument[] = [
+  { id: "reverting-a-release.md § Reverting", text: "Pause the queue, revert the deployment to the last known good tag, watch the health check for two minutes, then replay the dead letter queue. Replay is idempotent.", vec: [0.95, 0.55, 0.05, 0.02, 0.70, 0.20], owner: "payments", verified: "2026-08-04", status: "current", supersedes: "archive/2024-payments-runbook.md" },
+  { id: "archive/2024-payments-runbook.md § Rollback", text: "To roll back a payments release, stop the worker, deploy the previous build, clear the queue by hand, and resend failed charges from the admin panel.", vec: [0.92, 0.50, 0.05, 0.02, 0.66, 0.15], owner: "payments", verified: "2024-11-02", status: "superseded", supersedes: null },
+  { id: "import-worker.md § Retry classification", text: "The worker classifies errors before scheduling a retry. Permanent validation errors must not be retried; they belong in the dead letter queue.", vec: [0.25, 0.95, 0.05, 0.02, 0.10, 0.45], owner: "payments", verified: "2026-07-19", status: "current", supersedes: null },
+  { id: "ownership.md § Payments", text: "The payments queue and the importer are owned by the payments team. Page the payments on-call rotation for anything touching settlement.", vec: [0.05, 0.35, 0.95, 0.05, 0.05, 0.15], owner: "platform", verified: "2026-06-30", status: "current", supersedes: null },
+  { id: "secrets-rotation.md § Stripe keys", text: "Rotate the Stripe secret key quarterly. Write the new key to the secret manager, roll the deployment, then revoke the old key once traffic drains.", vec: [0.05, 0.10, 0.15, 0.95, 0.35, 0.05], owner: "security", verified: "2026-05-11", status: "current", supersedes: null },
+  { id: "deploy.md § Releasing", text: "Releases go out behind a canary. Promote when the canary error rate stays flat for ten minutes, otherwise the release is rolled back automatically.", vec: [0.45, 0.15, 0.05, 0.05, 0.95, 0.25], owner: "platform", verified: "2026-08-01", status: "current", supersedes: null },
+  { id: "alerts.md § Payments alarms", text: "PaymentsImportErrorRate pages when the five minute error ratio exceeds two percent. The alarm links to the current revert procedure.", vec: [0.35, 0.55, 0.10, 0.02, 0.15, 0.95], owner: "payments", verified: "2026-07-28", status: "current", supersedes: null },
+  { id: "architecture.md § Future work", text: "Future work: automatic rollback for payments releases, a faster health check, and a rollback rehearsal in staging each quarter.", vec: [0.40, 0.30, 0.05, 0.05, 0.45, 0.20], owner: "platform", verified: "2025-12-14", status: "current", supersedes: null },
+]
+
+export const RETRIEVAL_QUERIES: RankingQuery[] = [
+  { text: "how do we roll back a payments release", vec: [0.95, 0.35, 0.05, 0.02, 0.62, 0.12], want: 0, expansions: ["revert a payments release to the last known good tag", "undo a deployment to payments and replay the queue"] },
+  { text: "why does the import worker keep retrying", vec: [0.18, 0.95, 0.05, 0.02, 0.06, 0.45], want: 2, expansions: ["the importer retries permanent validation errors", "dead letter queue for failed imports"] },
+  { text: "who owns the payments queue", vec: [0.05, 0.40, 0.92, 0.03, 0.05, 0.12], want: 3, expansions: ["which team owns the importer", "on-call rotation for settlement"] },
+  { text: "when does the payments alarm fire", vec: [0.20, 0.45, 0.10, 0.02, 0.10, 0.95], want: 6, expansions: ["error ratio threshold that pages on-call", "PaymentsImportErrorRate alarm"] },
+]
+
+const RANKING_STOP_WORDS = new Set(["the", "a", "an", "of", "to", "and", "is", "are", "in", "on", "for", "it", "we", "do", "how", "when", "why", "who", "does", "keep", "our", "that", "this", "with", "from", "by", "be", "as", "at", "or", "was", "what", "which"])
+
+function tokenizeRanking(text: string): string[] {
+  return (text.toLowerCase().match(/[a-z]+/g) ?? []).filter((raw) => !RANKING_STOP_WORDS.has(raw)).map((raw) => raw.length > 3 && raw.endsWith("s") ? raw.slice(0, -1) : raw)
+}
+
+function termFrequency(tokens: readonly string[]): Map<string, number> {
+  const result = new Map<string, number>()
+  tokens.forEach((token) => result.set(token, (result.get(token) ?? 0) + 1))
+  return result
+}
+
+const RANKING_DOC_TF = RETRIEVAL_CORPUS.map((document) => termFrequency(tokenizeRanking(document.text)))
+const RANKING_IDF = (() => {
+  const documentFrequency = new Map<string, number>()
+  RANKING_DOC_TF.forEach((tf) => tf.forEach((_, term) => documentFrequency.set(term, (documentFrequency.get(term) ?? 0) + 1)))
+  const idf = new Map<string, number>()
+  documentFrequency.forEach((frequency, term) => idf.set(term, Math.log(RETRIEVAL_CORPUS.length / frequency) + 1))
+  return idf
+})()
+
+function rankingCosine(a: readonly number[], b: readonly number[]): number {
+  let dot = 0
+  let aNorm = 0
+  let bNorm = 0
+  for (let index = 0; index < a.length; index += 1) {
+    dot += a[index] * b[index]
+    aNorm += a[index] ** 2
+    bNorm += b[index] ** 2
+  }
+  return aNorm === 0 || bNorm === 0 ? 0 : dot / (Math.sqrt(aNorm) * Math.sqrt(bNorm))
+}
+
+function tfidfCosine(queryTf: Map<string, number>, docTf: Map<string, number>): number {
+  let dot = 0
+  let queryNorm = 0
+  let documentNorm = 0
+  queryTf.forEach((frequency, term) => {
+    const idf = RANKING_IDF.get(term) ?? Math.log(RETRIEVAL_CORPUS.length) + 1
+    const weight = frequency * idf
+    queryNorm += weight ** 2
+    dot += weight * (docTf.get(term) ?? 0) * (RANKING_IDF.get(term) ?? 1)
+  })
+  docTf.forEach((frequency, term) => {
+    const weight = frequency * (RANKING_IDF.get(term) ?? 1)
+    documentNorm += weight ** 2
+  })
+  return queryNorm === 0 || documentNorm === 0 ? 0 : dot / (Math.sqrt(queryNorm) * Math.sqrt(documentNorm))
+}
+
+function rankBy(scores: readonly number[]): RankingEntry[] {
+  return scores.map((score, index) => ({ index, score })).sort((left, right) => right.score - left.score)
+}
+
+function reciprocalRankFusion(lexical: readonly RankingEntry[], semantic: readonly RankingEntry[]): RankingEntry[] {
+  const scores = new Map<number, number>()
+  for (const list of [lexical, semantic]) {
+    list.forEach((entry, rank) => scores.set(entry.index, (scores.get(entry.index) ?? 0) + 1 / (60 + rank + 1)))
+  }
+  return Array.from(scores, ([index, score]) => ({ index, score })).sort((left, right) => right.score - left.score)
+}
+
+export function rankCorpus(queryIndex: number, mode: RankingMode, expanded: boolean, filtered: boolean): RankingResult {
+  const query = RETRIEVAL_QUERIES[Math.max(0, Math.min(RETRIEVAL_QUERIES.length - 1, Math.round(queryIndex)))]
+  const allowed = RETRIEVAL_CORPUS.map((document) => !filtered || document.status === "current")
+  const queryText = expanded ? [query.text, ...query.expansions].join(" ") : query.text
+  const queryTf = termFrequency(tokenizeRanking(queryText))
+  const lexical = rankBy(RETRIEVAL_CORPUS.map((_, index) => tfidfCosine(queryTf, RANKING_DOC_TF[index]))).filter((entry) => allowed[entry.index])
+  const semantic = rankBy(RETRIEVAL_CORPUS.map((document) => rankingCosine(query.vec, document.vec))).filter((entry) => allowed[entry.index])
+  const ranked = mode === "lexical" ? lexical : mode === "semantic" ? semantic : reciprocalRankFusion(lexical, semantic)
+  const correctIndex = query.want
+  const correctPosition = ranked.findIndex((entry) => entry.index === correctIndex)
+  return {
+    query,
+    mode,
+    expanded,
+    filtered,
+    ranked,
+    allowed,
+    unit: mode === "hybrid" ? "rrf" : "cos",
+    correctRank: correctPosition < 0 ? null : correctPosition + 1,
+  }
+}
