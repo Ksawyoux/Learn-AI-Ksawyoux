@@ -178,3 +178,258 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Toolkit — the plugins and skills directory.
+
+   Cards are buttons rather than links: they open a dialog in place, and a
+   link that does not navigate lies to anyone reading the status bar.
+--------------------------------------------------------------------------- */
+
+.toolkit-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.toolkit-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-6);
+  text-align: left;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toolkit-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.toolkit-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.toolkit-card-name {
+  font-size: 19px;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Version is provenance, not hierarchy — it sits at the annotation tier. */
+.toolkit-card-version {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.toolkit-card-why {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+
+.toolkit-card-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-3);
+}
+
+.toolkit-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.toolkit-card-more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.toolkit-card-more svg {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toolkit-card:hover .toolkit-card-more svg {
+  transform: translateX(2px);
+}
+
+/* Sheet ------------------------------------------------------------------- */
+
+.sheet {
+  width: min(560px, calc(100vw - var(--space-8)));
+  max-height: min(760px, calc(100vh - var(--space-12)));
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  color: var(--text);
+  overflow: hidden;
+  /*
+   * A dialog centres itself through `margin: auto`, which the global reset
+   * zeroes out — without this it pins to the top-left corner.
+   */
+  margin: auto;
+}
+
+/*
+ * The column lives on the open dialog rather than an inner wrapper: a child
+ * cannot resolve a percentage or inherited height against a parent that is
+ * only max-height constrained, which left the footer overlapping the body.
+ */
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.4);
+  backdrop-filter: blur(2px);
+}
+
+.sheet-inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sheet-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-bottom: 1px solid var(--border);
+}
+
+.sheet-title {
+  margin: var(--space-2) 0 0;
+  font-size: 25px;
+  line-height: 1.28;
+  letter-spacing: -0.021em;
+  font-weight: 650;
+}
+
+.sheet-close {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.sheet-body {
+  padding: var(--space-6);
+  overflow-y: auto;
+  /* Without min-height:0 a flex item refuses to shrink below its content. */
+  min-height: 0;
+}
+
+.sheet-why {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--text);
+  text-wrap: pretty;
+}
+
+.sheet-section {
+  margin-top: var(--space-8);
+}
+
+.sheet-label {
+  margin: 0 0 var(--space-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.sheet-text,
+.sheet-note {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+
+.sheet-list {
+  margin: 0;
+  padding-left: var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.sheet-code {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.sheet-foot {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.sheet-source {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.sheet-foot .button {
+  margin-left: auto;
+}
+
+@media (min-width: 700px) {
+  .toolkit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1080px) {
+  .toolkit-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
