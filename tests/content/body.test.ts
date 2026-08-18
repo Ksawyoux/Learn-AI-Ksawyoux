@@ -48,6 +48,7 @@ describe("analyzeBody", () => {
       `<Diagram id="chain-vs-monolith" />\n\n${asset}`,
     )
     expect(facts.diagramIds).toEqual(["chain-vs-monolith"])
+    expect(analyzeBody('<Lab id="chain-reliability" />').labIds).toEqual(["chain-reliability"])
     expect(facts.reusableAssetSources).toEqual([asset])
   })
 
@@ -59,6 +60,7 @@ describe("analyzeBody", () => {
       securityNoteCount: 0,
       reusableAssetTypes: [],
       diagramIds: [],
+      labIds: [],
       reusableAssetSources: [],
     })
   })

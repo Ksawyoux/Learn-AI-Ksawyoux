@@ -53,6 +53,7 @@ export type BodyFacts = {
   reusableAssetTypes: string[]
   reusableAssetSources: string[]
   diagramIds: string[]
+  labIds: string[]
 }
 
 type JsxNode = {
@@ -97,6 +98,7 @@ export function analyzeBody(source: string): BodyFacts {
   const reusableAssetTypes: string[] = []
   const reusableAssetSources: string[] = []
   const diagramIds: string[] = []
+  const labIds: string[] = []
   let securityNoteCount = 0
 
   visit(tree, (node) => {
@@ -137,6 +139,11 @@ export function analyzeBody(source: string): BodyFacts {
         if (id) diagramIds.push(id)
         break
       }
+      case "Lab": {
+        const id = stringAttribute(jsx, "id")
+        if (id) labIds.push(id)
+        break
+      }
     }
   })
 
@@ -147,5 +154,6 @@ export function analyzeBody(source: string): BodyFacts {
     reusableAssetTypes,
     reusableAssetSources,
     diagramIds,
+    labIds,
   }
 }

@@ -7,6 +7,7 @@ import { PlatformTabs, Track } from "./PlatformTabs"
 import { ReusableAsset, type ReusableAssetProps } from "./ReusableAsset"
 import { SecurityNote } from "./SecurityNote"
 import { Table } from "./Table"
+import { Lab } from "@/components/labs/Lab"
 import { createElement, type ComponentType } from "react"
 
 export { slugify } from "./Heading2"
@@ -22,6 +23,7 @@ export const mdxComponents = {
   Track,
   SecurityNote,
   ReusableAsset,
+  Lab,
 }
 
 export function createMdxComponents(reusableAssetSource?: string) {

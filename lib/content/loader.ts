@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join, relative } from "node:path"
 import matter from "gray-matter"
 import { parseDiagramSpec, type DiagramDoc } from "./assets"
+import { LAB_IDS } from "./labs"
 import {
   analyzeBody,
   LESSON_REQUIRED_SECTIONS,
@@ -188,6 +189,19 @@ function validateDiagramReferences(
     }))
 }
 
+export function validateLabReferences(
+  facts: Pick<BodyFacts, "labIds">,
+  file: string,
+): ContentIssue[] {
+  return facts.labIds
+    .filter((id) => !(LAB_IDS as readonly string[]).includes(id))
+    .map((id) => ({
+      file,
+      field: "body",
+      message: `<Lab id="${id}"> does not resolve to a registered lab`,
+    }))
+}
+
 export function loadContent(contentRoot: string): {
   lessons: LessonDoc[]
   patterns: PatternDoc[]
@@ -214,6 +228,7 @@ export function loadContent(contentRoot: string): {
     const facts = analyzeBody(parsed.content)
     issues.push(...validateLessonBody(facts, data, rel))
     issues.push(...validateDiagramReferences(facts, diagramIds, rel))
+    issues.push(...validateLabReferences(facts, rel))
     lessons.push({
       filePath: rel,
       frontmatter: data,

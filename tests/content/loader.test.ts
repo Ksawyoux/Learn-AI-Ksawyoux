@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
-import { loadContent } from "@/lib/content/loader"
+import { loadContent, validateLabReferences } from "@/lib/content/loader"
 
 const FIXTURES = fileURLToPath(
   new URL("../fixtures/content", import.meta.url),
@@ -76,5 +76,16 @@ describe("loadContent", () => {
           issue.file.includes("orphan.json") && /not referenced/i.test(issue.message),
       ),
     ).toBe(true)
+  })
+
+  it("reports an unknown lab reference with the lesson file and id", () => {
+    const issues = validateLabReferences({ labIds: ["missing-lab"] }, "lessons/example.mdx")
+    expect(issues).toEqual([
+      expect.objectContaining({ file: "lessons/example.mdx", message: expect.stringContaining("missing-lab") }),
+    ])
+  })
+
+  it("does not report an orphan lab id because labs can be added before lessons", () => {
+    expect(validateLabReferences({ labIds: [] }, "lessons/example.mdx")).toEqual([])
   })
 })
