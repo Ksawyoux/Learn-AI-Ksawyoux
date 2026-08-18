@@ -166,7 +166,10 @@ export default function Home() {
       <footer className="site-footer">
         <div className="footer-inner">
           <div className="footer-brand">
-            <span className="wordmark">Ksawyoux</span>
+            <span className="wordmark">
+              <span className="wordmark-prefix">Learn AI w-</span>
+              <span className="wordmark-name">Ksawyoux</span>
+            </span>
             <p className="footer-blurb">
               Practical agentic system design, for Claude and Codex, from the terminal.
             </p>

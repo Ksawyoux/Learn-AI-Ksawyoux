@@ -57,17 +57,45 @@
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: baseline;
   font-size: 16px;
-  font-weight: 600;
   letter-spacing: -0.022em;
   text-decoration: none;
   white-space: nowrap;
 }
 
+/*
+ * The descriptor sits at the muted tier so the name reads first at a glance.
+ * No gap between the two spans — "w-" is a joining hyphen, not a separator,
+ * and any space would break the compound.
+ */
+.wordmark-prefix {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.wordmark-name {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/*
+ * A segmented control, not two loose links. The track groups the sections
+ * into one object so the centred nav reads as deliberate rather than as text
+ * floating in the middle of the header.
+ *
+ * The nesting is 4px of padding inside a 10px outer radius, so the pill's
+ * radius is 6px to keep the curves concentric.
+ */
 .site-nav {
   display: flex;
   justify-content: center;
   gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
 }
 
 .site-nav-link {
@@ -78,19 +106,37 @@
   color: var(--text-muted);
   text-decoration: none;
   padding: var(--space-1) var(--space-3);
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
   white-space: nowrap;
-  transition: color 140ms ease, background-color 140ms ease;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease;
 }
 
+/*
+ * Hover lifts the text and nothing else. It previously painted a filled pill,
+ * which made a hovered section outrank the one you were actually on — the
+ * heaviest treatment in the control belongs to the current section, always.
+ */
 .site-nav-link:hover {
   color: var(--text);
-  background: var(--surface-sunken);
 }
 
+/*
+ * "Where you are", so it takes the warm tint rather than a black fill; the
+ * black fill is reserved for a control you actively selected.
+ */
 .site-nav-link.is-current {
-  color: var(--text);
+  color: var(--accent);
   font-weight: 550;
+  background: var(--accent-surface);
+  border-color: var(--accent-border);
+}
+
+.site-nav-link.is-current:hover {
+  color: var(--accent);
 }
 
 /* The dot holds its space in every state, so switching sections does not
@@ -708,7 +754,12 @@
   .site-header-inner {
     gap: var(--space-4);
   }
-  .site-header-inner > .wordmark {
+  /*
+   * Only pages that actually render the rail trigger need to clear it. Applied
+   * unconditionally this left 28px of dead space in front of the wordmark on
+   * every non-lesson page, where no trigger exists.
+   */
+  body:has(.rail-trigger) .site-header-inner > .wordmark {
     padding-left: 28px;
   }
   .lesson {
@@ -717,6 +768,37 @@
 }
 
 @media (max-width: 640px) {
+  /*
+   * Below this width the full lockup plus the drawer trigger's 28px clearance
+   * crowds the centred nav. The descriptor is the droppable half — "Ksawyoux"
+   * alone still identifies the site, and the accessible name on the anchor
+   * keeps the full wordmark for screen readers at every width.
+   */
+  .site-header-inner .wordmark-prefix {
+    display: none;
+  }
+
+  /*
+   * Wordmark, nav, and actions together need ~437px; a 375px phone has 38px
+   * less than that and the actions were running off-screen. The nav takes its
+   * own row rather than shrinking below a comfortable tap target — it stays
+   * centred, which is the point of the control.
+   *
+   * --header-height is redefined with it because sticky offsets and heading
+   * scroll-margin are both derived from that token.
+   */
+  .site-header-inner {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    align-content: center;
+    row-gap: var(--space-2);
+    padding-block: var(--space-2);
+  }
+  .site-header-inner > .site-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
   .search-trigger-label,
   .search-trigger-key {
     display: none;

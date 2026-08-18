@@ -69,6 +69,18 @@
   --header-height: 56px;
 }
 
+/*
+ * Below 640px the header carries the nav on its own second row, so it is
+ * taller. The token lives here rather than in components.css because that
+ * file is @imported above this block — a redefinition there loses to the
+ * base value on source order, silently.
+ */
+@media (max-width: 640px) {
+  :root {
+    --header-height: 104px;
+  }
+}
+
 /* Explicit dark choice wins in both directions. */
 :root[data-theme="dark"] {
   --surface: #1d1d1f;

@@ -4,7 +4,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader"
 import "./globals.css"
 
 export const metadata = {
-  title: "Ksawyoux",
+  title: "Learn AI w-Ksawyoux",
   description:
     "Practical agentic system design — for both Claude and Codex, from the terminal.",
 }

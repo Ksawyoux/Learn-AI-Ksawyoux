@@ -1,7 +1,7 @@
 import { getRegistry } from "@/lib/content/registry"
 
 export const metadata = {
-  title: "Patterns — Ksawyoux",
+  title: "Patterns — Learn AI w-Ksawyoux",
   description:
     "A reference library of architectural solutions for agentic systems.",
 }
