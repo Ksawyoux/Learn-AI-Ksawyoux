@@ -603,40 +603,46 @@
 
   .tracks-tablist {
     position: relative;
-    display: flex;
-    gap: 2px;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     padding: 2px;
-    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--border) 55%, transparent);
     border-radius: var(--radius-sm);
-    background: var(--surface);
   }
 
   .tracks-thumb {
     position: absolute;
     top: 2px;
-    bottom: 2px;
-    left: 0;
+    left: 2px;
+    width: calc(50% - 2px);
+    height: calc(100% - 4px);
     border-radius: 5px;
     background: var(--active);
     box-shadow: var(--thumb-rest);
-    transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1), width 220ms cubic-bezier(0.32, 0.72, 0, 1);
+    transition:
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
   }
+
+  .tracks[data-ready="false"] .tracks-thumb { transition: none; }
 
   .tracks-tablist:has(.tracks-tab:active) .tracks-thumb { box-shadow: var(--thumb-press); }
 
   .tracks-tab {
     position: relative;
     z-index: 1;
-    font-family: inherit;
+    min-width: 88px;
+    padding: var(--space-1) var(--space-4);
+    font: inherit;
     font-size: 13px;
     font-weight: 550;
     color: var(--text-muted);
     background: transparent;
-    border: 0;
+    border: none;
     border-radius: 5px;
-    padding: 5px 14px;
     cursor: pointer;
-    transition: color 180ms ease;
+    transition: color 200ms ease;
   }
 
   .tracks-tab[aria-selected="true"] { color: var(--active-text); }
@@ -645,7 +651,18 @@
 
   @media (max-width: 640px) { .tracks-hint { display: none; } }
 
-  .tracks-panel { padding: var(--space-6) var(--space-4); }
+  .tracks-panel {
+    padding: var(--space-6) var(--space-4);
+    animation: track-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes track-in {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+      filter: blur(3px);
+    }
+  }
   .tracks-panel > * + * { margin-top: var(--space-4); }
   .tracks-panel p { margin: 0; font-size: 16px; }
 
@@ -1044,7 +1061,7 @@
 
         <h2>Implementation</h2>
 
-        <div class="tracks" id="tracks">
+        <div class="tracks" id="tracks" data-ready="false">
           <div class="tracks-bar">
             <div class="tracks-tablist" role="tablist" aria-label="Platform">
               <span class="tracks-thumb" aria-hidden="true"></span>
@@ -1343,9 +1360,13 @@ and it is almost never the prompt.
       if (focus) tab.focus();
     }
 
+    /*
+     * The thumb is one tab wide by construction — the tablist is an equal
+     * column grid — so travel is a whole-thumb translate. Nothing here
+     * animates a layout property.
+     */
     function moveThumb(tab) {
-      thumb.style.width = tab.offsetWidth + "px";
-      thumb.style.transform = "translateX(" + (tab.offsetLeft - 2) + "px)";
+      thumb.style.transform = "translateX(" + tabs.indexOf(tab) * 100 + "%)";
     }
 
     tabs.forEach(function (tab) {
@@ -1362,10 +1383,10 @@ and it is almost never the prompt.
       }
     });
 
+    /* Place the thumb before the transition is armed, so it does not slide in on load. */
     moveThumb(tabs[0]);
-    window.addEventListener("resize", function () {
-      var current = tabs.filter(function (t) { return t.getAttribute("aria-selected") === "true"; })[0];
-      if (current) moveThumb(current);
+    window.requestAnimationFrame(function () {
+      document.getElementById("tracks").setAttribute("data-ready", "true");
     });
 
     /* ---------------------------- asset actions ------------------------- */
