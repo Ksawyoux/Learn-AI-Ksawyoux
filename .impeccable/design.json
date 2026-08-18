@@ -1,0 +1,516 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-18T00:00:00.000Z",
+  "title": "Design System: Ksawyoux",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Burnt Warm Accent",
+        "canonical": "#b83c08",
+        "contrast": "5.9:1 on #ffffff (WCAG 2.2 AA)",
+        "tonalRamp": [
+          "#2b0e02",
+          "#4a1803",
+          "#6b2404",
+          "#8d3006",
+          "#b83c08",
+          "#dd6a34",
+          "#f0a882",
+          "#fdf0e9"
+        ]
+      },
+      "accent-dark": {
+        "role": "primary",
+        "displayName": "Ember Accent (dark theme)",
+        "canonical": "#f0a882",
+        "contrast": "9.1:1 on #1d1d1f (WCAG 2.2 AA)",
+        "tonalRamp": [
+          "#38211a",
+          "#55372c",
+          "#7a4b34",
+          "#a2633f",
+          "#c8804f",
+          "#e29a6a",
+          "#f0a882",
+          "#f7c1a4"
+        ]
+      },
+      "active": {
+        "role": "secondary",
+        "displayName": "Selection Black",
+        "canonical": "#1d1d1f",
+        "purpose": "Fills a control the user selected. Second state tier; never interchanged with the accent tint.",
+        "tonalRamp": [
+          "#000000",
+          "#0d0d0e",
+          "#151517",
+          "#1d1d1f",
+          "#3a3a3d",
+          "#6e6e73",
+          "#a1a1a6",
+          "#f5f5f7"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1d1d1f",
+        "contrast": "16.9:1 on #ffffff",
+        "tonalRamp": [
+          "#000000",
+          "#101012",
+          "#1d1d1f",
+          "#313135",
+          "#45454a",
+          "#6e6e73",
+          "#a1a1a6",
+          "#f5f5f7"
+        ]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#6e6e73",
+        "contrast": "5.1:1 on #ffffff; 7.2:1 for #a1a1a6 on #1d1d1f",
+        "tonalRamp": [
+          "#1d1d1f",
+          "#313135",
+          "#45454a",
+          "#5e5e66",
+          "#6e6e73",
+          "#a1a1a6",
+          "#d0d0d6",
+          "#f7f7f8"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#101012",
+          "#151517",
+          "#1d1d1f",
+          "#252528",
+          "#45454a",
+          "#d0d0d6",
+          "#f7f7f8",
+          "#ffffff"
+        ]
+      },
+      "surface-sunken": {
+        "role": "neutral",
+        "displayName": "Sunken Paper",
+        "canonical": "#f7f7f8",
+        "purpose": "One tonal step below the base surface. Hover fills, bar strips, security notes.",
+        "tonalRamp": [
+          "#101012",
+          "#151517",
+          "#1d1d1f",
+          "#252528",
+          "#45454a",
+          "#d0d0d6",
+          "#f7f7f8",
+          "#ffffff"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e4e4e8",
+        "purpose": "Every rule, divider, and container edge. Depth in this system is hairline, not shadow.",
+        "tonalRamp": [
+          "#1d1d1f",
+          "#252528",
+          "#313135",
+          "#45454a",
+          "#5e5e66",
+          "#b0b0b8",
+          "#d0d0d6",
+          "#e4e4e8"
+        ]
+      },
+      "code-bg": {
+        "role": "tertiary",
+        "displayName": "Terminal Ink",
+        "canonical": "#1d1d1f",
+        "purpose": "Code blocks stay dark in both themes so they read as a terminal, not a page element.",
+        "tonalRamp": [
+          "#000000",
+          "#101012",
+          "#1d1d1f",
+          "#252528",
+          "#45454a",
+          "#8a8a90",
+          "#e8e4de",
+          "#f0ede8"
+        ]
+      },
+      "accent-surface": {
+        "role": "primary",
+        "displayName": "Accent Tint",
+        "canonical": "#fdf0e9",
+        "purpose": "The 'you are here' fill: header nav current, module rail active, badge, asset header, inline code.",
+        "tonalRamp": [
+          "#38211a",
+          "#55372c",
+          "#7a4b34",
+          "#b83c08",
+          "#dd6a34",
+          "#f3d6c5",
+          "#fbe3d5",
+          "#fdf0e9"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Lesson Title",
+        "purpose": "One per page. No hero, no kicker above it."
+      },
+      "headline": {
+        "displayName": "Section Heading",
+        "purpose": "Prose h2, hairline-ruled, 64px above / 16px below."
+      },
+      "title": {
+        "displayName": "Sub-heading",
+        "purpose": "Prose h3, unruled."
+      },
+      "lede": {
+        "displayName": "Lesson Summary",
+        "purpose": "Muted 19px at a 54ch measure, directly under the title."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All running prose at a 68ch measure. 17px is the deliberate Apple step off the 16px web default."
+      },
+      "callout": {
+        "displayName": "Callout",
+        "purpose": "Security notes, step-card titles, prose tables."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Tabs, badges, breadcrumbs, asset labels, search trigger. Weight 550."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "The site name in the header. The one 16px on the surface, and below Body on purpose - the mark identifies, it does not compete."
+      },
+      "annotation": {
+        "displayName": "Annotation",
+        "purpose": "Secondary text bound to something else rather than standing alone: rail lesson number, level badge, platform-tab hint, reusable-asset \"Yours to keep\", prev/next labels. Sits between Control (13px) and Label (11px)."
+      },
+      "label": {
+        "displayName": "Container Label",
+        "purpose": "Uppercase micro-label naming a container or nav group. Never sits above a heading."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Terminal-dark blocks and warm inline chips."
+      }
+    },
+    "shadows": [
+      {
+        "name": "thumb-rest",
+        "value": "0 1px 2px -1px color-mix(in srgb, #000 40%, transparent)",
+        "purpose": "The platform tab thumb at rest \u2014 a hairline of lift marking it as a moving object."
+      },
+      {
+        "name": "thumb-press",
+        "value": "0 4px 12px -4px color-mix(in srgb, #000 55%, transparent)",
+        "purpose": "The same thumb while a tab is :active; deepens through the travel and settles."
+      },
+      {
+        "name": "drawer-edge",
+        "value": "2px 0 40px -8px color-mix(in srgb, #000 28%, transparent)",
+        "purpose": "The mobile drawer against its 32%-black scrim. The only shadow separating two layers."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-exponential",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "The system's only curve. Every animation and positional transition uses it."
+      },
+      {
+        "name": "duration-color",
+        "value": "140ms",
+        "purpose": "Colour and background transitions on nav links, rail items, icon buttons, crumbs."
+      },
+      {
+        "name": "duration-border",
+        "value": "160ms",
+        "purpose": "Border-colour and colour transition on step cards."
+      },
+      {
+        "name": "duration-tab-label",
+        "value": "200ms",
+        "purpose": "Selected tab label flipping to active-text."
+      },
+      {
+        "name": "duration-drawer",
+        "value": "240ms",
+        "purpose": "Drawer slide-in from translateX(-101%)."
+      },
+      {
+        "name": "duration-scrim",
+        "value": "180ms",
+        "purpose": "Drawer scrim fade-in."
+      },
+      {
+        "name": "duration-authored",
+        "value": "320ms",
+        "purpose": "The one authored moment: thumb transform + shadow travel, and the panel resolving out of opacity 0 / translateY(5px) / blur(3px)."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation-duration: 0.01ms; transition-duration: 0.01ms; scroll-behavior: auto",
+        "purpose": "Global prefers-reduced-motion block neutralizes every animation, transition, and smooth scroll. No information is carried by motion alone."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "640px",
+        "purpose": "Search trigger drops to an icon, tracks bar wraps and drops its hint, lesson footer stacks."
+      },
+      {
+        "name": "rail",
+        "value": "1000px",
+        "purpose": "Module rail appears as a 244px sticky column; below this it is a drawer. Primary reading width is 700-900px \u2014 below this breakpoint."
+      },
+      {
+        "name": "contents",
+        "value": "1280px",
+        "purpose": "Contents rail appears as a 232px sticky column."
+      }
+    ],
+    "layout": [
+      {
+        "name": "measure",
+        "value": "68ch",
+        "purpose": "Prose column cap at every viewport."
+      },
+      {
+        "name": "summary-measure",
+        "value": "54ch",
+        "purpose": "Lesson summary cap."
+      },
+      {
+        "name": "rail-width",
+        "value": "244px",
+        "purpose": "Module rail column."
+      },
+      {
+        "name": "contents-width",
+        "value": "232px",
+        "purpose": "Contents rail column, hardcoded in the 1280px grid."
+      },
+      {
+        "name": "header-height",
+        "value": "56px",
+        "purpose": "Sticky header, and the sticky offset for both rails and h2 scroll-margin."
+      },
+      {
+        "name": "shell-max",
+        "value": "1440px",
+        "purpose": "Outer shell max-width, centred."
+      },
+      {
+        "name": "drawer-width",
+        "value": "min(310px, 84vw)",
+        "purpose": "Module rail's form below 1000px."
+      }
+    ],
+    "translucency": [
+      {
+        "name": "header-glass",
+        "value": "background: color-mix(in srgb, var(--surface) 78%, transparent); backdrop-filter: saturate(180%) blur(20px)",
+        "purpose": "Applied only inside @supports (backdrop-filter) and @media not (prefers-reduced-transparency: reduce). The header is opaque by default so it degrades instead of vanishing."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Platform Tab-Switch",
+      "kind": "custom",
+      "refersTo": "tab-selected",
+      "description": "The lesson's dual-track control and the surface's one authored motion moment: a black thumb travels on an exponential ease-out with its shadow lifting and settling, and the panel resolves out of a short blur.",
+      "html": "<div class=\"ds-tracks\"><div class=\"ds-tracks-bar\"><div class=\"ds-tracks-tablist\" role=\"tablist\" aria-label=\"Platform\"><span class=\"ds-tracks-thumb\" aria-hidden=\"true\"></span><button role=\"tab\" type=\"button\" aria-selected=\"true\" class=\"ds-tracks-tab\">Claude</button><button role=\"tab\" type=\"button\" aria-selected=\"false\" class=\"ds-tracks-tab\">Codex</button></div><span class=\"ds-tracks-hint\">Your choice carries across lessons</span></div><div class=\"ds-tracks-panel\">Create <code class=\"ds-code-inline\">CLAUDE.md</code> in your project root.</div></div>",
+      "css": ".ds-tracks { border: 1px solid var(--border); border-radius: var(--radius-lg, 14px); overflow: hidden; background: var(--surface-raised); font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif); color: var(--text); font-size: 17px; line-height: 1.647; letter-spacing: -0.011em; } .ds-tracks-bar { display: flex; align-items: center; gap: 16px; padding: 12px; background: var(--surface-sunken); border-bottom: 1px solid var(--border); } .ds-tracks-tablist { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 2px; background: color-mix(in srgb, var(--border) 55%, transparent); border-radius: 6px; } .ds-tracks-thumb { position: absolute; top: 2px; left: 2px; width: calc(50% - 2px); height: calc(100% - 4px); border-radius: 5px; background: var(--active); box-shadow: 0 1px 2px -1px color-mix(in srgb, #000 40%, transparent); transition: transform 320ms cubic-bezier(0.22,1,0.36,1), box-shadow 320ms cubic-bezier(0.22,1,0.36,1); } .ds-tracks-tablist:has(.ds-tracks-tab:active) .ds-tracks-thumb { box-shadow: 0 4px 12px -4px color-mix(in srgb, #000 55%, transparent); } .ds-tracks-tab { position: relative; z-index: 1; min-width: 88px; padding: 4px 16px; font: inherit; font-size: 13px; font-weight: 550; color: var(--text-muted); background: transparent; border: none; border-radius: 5px; cursor: pointer; transition: color 200ms ease; } .ds-tracks-tab[aria-selected=\"true\"] { color: var(--active-text); } .ds-tracks-tab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; } .ds-tracks-hint { font-size: 12px; color: var(--text-muted); } .ds-tracks-panel { padding: 24px; animation: ds-track-in 320ms cubic-bezier(0.22,1,0.36,1); } @keyframes ds-track-in { from { opacity: 0; transform: translateY(5px); filter: blur(3px); } } .ds-code-inline { font-family: var(--font-mono, ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace); font-size: 0.878em; background: var(--code-inline-bg); color: var(--accent); padding: 0.12em 0.36em; border-radius: 6px; white-space: nowrap; }"
+    },
+    {
+      "name": "Reusable Asset Block",
+      "kind": "card",
+      "refersTo": "reusable-asset",
+      "description": "The lesson's deliverable. The one component in the system that borders in the accent rather than the neutral hairline.",
+      "html": "<div class=\"ds-asset\"><div class=\"ds-asset-head\"><span class=\"ds-asset-icon\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M11.5 2.75H6.25A1.5 1.5 0 004.75 4.25v11.5a1.5 1.5 0 001.5 1.5h7.5a1.5 1.5 0 001.5-1.5V6.75z\"/><path d=\"M11.5 2.75v4h3.75\"/><path d=\"M7.75 11h4.5M7.75 13.75h3\"/></svg></span><span class=\"ds-asset-label\">Template</span><span class=\"ds-asset-take\">Yours to keep</span></div><div class=\"ds-asset-body\"><pre class=\"ds-pre\"># Project Instructions\n## Stack\n## Conventions</pre></div></div>",
+      "css": ".ds-asset { border: 1px solid var(--accent-border); border-radius: 14px; overflow: hidden; background: var(--surface-raised); font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif); } .ds-asset-head { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: var(--accent-surface); border-bottom: 1px solid var(--accent-border); color: var(--accent); } .ds-asset-icon { display: grid; place-items: center; } .ds-asset-label { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; } .ds-asset-take { margin-left: auto; font-size: 12px; opacity: 0.75; } .ds-asset-body { padding: 24px; } .ds-pre { margin: 0; background: var(--code-bg); color: var(--code-text); padding: 16px; border-radius: 10px; overflow-x: auto; font-family: var(--font-mono, ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace); font-size: 14px; line-height: 1.6; letter-spacing: 0; }"
+    },
+    {
+      "name": "Security Note",
+      "kind": "card",
+      "refersTo": "security-note",
+      "description": "Hairline callout naming a risk. Its uppercase 11px label names the container \u2014 the label role never sits above a heading.",
+      "html": "<div class=\"ds-note\"><span class=\"ds-note-icon\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 2.75l5.75 2.2v4.4c0 3.4-2.35 6.4-5.75 7.4-3.4-1-5.75-4-5.75-7.4v-4.4z\"/><path d=\"M7.7 10l1.7 1.7 3.2-3.4\"/></svg></span><div class=\"ds-note-body\"><span class=\"ds-note-label\">What could go wrong</span><p>An instruction file is committed to your repository and travels to everyone who clones it. Never put credentials in it.</p></div></div>",
+      "css": ".ds-note { display: flex; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-sunken); color: var(--text); font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif); font-size: 15px; line-height: 1.6; } .ds-note-icon { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; color: var(--text-muted); } .ds-note-body p { margin: 0; } .ds-note-label { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }"
+    },
+    {
+      "name": "Search Trigger",
+      "kind": "input",
+      "refersTo": "search-trigger",
+      "description": "The header's search affordance: a sunken, hairline-bordered control with a key chip. Hover strengthens the border only; the fill never changes.",
+      "html": "<button type=\"button\" class=\"ds-search\" aria-label=\"Search\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"9\" r=\"5.25\"/><path d=\"M12.9 12.9L16.5 16.5\"/></svg><span>Search</span><kbd class=\"ds-search-key\">\u2318K</kbd></button>",
+      "css": ".ds-search { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px 0 12px; font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif); font-size: 13px; color: var(--text-muted); background: var(--surface-sunken); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; transition: border-color 140ms ease, color 140ms ease; } .ds-search:hover { border-color: var(--border-strong); color: var(--text); } .ds-search:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; } .ds-search-key { font-family: inherit; font-size: 11px; line-height: 1; padding: 3px 5px; border-radius: 4px; background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); }"
+    },
+    {
+      "name": "Header Nav Link",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Location tier: the current section takes accent text on accent tint. Hover is a neutral sunken fill, never the accent.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Sections\"><a href=\"#\" class=\"ds-nav-link ds-is-current\">Lessons</a><a href=\"#\" class=\"ds-nav-link\">Patterns</a></nav>",
+      "css": ".ds-nav { display: flex; gap: 8px; font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif); } .ds-nav-link { font-size: 14px; color: var(--text-muted); text-decoration: none; padding: 4px 12px; border-radius: 6px; transition: color 140ms ease, background-color 140ms ease; } .ds-nav-link:hover { color: var(--text); background: var(--surface-sunken); } .ds-nav-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; } .ds-nav-link.ds-is-current { color: var(--accent); background: var(--accent-surface); }"
+    },
+    {
+      "name": "Module Rail Item",
+      "kind": "nav",
+      "refersTo": "rail-item",
+      "description": "The module rail's row, with a fixed-width muted index. Active steps to weight 550 and takes the accent tint \u2014 location, not selection.",
+      "html": "<div class=\"ds-rail\"><p class=\"ds-rail-label\">Orientation</p><a href=\"#\" class=\"ds-rail-item ds-is-active\"><span class=\"ds-rail-index\">1</span>Your First Instruction File</a><a href=\"#\" class=\"ds-rail-item\"><span class=\"ds-rail-index\">2</span>Rules That Hold</a></div>",
+      "css": ".ds-rail { display: flex; flex-direction: column; font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif); } .ds-rail-label { margin: 0 0 12px; padding-left: 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); } .ds-rail-item { display: flex; align-items: baseline; gap: 12px; padding: 8px 12px; border-radius: 6px; font-size: 14px; line-height: 1.45; color: var(--text-muted); text-decoration: none; transition: color 140ms ease, background-color 140ms ease; } .ds-rail-item:hover { color: var(--text); background: var(--surface-sunken); } .ds-rail-item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; } .ds-rail-item.ds-is-active { color: var(--accent); background: var(--accent-surface); font-weight: 550; } .ds-rail-index { flex: none; width: 1.25em; font-size: 12px; color: var(--text-muted); } .ds-rail-item.ds-is-active .ds-rail-index { color: var(--accent); }"
+    },
+    {
+      "name": "Level Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Lesson metadata chip. Accent tint on accent hairline \u2014 identity, not a state.",
+      "html": "<span class=\"ds-badge\">Level 0</span>",
+      "css": ".ds-badge { display: inline-block; padding: 3px 8px; border-radius: 6px; background: var(--accent-surface); border: 1px solid var(--accent-border); color: var(--accent); font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif); font-size: 12px; font-weight: 550; }"
+    },
+    {
+      "name": "Step Card",
+      "kind": "card",
+      "refersTo": "step-card",
+      "description": "Prev/next lesson navigation. Muted at rest; hover strengthens the border and darkens the title. Nothing moves.",
+      "html": "<a href=\"#\" class=\"ds-step\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4.5L6.5 10l5.5 5.5\"/></svg><span class=\"ds-step-text\"><span class=\"ds-step-label\">Previous</span><span class=\"ds-step-title\">Set Up Your Terminal Agent</span></span></a>",
+      "css": ".ds-step { display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 10px; color: var(--text-muted); text-decoration: none; font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif); transition: border-color 160ms ease, color 160ms ease; } .ds-step:hover { border-color: var(--border-strong); color: var(--text); } .ds-step:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; } .ds-step-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .ds-step-label { font-size: 12px; color: var(--text-muted); } .ds-step-title { font-size: 15px; font-weight: 550; letter-spacing: -0.014em; color: var(--text); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Terminal-Side Workbench",
+    "overview": "This is a reading surface built to live in a half-screen window next to a terminal, not a documentation site built to fill a monitor. Its bones are Apple HIG: an 8pt rhythm, a system type ramp starting at 17px, hairline borders instead of boxes, and near-total deference to the content. Where Apple would spend system blue, this world spends a single burnt warm accent, and it spends it sparingly \u2014 an accent that appears on a badge, a current-page pill, an inline code chip, and a 2px progress rule, and almost nowhere else.\n\nThe system runs two state tiers and never mixes them. A control the reader selected fills solid black (or solid near-white in dark theme). A place the reader currently is takes the warm accent tint. That distinction is doing real work on this surface: the platform tab-switch is a choice, the header nav item and rail item are a location, and the reader should never have to ask which kind of highlight they are looking at.\n\nDepth is almost entirely absent. Surfaces are separated by 1px hairlines and by one step of tonal shift, not by shadow. Motion is equally rationed: one easing curve governs everything that moves, and the only expressive movement on the page belongs to the platform tab-switch. Everything else is a 140-200ms colour change. The whole system neutralizes under prefers-reduced-motion.",
+    "keyCharacteristics": [
+      "8pt spacing rhythm, 4px through 64px, with no off-grid values in the component layer",
+      "17px body type \u2014 an Apple step away from the 16px web default \u2014 on a 68ch measure",
+      "Hairline-and-tonal depth; two shadows exist in the entire build",
+      "One warm accent, all of it token-driven; the component layer introduces no raw colour",
+      "Two state tiers, black for selection and warm tint for location, never interchanged",
+      "Every foreground/background pair verified against WCAG 2.2 AA, ratios recorded in source",
+      "Icons authored in-house on one 20x20 grid at 1.5 stroke, round caps and joins"
+    ],
+    "rules": [
+      {
+        "name": "The Two Tiers Rule",
+        "body": "Black fills a control the user selected; the warm tint marks where the user is. Never swap them, never blend them, and never introduce a third highlight treatment for a fourth kind of state.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Hue Rule",
+        "body": "The palette has exactly one chromatic colour. New surfaces get more grey, more hairline, or more space \u2014 not a second accent. There is no success green, no danger red, and no informational blue in this system.",
+        "section": "colors"
+      },
+      {
+        "name": "The Recorded Ratio Rule",
+        "body": "Every token pair meets WCAG 2.2 AA and the measured ratio is written in a comment beside the token in app/globals.css. A new colour token ships with its ratio in the comment or it does not ship.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tokens-Only Rule",
+        "body": "app/components.css contains no raw colour value. Anything a component needs comes through a custom property, which is what makes the dark theme a pure token swap with no component-level overrides.",
+        "section": "colors"
+      },
+      {
+        "name": "The 17px Rule",
+        "body": "Body type is 17px, not 16px. Every derived size in the ramp is measured against that step, and negative tracking scales with it: tighter as type gets larger, neutral at 15px and below, positive only on the uppercase label role.",
+        "section": "typography"
+      },
+      {
+        "name": "The Label-Marks-Containers Rule",
+        "body": "The uppercase 11px label role names a container or a navigation group. It never sits above a heading as a kicker or eyebrow. lesson-head goes breadcrumb, title, summary, metadata, with nothing between the crumb and the title.",
+        "section": "typography"
+      },
+      {
+        "name": "The Measure Rule",
+        "body": "Prose is capped at 68ch and the summary at 54ch, regardless of viewport. Widening the window adds rails, never line length.",
+        "section": "typography"
+      },
+      {
+        "name": "The Progressive-Chrome Rule",
+        "body": "Chrome is earned by width. Nothing that is not the prose is permanently on screen below 1000px, and no rail is ever added at the cost of the 68ch measure.",
+        "section": "layout"
+      },
+      {
+        "name": "The More-Above-Than-Below Rule",
+        "body": "A heading is bound to the content it introduces: the first element after an h2 or h3 has zero top margin, so the large gap always reads as separation from the previous section rather than a gap before the next paragraph.",
+        "section": "layout"
+      },
+      {
+        "name": "The Hairline-Before-Shadow Rule",
+        "body": "Separate surfaces with a 1px border and a tonal step. A shadow requires a moving or overlaying element; a static panel never gets one.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Opaque-Fallback Rule",
+        "body": "Any translucent surface is defined opaque first and made translucent inside a @supports + prefers-reduced-transparency guard. The blur is an enhancement, never the thing legibility rests on.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Radius-By-Scale Rule",
+        "body": "6 / 10 / 14px map to small control / medium block / large panel. A nested element takes one step below its parent, never the same value.",
+        "section": "shapes"
+      },
+      {
+        "name": "The One-Hand Icon Rule",
+        "body": "Every icon is drawn on the shared 20px grid at 1.5 stroke. No icon font, no glyph character standing in for an icon, no third-party set mixed into the set.",
+        "section": "shapes"
+      },
+      {
+        "name": "The One Authored Moment Rule",
+        "body": "The tab-switch is the only element on the page that animates expressively. Everything else that moves does so functionally (the drawer's 240ms slide, the scrim's 180ms fade) or changes colour in 140-200ms. All movement shares one curve, cubic-bezier(0.22, 1, 0.36, 1). The direction contract stated 'exactly one motion moment'; the build ships the drawer entrance as well. The build is the record.",
+        "section": "components"
+      },
+      {
+        "name": "The Reduced-Motion Rule",
+        "body": "A global prefers-reduced-motion block clamps every animation and transition to 0.01ms and drops smooth scrolling. Nothing in this system depends on motion to be understood, so the reduced state loses no information.",
+        "section": "components"
+      },
+      {
+        "name": "The Browser-Is-Ours Rule",
+        "body": "Selection, caret, scrollbar, and focus ring belong to the design system, not to the browser default. A new surface inherits them; it never re-styles them locally.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do run the 8pt scale (4 / 8 / 12 / 16 / 24 / 32 / 48 / 64px). If a value is not on it, it is a mistake, not a nuance.",
+      "Do keep body type at 17px/1.647 with -0.011em tracking on a 68ch measure.",
+      "Do fill with black (active) for a control the user selected and with the warm tint (accent-surface) for where the user currently is.",
+      "Do record a measured contrast ratio in a comment beside any new colour token, and meet WCAG 2.2 AA.",
+      "Do define translucent surfaces opaque first, then enhance inside @supports (backdrop-filter) and @media not (prefers-reduced-transparency: reduce).",
+      "Do draw new icons on the 20x20 grid at 1.5 stroke with round caps and joins.",
+      "Do reference colour through a custom property. The component layer introduces no raw colour value, which is what keeps the dark theme a pure token swap.",
+      "Do use cubic-bezier(0.22, 1, 0.36, 1) for anything that moves, at 140-200ms for colour and 240-320ms for position."
+    ],
+    "donts": [
+      "Don't add a second accent hue. More grey, more hairline, or more space is the answer.",
+      "Don't put an uppercase label above a heading. The label role marks containers and navigation groups only; the lesson head carries no eyebrow or kicker.",
+      "Don't attach a shadow to a static panel. Separate surfaces with a 1px hairline and one tonal step; shadow is reserved for the moving thumb and the overlaying drawer.",
+      "Don't widen the prose measure past 68ch to fill a wide viewport. Extra width buys rails.",
+      "Don't treat the 1000px layout as the design target and the narrow column as a fallback. The 700-900px half-screen window is the primary case.",
+      "Don't add a second expressive animation. New interactions get a colour transition.",
+      "Don't give :focus-visible its own border-radius \u2014 the outline already follows the element's own radius, and overriding it snaps focused code blocks and pills to the wrong shape.",
+      "Don't mix in a third-party icon set, an icon font, or a glyph character standing in for an icon.",
+      "Don't let a code block go light. Code is terminal-dark in both themes."
+    ]
+  }
+}

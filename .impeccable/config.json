@@ -8,6 +8,18 @@
         "value": "inter",
         "createdAt": "2026-08-17T23:50:13.187Z",
         "reason": "Claude decision: user chose Apple visual imitation; SF Pro cannot be legally web-served, so -apple-system/BlinkMacSystemFont/SF Pro Text lead the stack and Inter is the metric-compatible fallback for non-Apple hardware. Not a personality default."
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "5px",
+        "createdAt": "2026-08-18T02:18:43.050Z",
+        "reason": "Claude decision: documented in DESIGN.md Shapes as the inner radius of the tab thumb nested in its 6px track (6 minus 2px inset). Detector cannot read the prose rule."
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "4px",
+        "createdAt": "2026-08-18T02:18:43.184Z",
+        "reason": "Claude decision: documented in DESIGN.md Shapes as the inner radius of the kbd chip nested in the 6px search trigger. Same nested-step rule as the 5px thumb."
       }
     ]
   }
