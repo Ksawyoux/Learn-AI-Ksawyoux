@@ -1,0 +1,25 @@
+{
+  "artboards": [
+    { "file": "Main.dc.html", "x": 0, "y": 0, "w": 880, "h": 1160, "title": "System today" },
+    { "file": "Materials.dc.html", "x": 960, "y": 0, "w": 880, "h": 1160, "title": "A · Materials" },
+    { "file": "Controls.dc.html", "x": 1920, "y": 0, "w": 880, "h": 1160, "title": "B · Controls" },
+    { "file": "Editorial.dc.html", "x": 2880, "y": 0, "w": 880, "h": 1320, "title": "C · Editorial" }
+  ],
+  "annotations": [
+    {
+      "id": "brief",
+      "x": 0,
+      "y": -190,
+      "w": 560,
+      "text": "Apple-inspired directions for Learn It.\n\nThe site is already on Apple HIG bones — that was the locked direction. These three each push a different part further, and they are not exclusive: A and B could ship together.\n\nPick one to apply, or say which pieces you want from each."
+    },
+    {
+      "id": "sketch-note",
+      "x": 960,
+      "y": -190,
+      "w": 460,
+      "text": "The Sketch link could not be read — it serves a JavaScript app shell, so a fetch returns no colours, sizes or slider specs.\n\nEverything here is built from the repo's real tokens plus Apple's published HIG, not from that document."
+    }
+  ],
+  "launch": { "view": "canvas" }
+}

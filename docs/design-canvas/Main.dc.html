@@ -1,0 +1,89 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif; }
+    a { color: #b83c08; } a:hover { color: #933006; }
+  </style>
+</helmet>
+<div style="width: 880px; padding: 56px; background: {{bg}}; color: {{fg}}; box-sizing: border-box; display: flex; flex-direction: column; gap: 48px">
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 40px; font-weight: 700; letter-spacing: -0.033em; line-height: 1.1">The system today</div>
+    <div style="font-size: 17px; line-height: 1.647; letter-spacing: -0.011em; color: {{muted}}; max-width: 56ch; text-wrap: pretty">Apple HIG bones were the direction from the first day: an 8pt rhythm, a ramp starting at 17px, hairlines instead of boxes, one warm accent where Apple spends system blue. The three boards beside this one each push a different part of that further.</div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 18px">
+    <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{muted}}">Type ramp</div>
+    <div style="display: flex; flex-direction: column; gap: 16px; border-top: 1px solid {{border}}; padding-top: 22px">
+      <div style="display: flex; align-items: baseline; gap: 24px"><span style="width: 124px; flex: none; font-size: 12px; color: {{muted}}">display · 40</span><span style="font-size: 40px; font-weight: 700; letter-spacing: -0.033em; line-height: 1.1">Stop pasting code</span></div>
+      <div style="display: flex; align-items: baseline; gap: 24px"><span style="width: 124px; flex: none; font-size: 12px; color: {{muted}}">headline · 25</span><span style="font-size: 25px; font-weight: 650; letter-spacing: -0.021em">The curriculum</span></div>
+      <div style="display: flex; align-items: baseline; gap: 24px"><span style="width: 124px; flex: none; font-size: 12px; color: {{muted}}">title · 19</span><span style="font-size: 19px; font-weight: 600; letter-spacing: -0.015em">Slash Commands</span></div>
+      <div style="display: flex; align-items: baseline; gap: 24px"><span style="width: 124px; flex: none; font-size: 12px; color: {{muted}}">body · 17</span><span style="font-size: 17px; line-height: 1.647; letter-spacing: -0.011em">Prompts talk to the model; commands talk to the harness.</span></div>
+      <div style="display: flex; align-items: baseline; gap: 24px"><span style="width: 124px; flex: none; font-size: 12px; color: {{muted}}">control · 14</span><span style="font-size: 14px">Learn · Patterns</span></div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 18px">
+    <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{muted}}">Palette</div>
+    <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px">
+      <sc-for list="{{swatches}}" as="s" hint-placeholder-count="6">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="height: 56px; border-radius: 10px; border: 1px solid {{border}}; background: {{s.hex}}"></div>
+          <div style="font-size: 11px; color: {{muted}}">{{s.name}}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 18px">
+    <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{muted}}">Shipped controls</div>
+    <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+      <div style="display: flex; gap: 4px; padding: 4px; border: 1px solid {{border}}; border-radius: 10px; background: {{sunken}}">
+        <span style="display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border: 1px solid {{accentBorder}}; border-radius: 6px; background: {{accentSurface}}; color: {{accent}}; font-size: 14px; font-weight: 550"><span style="width: 6px; height: 6px; border-radius: 99px; background: {{accent}}"></span>Learn</span>
+        <span style="display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border: 1px solid transparent; border-radius: 6px; color: {{muted}}; font-size: 14px">Patterns</span>
+      </div>
+      <span style="display: inline-block; padding: 3px 8px; border-radius: 6px; background: {{accentSurface}}; border: 1px solid {{accentBorder}}; color: {{accent}}; font-size: 12px; font-weight: 550">Level 0</span>
+      <span style="display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px 0 12px; border: 1px solid {{border}}; border-radius: 6px; background: {{sunken}}; color: {{muted}}; font-size: 13px">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"></circle><path d="M13 13l3.5 3.5"></path></svg>
+        Search<span style="padding: 3px 5px; border-radius: 4px; background: {{bg}}; border: 1px solid {{border}}; font-size: 11px">⌘K</span>
+      </span>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px; padding: 22px; border: 1px solid {{border}}; border-radius: 14px; background: {{raised}}">
+    <div style="font-size: 19px; font-weight: 600; letter-spacing: -0.015em">Two state tiers, never mixed</div>
+    <div style="font-size: 15px; line-height: 1.6; color: {{muted}}; text-wrap: pretty">Black fills a control you selected. The warm tint marks where you are. Every option beside this one has to keep that rule — it is doing real work on a surface where a platform tab is a choice and a nav item is a location.</div>
+  </div>
+
+</div>
+</x-dc>
+<script data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":880,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const t = dark
+      ? { bg:'#1d1d1f', fg:'#f5f5f7', muted:'#98989d', border:'#3a3a3c', sunken:'#161617', raised:'#252527', accent:'#f0a882', accentSurface:'#38211a', accentBorder:'#55372c' }
+      : { bg:'#ffffff', fg:'#1d1d1f', muted:'#6e6e73', border:'#e4e4e8', sunken:'#f7f7f8', raised:'#ffffff', accent:'#b83c08', accentSurface:'#fdf0e9', accentBorder:'#f3d6c5' };
+    return {
+      ...t,
+      swatches: [
+        { name: 'surface', hex: t.bg },
+        { name: 'sunken', hex: t.sunken },
+        { name: 'border', hex: t.border },
+        { name: 'text', hex: t.fg },
+        { name: 'muted', hex: t.muted },
+        { name: 'accent', hex: t.accent },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

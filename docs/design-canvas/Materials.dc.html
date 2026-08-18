@@ -1,0 +1,115 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif; }
+    a { color: #b83c08; } a:hover { color: #933006; }
+  </style>
+</helmet>
+<div style="width: 880px; height: 1160px; background: {{bg}}; color: {{fg}}; box-sizing: border-box; position: relative; overflow: hidden">
+
+  <div style="position: absolute; inset: 0; background: {{wash}}"></div>
+
+  <div style="position: relative; padding: 40px 48px; display: flex; flex-direction: column; gap: 28px">
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{accent}}">Option A</div>
+      <div style="font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.12">Materials</div>
+      <div style="font-size: 15px; line-height: 1.6; color: {{muted}}; max-width: 54ch; text-wrap: pretty">Depth from translucency rather than shadow — the one Apple idea the site references but never commits to. Chrome floats above a tinted ground; content sits on the only opaque plane. Costs: it needs a real backdrop to be worth anything, so it only pays on scroll.</div>
+    </div>
+
+    <div style="border-radius: 18px; overflow: hidden; border: 1px solid {{border}}; background: {{sunken}}">
+
+      <div style="display: flex; align-items: center; gap: 16px; padding: 12px 18px; background: {{chrome}}; border-bottom: 1px solid {{border}}; backdrop-filter: saturate(180%) blur(20px)">
+        <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600">
+          <span style="display: grid; place-items: center; width: 22px; height: 22px; border-radius: 5px; background: #b83c08">
+            <svg width="14" height="14" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12.5l4 3.5-4 3.5"></path><path d="M16.5 20.5h6"></path></svg>
+          </span>Learn It
+        </span>
+        <span style="margin-left: auto; display: flex; gap: 4px; padding: 3px; border-radius: 9px; background: {{track}}">
+          <span style="padding: 4px 12px; border-radius: 6px; background: {{accentSurface}}; color: {{accent}}; font-size: 13px; font-weight: 550">Learn</span>
+          <span style="padding: 4px 12px; border-radius: 6px; color: {{muted}}; font-size: 13px">Patterns</span>
+        </span>
+      </div>
+
+      <div style="display: flex; gap: 0">
+        <div style="width: 216px; flex: none; padding: 20px 14px; background: {{rail}}; border-right: 1px solid {{border}}; display: flex; flex-direction: column; gap: 4px; backdrop-filter: blur(14px)">
+          <div style="padding: 0 10px 8px; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{muted}}">Orientation</div>
+          <sc-for list="{{rail}}" as="r" hint-placeholder-count="5">
+            <div style="display: flex; gap: 10px; padding: 7px 10px; border-radius: 7px; font-size: 13px; line-height: 1.4; background: {{r.bg}}; color: {{r.color}}; font-weight: {{r.weight}}">
+              <span style="width: 12px; flex: none; color: {{muted}}; font-size: 11px">{{r.n}}</span>
+              <span>{{r.title}}</span>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="flex: 1; min-width: 0; padding: 32px 34px; background: {{raised}}; display: flex; flex-direction: column; gap: 20px">
+          <div style="font-size: 28px; font-weight: 700; letter-spacing: -0.028em; line-height: 1.15">Slash Commands</div>
+          <div style="font-size: 16px; line-height: 1.6; color: {{muted}}; text-wrap: pretty">Control session state with commands instead of re-prompting the model to fix things it cannot fix.</div>
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: {{muted}}">
+            <span style="padding: 3px 8px; border-radius: 6px; background: {{accentSurface}}; border: 1px solid {{accentBorder}}; color: {{accent}}; font-weight: 550">Level 0</span>
+            <span>25 min</span><span>·</span><span>Lesson 3 of 5</span>
+          </div>
+          <div style="height: 1px; background: {{border}}"></div>
+          <div style="font-size: 15px; line-height: 1.7; text-wrap: pretty">Two channels reach the same terminal. Prompts talk to the model. Slash commands talk to the harness — the program running it.</div>
+          <div style="padding: 16px; border-radius: 12px; background: {{codeBg}}; color: {{codeFg}}; font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace; font-size: 13px; line-height: 1.7">/context<br>/compact<br>/model</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 12px">
+      <div style="flex: 1; padding: 16px; border-radius: 12px; border: 1px solid {{border}}; background: {{raised}}">
+        <div style="font-size: 13px; font-weight: 600; margin-bottom: 4px">What it buys</div>
+        <div style="font-size: 13px; line-height: 1.55; color: {{muted}}">The rail and header read as glass over the page rather than as more boxes. Hierarchy without another border.</div>
+      </div>
+      <div style="flex: 1; padding: 16px; border-radius: 12px; border: 1px solid {{border}}; background: {{raised}}">
+        <div style="font-size: 13px; font-weight: 600; margin-bottom: 4px">What it costs</div>
+        <div style="font-size: 13px; line-height: 1.55; color: {{muted}}">Translucency needs a fallback everywhere, and reduced-transparency users get none of it. More surface area to keep correct.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":880,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const t = dark
+      ? { bg:'#0f0f10', fg:'#f5f5f7', muted:'#98989d', border:'#3a3a3c', sunken:'#161617', raised:'#1d1d1f',
+          accent:'#f0a882', accentSurface:'#38211a', accentBorder:'#55372c',
+          wash:'radial-gradient(120% 80% at 20% 0%, #2a1a14 0%, #0f0f10 60%)',
+          chrome:'rgba(29,29,31,0.72)', rail:'rgba(22,22,23,0.66)', track:'rgba(255,255,255,0.06)',
+          codeBg:'#0b0b0c', codeFg:'#f0ede8' }
+      : { bg:'#ffffff', fg:'#1d1d1f', muted:'#6e6e73', border:'#e4e4e8', sunken:'#f7f7f8', raised:'#ffffff',
+          accent:'#b83c08', accentSurface:'#fdf0e9', accentBorder:'#f3d6c5',
+          wash:'radial-gradient(120% 80% at 20% 0%, #fdf0e9 0%, #ffffff 62%)',
+          chrome:'rgba(255,255,255,0.72)', rail:'rgba(247,247,248,0.66)', track:'rgba(0,0,0,0.05)',
+          codeBg:'#1d1d1f', codeFg:'#f0ede8' };
+    const items = [
+      { n: '1', title: 'Why a Terminal Agent' },
+      { n: '2', title: 'Install Your Agent' },
+      { n: '3', title: 'Slash Commands', active: true },
+      { n: '4', title: 'Your First Instruction File' },
+      { n: '5', title: 'Your First Real Task' },
+    ];
+    return {
+      ...t,
+      rail: items.map((i) => ({
+        ...i,
+        bg: i.active ? t.accentSurface : 'transparent',
+        color: i.active ? t.accent : t.muted,
+        weight: i.active ? '550' : '400',
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>

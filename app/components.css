@@ -1207,3 +1207,379 @@
     font-size: 17px;
   }
 }
+
+/* Interactive demo ---------------------------------------------------------
+   A terminal the reader drives one step at a time, optionally beside a panel
+   showing the state that command just changed. The panel is the point: a
+   command's real cost — context spent, capability widened, files written —
+   is invisible in its output.
+--------------------------------------------------------------------------- */
+
+.demo-shell {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-8) 0;
+}
+
+.demo-term {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--code-bg);
+}
+
+.demo-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: color-mix(in srgb, #ffffff 6%, var(--code-bg));
+  border-bottom: 1px solid color-mix(in srgb, #ffffff 10%, transparent);
+}
+
+.demo-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.demo-dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, #ffffff 18%, transparent);
+}
+
+.demo-label {
+  font-size: 12px;
+  color: color-mix(in srgb, var(--code-text) 66%, transparent);
+}
+
+.demo-count {
+  margin-left: auto;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--code-text) 55%, transparent);
+}
+
+.demo-body {
+  min-height: 190px;
+  max-height: 340px;
+  overflow-y: auto;
+  padding: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--code-text);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, #ffffff 22%, transparent) transparent;
+}
+
+.demo-step + .demo-step {
+  margin-top: var(--space-3);
+}
+
+.demo-line {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.demo-prompt {
+  color: var(--accent);
+  flex: none;
+}
+
+.demo-cmd {
+  color: var(--code-text);
+  word-break: break-word;
+}
+
+.demo-out {
+  padding-left: 18px;
+  color: color-mix(in srgb, var(--code-text) 72%, transparent);
+  white-space: pre-wrap;
+}
+
+/*
+ * Editorial, not output — so it is set in the reading face rather than the
+ * mono one. Without that separation a reader cannot tell what the tool said
+ * from what the lesson says about it.
+ */
+.demo-note {
+  margin-top: var(--space-2);
+  padding-left: 18px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--accent) 78%, var(--code-text));
+}
+
+.demo-idle {
+  color: color-mix(in srgb, var(--code-text) 45%, transparent);
+}
+
+.demo-caret {
+  display: inline-block;
+  width: 8px;
+  height: 15px;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--accent);
+  animation: demo-blink 1s steps(2, start) infinite;
+}
+
+@keyframes demo-blink {
+  to { visibility: hidden; }
+}
+
+.demo-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: color-mix(in srgb, #ffffff 4%, var(--code-bg));
+  border-top: 1px solid color-mix(in srgb, #ffffff 10%, transparent);
+}
+
+.demo-run {
+  padding: 6px 16px;
+  font-size: 13px;
+}
+
+.demo-reset {
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+  color: color-mix(in srgb, var(--code-text) 62%, transparent);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.demo-reset:hover {
+  color: var(--code-text);
+}
+
+.demo-hint {
+  margin-left: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: color-mix(in srgb, var(--code-text) 50%, transparent);
+}
+
+/* Panels ------------------------------------------------------------------ */
+
+.demo-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+
+.panel-inner {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.panel-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.panel-figure {
+  margin-left: auto;
+  font-size: 19px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+}
+
+/*
+ * Segments are full-width and scaled rather than sized, so the fill animates
+ * on the compositor. Transitioning width here would relayout the bar on every
+ * step of the demo.
+ */
+.panel-bar {
+  position: relative;
+  height: 10px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+}
+
+.panel-bar .seg {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.seg-system { background: var(--border-strong); }
+.seg-files { background: color-mix(in srgb, var(--accent) 55%, var(--surface)); }
+.seg-talk { background: var(--accent); }
+
+.panel-key {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.panel-key li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.panel-key b {
+  margin-left: auto;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+/* Round, like every other dot in the system — .site-nav-dot and .meta-dot. */
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 99px;
+  flex: none;
+}
+
+.dot-system { background: var(--border-strong); }
+.dot-files { background: color-mix(in srgb, var(--accent) 55%, var(--surface)); }
+.dot-talk { background: var(--accent); }
+
+.panel-warn {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-sm);
+  background: var(--accent-surface);
+  color: var(--accent);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.panel-tree {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.panel-tree li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tree-line {
+  width: 8px;
+  height: 1px;
+  background: var(--border-strong);
+  flex: none;
+}
+
+.panel-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.panel-tiers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tier {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  opacity: 0.45;
+  transition: opacity 220ms ease, border-color 220ms ease, background-color 220ms ease;
+}
+
+.tier.is-on {
+  opacity: 1;
+  border-color: var(--accent-border);
+  background: var(--accent-surface);
+}
+
+.tier-mark {
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 99px;
+  flex: none;
+  background: var(--border-strong);
+}
+
+.tier.is-on .tier-mark {
+  background: var(--accent);
+}
+
+.tier-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.tier-text b {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.tier-text span {
+  color: var(--text-muted);
+}
+
+.tier.is-on b {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-caret { animation: none; }
+  .panel-bar .seg, .tier { transition: none; }
+}
+
+@media (min-width: 900px) {
+  .demo-shell[data-panel="context"],
+  .demo-shell[data-panel="files"],
+  .demo-shell[data-panel="tier"] {
+    grid-template-columns: minmax(0, 1fr) 268px;
+    align-items: start;
+  }
+}
