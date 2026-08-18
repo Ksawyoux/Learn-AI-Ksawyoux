@@ -1,3 +1,4 @@
+import { SiteNav } from "@/components/layout/SiteNav"
 import { ThemeToggle } from "@/components/layout/ThemeToggle"
 import { SearchIcon } from "@/components/ui/Icon"
 
@@ -13,14 +14,7 @@ export function SiteHeader() {
           Ksawyoux
         </a>
 
-        <nav className="site-nav" aria-label="Sections">
-          <a href="/learn" className="site-nav-link is-current">
-            Lessons
-          </a>
-          <a href="/patterns" className="site-nav-link">
-            Patterns
-          </a>
-        </nav>
+        <SiteNav />
 
         <div className="site-header-actions">
           <button type="button" className="search-trigger" aria-label="Search">

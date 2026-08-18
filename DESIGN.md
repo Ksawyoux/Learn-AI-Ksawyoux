@@ -79,6 +79,18 @@ typography:
     fontWeight: 550
     lineHeight: 1.4
     letterSpacing: "normal"
+  hero:
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif"
+    fontSize: "clamp(38px, 6.2vw, 68px)"
+    fontWeight: 700
+    lineHeight: 1.03
+    letterSpacing: "-0.038em"
+  section:
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif"
+    fontSize: "clamp(26px, 3.4vw, 34px)"
+    fontWeight: 700
+    lineHeight: 1.15
+    letterSpacing: "-0.028em"
   wordmark:
     fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif"
     fontSize: "16px"
@@ -306,6 +318,13 @@ mechanism. This is a recorded decision, with the corresponding detector ignore o
 
 ### Hierarchy
 
+- **Hero** (700, `clamp(38px, 6.2vw, 68px)`, 1.03, `-0.038em`, balanced wrap): the landing
+  headline, and nothing else. It is the one place on the product that argues rather than
+  informs, so it gets a range the reading surface never uses. A second Hero on a page means
+  the page has two theses.
+- **Section** (700, `clamp(26px, 3.4vw, 34px)`, 1.15, `-0.028em`): headings that open a band
+  on the landing surface. The reading surface has no equivalent — a lesson's structure is
+  carried by Headline and a hairline rule instead.
 - **Display** (700, `clamp(32px, 4.4vw, 40px)`, 1.1, `-0.033em`, balanced wrap): the lesson
   title. One per page, no hero, no kicker above it.
 - **Headline** (650, 25px, 1.28, `-0.021em`): section `h2` in prose, with a hairline rule

@@ -165,6 +165,14 @@
       }
     },
     "typographyMeta": {
+      "hero": {
+        "displayName": "Hero",
+        "purpose": "The landing headline, and nothing else. The one place the product argues rather than informs, so it gets a range the reading surface never uses. Two Heroes on a page means two theses."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Headings that open a band on the landing surface. The reading surface has no equivalent; a lesson's structure is carried by Headline plus a hairline rule."
+      },
       "display": {
         "displayName": "Lesson Title",
         "purpose": "One per page. No hero, no kicker above it."
