@@ -343,10 +343,36 @@ a:hover {
   margin: var(--space-12) 0;
 }
 
+/* Wide content scrolls in its own container; the page never scrolls sideways. */
+.prose .table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
 .prose table {
   width: 100%;
   border-collapse: collapse;
   font-size: 15px;
+}
+
+.prose .table-scroll th:first-child,
+.prose .table-scroll td:first-child {
+  padding-left: var(--space-4);
+}
+
+.prose .table-scroll th:last-child,
+.prose .table-scroll td:last-child {
+  padding-right: var(--space-4);
+}
+
+.prose .table-scroll tr:last-child td {
+  border-bottom: none;
+}
+
+.prose .table-scroll th {
+  background: var(--surface-sunken);
+  white-space: nowrap;
 }
 
 .prose th,
