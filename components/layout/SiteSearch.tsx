@@ -50,7 +50,9 @@ export function SiteSearch({ index }: { index: SearchEntry[] }) {
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return index.slice(0, 8)
+    // No query, no list. The bar opens as a bar; suggestions are the response
+    // to typing rather than a directory the reader has to dismiss.
+    if (!q) return []
     return index
       .filter(
         (entry) =>
@@ -149,7 +151,7 @@ export function SiteSearch({ index }: { index: SearchEntry[] }) {
       >
         <div className="palette-inner">
           <div className="palette-field">
-            <SearchIcon size={18} />
+            <SearchIcon size={22} />
             <input
               ref={inputRef}
               className="palette-input"
@@ -173,7 +175,7 @@ export function SiteSearch({ index }: { index: SearchEntry[] }) {
             <kbd className="palette-esc">esc</kbd>
           </div>
 
-          {results.length === 0 ? (
+          {results.length === 0 && query.trim() ? (
             <p className="palette-empty">
               <span className="palette-empty-line">
                 Nothing matches “{query.trim()}”.
@@ -182,7 +184,7 @@ export function SiteSearch({ index }: { index: SearchEntry[] }) {
                 Try a shorter word, or browse the curriculum and the toolkit.
               </span>
             </p>
-          ) : (
+          ) : results.length > 0 ? (
             <ul
               className="palette-results"
               id="palette-results"
@@ -219,20 +221,22 @@ export function SiteSearch({ index }: { index: SearchEntry[] }) {
                 </li>
               ))}
             </ul>
-          )}
+          ) : null}
 
-          <footer className="palette-foot">
-            <span>
-              <kbd>↑</kbd>
-              <kbd>↓</kbd> to move
-            </span>
-            <span>
-              <kbd>↵</kbd> to open
-            </span>
-            <span className="palette-count">
-              {results.length} of {index.length}
-            </span>
-          </footer>
+          {results.length > 0 ? (
+            <footer className="palette-foot">
+              <span>
+                <kbd>↑</kbd>
+                <kbd>↓</kbd> to move
+              </span>
+              <span>
+                <kbd>↵</kbd> to open
+              </span>
+              <span className="palette-count">
+                {results.length} of {index.length}
+              </span>
+            </footer>
+          ) : null}
         </div>
       </dialog>
     </>

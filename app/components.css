@@ -841,17 +841,27 @@
    and a vertically centred palette would shift its own input as it fills.
 --------------------------------------------------------------------------- */
 
+/*
+ * A search bar first, a results panel second.
+ *
+ * The top margin is fixed rather than centred: a vertically centred dialog
+ * grows in both directions as results arrive, so the field slides upward under
+ * the reader's cursor while they are still typing into it. Anchoring the bar
+ * and letting the list grow downward keeps the one element they are actually
+ * using perfectly still. 30vh puts it near the optical middle when it is only
+ * a bar, which is when the reader is looking at it.
+ */
 .palette {
-  width: min(600px, calc(100vw - var(--space-8)));
-  max-height: min(70vh, 560px);
-  margin: 12vh auto auto;
+  width: min(680px, calc(100vw - var(--space-8)));
+  max-height: 64vh;
+  margin: 30vh auto auto;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface-raised);
   color: var(--text);
   overflow: hidden;
-  box-shadow: 0 24px 64px rgb(0 0 0 / 0.24);
+  box-shadow: 0 32px 80px rgb(0 0 0 / 0.28);
 }
 
 .palette[open] {
@@ -874,10 +884,20 @@
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid var(--border);
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-bottom: 1px solid transparent;
   color: var(--text-muted);
+  transition: border-color 160ms ease;
+}
+
+/*
+ * The rule under the field is a divider, so it only exists once there is
+ * something to divide. On a bare bar it would be a line to nowhere.
+ */
+.palette:has(.palette-results) .palette-field,
+.palette:has(.palette-empty) .palette-field {
+  border-bottom-color: var(--border);
 }
 
 /*
@@ -887,9 +907,14 @@
  * opens. The indicator still exists and is still visible — it just belongs to
  * the row the user is actually looking at.
  */
-.palette-field:focus-within {
-  border-bottom-color: var(--accent-border);
-  background: var(--accent-surface);
+/*
+ * The glyph carries focus, not the whole bar. Tinting a 680px surface to say
+ * "this input is focused" states the obvious at the size of the entire
+ * component — and the input is focused every time the palette opens, so the
+ * tint would be the default state rather than a signal.
+ */
+.palette-field:focus-within > svg {
+  color: var(--accent);
 }
 
 .palette-input {
@@ -899,7 +924,9 @@
   background: none;
   color: var(--text);
   font: inherit;
-  font-size: 17px;
+  /* headline step from the ramp, at input weight rather than headline weight. */
+  font-size: 25px;
+  letter-spacing: -0.021em;
 }
 
 .palette-input:focus,
@@ -1011,7 +1038,7 @@
 
 .palette-empty {
   margin: 0;
-  padding: var(--space-8) var(--space-5);
+  padding: var(--space-8) var(--space-6);
   text-align: center;
   font-size: 15px;
   color: var(--text-muted);
@@ -1022,7 +1049,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-3) var(--space-5);
+  padding: var(--space-3) var(--space-6);
   border-top: 1px solid var(--border);
   background: var(--surface);
   font-size: 12px;
@@ -1158,5 +1185,25 @@
   .palette[open],
   .palette[open]::backdrop {
     animation: none;
+  }
+}
+
+/*
+ * On a phone the software keyboard claims roughly the lower half of the
+ * screen, so a 30vh offset would open the bar with its own results hidden
+ * behind the keyboard. Sitting it higher trades the optical centring — which
+ * only reads on a large screen anyway — for results that are actually visible
+ * while typing.
+ */
+@media (max-width: 640px) {
+  .palette {
+    margin-top: 10vh;
+    max-height: 76vh;
+  }
+  .palette-field {
+    padding: var(--space-4);
+  }
+  .palette-input {
+    font-size: 17px;
   }
 }
