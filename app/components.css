@@ -56,23 +56,41 @@
   gap: var(--space-4);
 }
 
+/*
+ * Mark plus name, aligned on their optical centres rather than the text
+ * baseline — the mark is a block, so baseline alignment sits it too low.
+ */
 .wordmark {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
+  gap: var(--space-2);
   font-size: 16px;
   letter-spacing: -0.022em;
   text-decoration: none;
   white-space: nowrap;
 }
 
+.logo-mark {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 5px;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /*
- * The descriptor sits at the muted tier so the name reads first at a glance.
- * No gap between the two spans — "w-" is a joining hyphen, not a separator,
- * and any space would break the compound.
+ * The one piece of motion the logo gets: a small settle on hover, which reads
+ * as the mark acknowledging the pointer without animating the whole lockup.
  */
-.wordmark-prefix {
-  font-weight: 500;
-  color: var(--text-muted);
+.wordmark:hover .logo-mark {
+  transform: scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-mark,
+  .wordmark:hover .logo-mark {
+    transition: none;
+    transform: none;
+  }
 }
 
 .wordmark-name {
@@ -768,16 +786,6 @@
 }
 
 @media (max-width: 640px) {
-  /*
-   * Below this width the full lockup plus the drawer trigger's 28px clearance
-   * crowds the centred nav. The descriptor is the droppable half — "Ksawyoux"
-   * alone still identifies the site, and the accessible name on the anchor
-   * keeps the full wordmark for screen readers at every width.
-   */
-  .site-header-inner .wordmark-prefix {
-    display: none;
-  }
-
   /*
    * Wordmark, nav, and actions together need ~437px; a 375px phone has 38px
    * less than that and the actions were running off-screen. The nav takes its

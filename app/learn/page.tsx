@@ -3,7 +3,7 @@ import { getRegistry, lessonHref } from "@/lib/content/registry"
 import { LESSON_PATHS, type LessonPath } from "@/lib/content/types"
 
 export const metadata = {
-  title: "Curriculum — Learn AI w-Ksawyoux",
+  title: "Curriculum — Learn It",
   description:
     "Every lesson, in order. Each one works in Claude and in Codex and ends with something you keep.",
 }

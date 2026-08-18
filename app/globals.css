@@ -67,6 +67,13 @@
   --rail-width: 244px;
   --track-width: 300px;
   --header-height: 56px;
+
+  /*
+   * Brand, not theme. These two are deliberately absent from the dark block
+   * below — the mark is the one element that must look the same everywhere.
+   */
+  --brand-mark: #b83c08;
+  --brand-mark-glyph: #ffffff;
 }
 
 /*

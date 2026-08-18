@@ -1,5 +1,6 @@
 import { TrackDemo } from "@/components/landing/TrackDemo"
 import { ChevronRightIcon } from "@/components/ui/Icon"
+import { LogoMark } from "@/components/ui/Logo"
 import { getRegistry, lessonHref } from "@/lib/content/registry"
 import { LESSON_PATHS, type LessonPath } from "@/lib/content/types"
 
@@ -167,8 +168,8 @@ export default function Home() {
         <div className="footer-inner">
           <div className="footer-brand">
             <span className="wordmark">
-              <span className="wordmark-prefix">Learn AI w-</span>
-              <span className="wordmark-name">Ksawyoux</span>
+              <LogoMark size={22} />
+              <span className="wordmark-name">Learn It</span>
             </span>
             <p className="footer-blurb">
               Practical agentic system design, for Claude and Codex, from the terminal.
