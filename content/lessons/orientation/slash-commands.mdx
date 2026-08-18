@@ -4,7 +4,7 @@ title: Slash Commands
 summary: Control session state — context, model, permissions, memory — with commands instead of re-prompting the model to fix things it cannot fix.
 level: 0
 path: orientation
-duration_minutes: 20
+duration_minutes: 25
 prerequisites: [install-your-agent]
 capabilities_unlocked: [controls-session-state]
 related_patterns: []
@@ -31,7 +31,7 @@ and still competing with your correction for the model's attention. You have add
 a signal problem.
 
 Slash commands are the other half of the interface. They act on the program, not the
-conversation — and the failures above are program failures. Learning ten of them is the
+conversation — and the failures above are program failures. Learning a dozen of them is the
 difference between steering a session and negotiating with it.
 
 ## Mental Model
@@ -53,7 +53,7 @@ the actual skill; the commands themselves take a minute to learn.
 
 ## How It Works
 
-Commands fall into five groups, and the groups matter more than memorising names.
+Commands fall into six groups, and the groups matter more than memorising names.
 
 **Session lifecycle** controls what the model can see.
 
@@ -92,6 +92,17 @@ correction you make once and a rule that holds next week.
 - `/plugin` — install and manage plugins.
 - `/mcp` — manage MCP server connections.
 - `/agents` — configure subagents.
+
+**Persistence** controls how long the agent keeps working without you. These are the only
+commands here that change what happens after you stop typing, which is why they deserve
+more care than the rest.
+
+- `/goal` — state a condition and keep working until a separate evaluator confirms it is
+  met. It installs a session-scoped stop hook, so the session refuses to end early; it
+  clears itself once the condition holds, and `/goal clear` ends it before that. Available
+  in trusted workspaces only, and not at all when hooks are restricted by policy.
+- `/loop` — run a prompt or command on a repeating interval, as in `/loop 5m /some-command`.
+  Omit the interval and the model paces itself.
 
 Two more things are worth knowing early. `/help` lists what your specific version actually
 has, which matters because these tools ship often and any written list — including this one
@@ -193,9 +204,17 @@ creates it:
 Widening them is how a session that could only read becomes a session that can run commands
 and edit files. Widen for a specific task if you must, then narrow again — a permanent
 loosening made to unblock one afternoon is the setting that will be in force the day an
-agent acts on a prompt-injected instruction from a file it read. Note also that `/clear`
-removes the conversation from the model's context; it does not delete the transcript from
-disk, so anything sensitive you pasted is still in your session history.
+agent acts on a prompt-injected instruction from a file it read.
+
+`/goal` deserves its own caution, because it removes the natural stopping point. A session
+that would have paused and waited for you now keeps going until an evaluator agrees the
+condition is met. That multiplies whatever permissions are in force: a wide permission tier
+plus a goal is an agent acting repeatedly, unattended, on a condition you wrote in one line.
+Set the permission tier before the goal, not after, and prefer a condition that is checkable
+— "the test suite passes" — over one that invites indefinite work, like "the code is clean."
+
+Note also that `/clear` removes the conversation from the model's context; it does not delete
+the transcript from disk, so anything sensitive you pasted is still in your session history.
 </SecurityNote>
 
 ## Practical Example
@@ -266,7 +285,12 @@ expensive.
    *`/context`, because it reports what is actually filling the window instead of leaving you
    to infer it from how the session feels.*
 
-3. Why is a written list of slash commands less useful than `/help`?
+3. You set `/goal` with the condition "the code is clean" and the session will not stop.
+   What went wrong?
+   *The condition is not checkable, so no evaluator can confirm it. A goal needs a
+   condition with an observable answer, such as a passing test suite.*
+
+4. Why is a written list of slash commands less useful than `/help`?
    *These tools ship frequently. `/help` reflects the version you are running; any list,
    including this lesson's, reflects the version someone wrote it against.*
 
@@ -319,6 +343,12 @@ Run /help first on any new version. This card ages; /help does not.
 - /resume    return to an earlier session
 - /undo      (Codex) revert the last change
 - /diff      (Codex) inspect changes before accepting them
+
+## I want it to keep working without me
+- /goal      set a checkable condition; the session will not stop until it holds
+- /goal clear  end that early
+- /loop      repeat a prompt or command on an interval
+- Set permissions BEFORE the goal — a goal multiplies whatever tier is in force
 
 ## I type this same thing every week
 - Write .claude/commands/<name>.md — its body becomes the prompt for /<name>
