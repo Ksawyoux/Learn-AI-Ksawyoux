@@ -1,7 +1,48 @@
 import { SiteNav } from "@/components/layout/SiteNav"
+import { SiteSearch, type SearchEntry } from "@/components/layout/SiteSearch"
 import { ThemeToggle } from "@/components/layout/ThemeToggle"
-import { SearchIcon } from "@/components/ui/Icon"
 import { LogoMark } from "@/components/ui/Logo"
+import { getRegistry, lessonHref } from "@/lib/content/registry"
+import { TOOLKIT, TOOLKIT_CATEGORY_LABELS } from "@/lib/toolkit"
+import { LESSON_PATHS, type LessonPath } from "@/lib/content/types"
+
+const PATH_LABELS: Record<LessonPath, string> = {
+  orientation: "Orientation",
+  "ai-user": "AI User",
+  "ai-operator": "AI Operator",
+}
+
+/**
+ * Built once on the server and shipped with the page. The whole index is 38
+ * short entries, so sending it beats a search endpoint the static export
+ * would have no way to host.
+ */
+function buildIndex(): SearchEntry[] {
+  const registry = getRegistry()
+
+  const lessons: SearchEntry[] = LESSON_PATHS.flatMap((path) =>
+    registry.pathOrder[path].map((lessonId) => {
+      const lesson = registry.lessons[lessonId]
+      return {
+        id: `lesson-${lessonId}`,
+        title: lesson.frontmatter.title,
+        summary: lesson.frontmatter.summary,
+        href: lessonHref(lesson),
+        group: PATH_LABELS[path],
+      }
+    }),
+  )
+
+  const tools: SearchEntry[] = TOOLKIT.map((entry) => ({
+    id: `tool-${entry.id}`,
+    title: entry.name,
+    summary: entry.description,
+    href: "/patterns",
+    group: `Toolkit · ${TOOLKIT_CATEGORY_LABELS[entry.category]}`,
+  }))
+
+  return [...lessons, ...tools]
+}
 
 /**
  * Translucent, hairline-ruled, and deliberately quiet. The header's job on a
@@ -19,11 +60,7 @@ export function SiteHeader() {
         <SiteNav />
 
         <div className="site-header-actions">
-          <button type="button" className="search-trigger" aria-label="Search">
-            <SearchIcon size={16} />
-            <span className="search-trigger-label">Search</span>
-            <kbd className="search-trigger-key">⌘K</kbd>
-          </button>
+          <SiteSearch index={buildIndex()} />
           <ThemeToggle />
         </div>
       </div>

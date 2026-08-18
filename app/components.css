@@ -835,3 +835,183 @@
     grid-column: 1;
   }
 }
+
+/* Search palette -----------------------------------------------------------
+   Anchored near the top rather than centred: the results list grows downward,
+   and a vertically centred palette would shift its own input as it fills.
+--------------------------------------------------------------------------- */
+
+.palette {
+  width: min(600px, calc(100vw - var(--space-8)));
+  max-height: min(70vh, 560px);
+  margin: 12vh auto auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  color: var(--text);
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.24);
+}
+
+.palette[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.palette::backdrop {
+  background: rgb(0 0 0 / 0.4);
+  backdrop-filter: blur(2px);
+}
+
+.palette-inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.palette-field {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+/*
+ * Focus moves to the whole field rather than the bare input. The global
+ * :focus-visible outline drew a floating 2px box around the text alone, which
+ * reads as an error state on a field that is focused every time the palette
+ * opens. The indicator still exists and is still visible — it just belongs to
+ * the row the user is actually looking at.
+ */
+.palette-field:focus-within {
+  border-bottom-color: var(--accent-border);
+  background: var(--accent-surface);
+}
+
+.palette-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 17px;
+}
+
+.palette-input:focus,
+.palette-input:focus-visible {
+  outline: none;
+}
+
+.palette-input::placeholder {
+  color: var(--text-muted);
+}
+
+.palette-esc {
+  flex-shrink: 0;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.palette-results {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2);
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.palette-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: inherit;
+}
+
+/*
+ * One highlight, driven by keyboard and pointer alike — hovering sets the
+ * active row rather than painting a second, competing treatment.
+ */
+.palette-row.is-active {
+  background: var(--accent-surface);
+}
+
+.palette-row-title {
+  font-size: 15px;
+  font-weight: 550;
+  color: var(--text);
+}
+
+.palette-row.is-active .palette-row-title {
+  color: var(--accent);
+}
+
+.palette-row-summary {
+  grid-column: 1;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.palette-row-group {
+  grid-row: 1;
+  grid-column: 2;
+  align-self: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.palette-empty {
+  margin: 0;
+  padding: var(--space-8) var(--space-5);
+  text-align: center;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.palette-foot {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.palette-foot kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  padding: 1px 4px;
+  margin-right: 2px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 11px;
+}
+
+.palette-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
