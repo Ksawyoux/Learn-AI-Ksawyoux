@@ -1,0 +1,77 @@
+{
+  "id": "gate-placement",
+  "title": "Where an approval gate earns its interruption",
+  "description": "Two axes decide whether a gate is worth its cost: how often the action happens, and how large the blast radius is when it goes wrong. Four quadrants follow. Rare and irreversible - a production deploy, a schema migration, an outbound message, a payment - is where a gate belongs: it fires seldom, so it is read, and what it prevents is unrecoverable. Rare and reversible needs a log entry, not an interruption. Frequent and reversible - editing a file in a branch under version control - is where gates become noise: they fire constantly, prevent almost nothing that git checkout would not undo, and train the reviewer to approve without reading. Frequent and irreversible is not a gating problem at all; it is a design problem, and the fix is to make the action reversible or batch it behind one gate rather than asking a human hundreds of times.",
+  "viewBox": [
+    0,
+    0,
+    640,
+    332
+  ],
+  "bands": [
+    {
+      "label": "IRREVERSIBLE - RECOVERY IS NOT AVAILABLE",
+      "y": 16
+    },
+    {
+      "label": "REVERSIBLE - UNDO ALREADY EXISTS",
+      "y": 178
+    },
+    {
+      "label": "RARE - - - HOW OFTEN IT HAPPENS - - - FREQUENT",
+      "y": 324
+    }
+  ],
+  "nodes": [
+    {
+      "id": "gate",
+      "x": 20,
+      "y": 34,
+      "w": 288,
+      "h": 116,
+      "title": "Gate here",
+      "sub": "deploy, migration, payment, outbound",
+      "tone": "accent"
+    },
+    {
+      "id": "redesign",
+      "x": 340,
+      "y": 34,
+      "w": 288,
+      "h": 116,
+      "title": "Redesign, do not gate",
+      "sub": "make it reversible, or batch it",
+      "tone": "default"
+    },
+    {
+      "id": "log",
+      "x": 20,
+      "y": 196,
+      "w": 288,
+      "h": 106,
+      "title": "Log it",
+      "sub": "a record is enough, an interrupt is not",
+      "tone": "default"
+    },
+    {
+      "id": "fatigue",
+      "x": 340,
+      "y": 196,
+      "w": 288,
+      "h": 106,
+      "title": "Gate fatigue lives here",
+      "sub": "prevents what git checkout undoes",
+      "tone": "sunken"
+    }
+  ],
+  "edges": [
+    {
+      "d": "M324 34 V 302",
+      "tone": "dashed"
+    },
+    {
+      "d": "M20 173 H 628",
+      "tone": "dashed"
+    }
+  ]
+}

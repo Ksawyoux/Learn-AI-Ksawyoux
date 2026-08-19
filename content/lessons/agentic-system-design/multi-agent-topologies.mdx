@@ -1,0 +1,481 @@
+---
+lesson_id: multi-agent-topologies
+title: Multi-Agent Topologies
+summary: Split into several agents only where a real boundary exists, and pick the wiring by what it costs to coordinate rather than by how it looks on a diagram.
+level: 3
+path: agentic-system-design
+duration_minutes: 40
+prerequisites: [approval-gates]
+capabilities_unlocked: [designs-agent-topology]
+related_patterns: []
+reusable_asset_type: architecture
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to state the test that justifies a second agent,
+name the four topologies and what each one costs to run, write the handoff contract that
+carries work between agents, place the privilege boundary at the agent boundary rather than
+inside it, and recognise the point where adding an agent makes the system worse.
+
+## Why It Matters
+
+The book's framing is that a monolithic agent is limited when the work spans domains, and that
+splitting into specialists with their own tools and data access buys modularity, scalability,
+and robustness. That is true, and it is also the most over-applied sentence in the field.
+
+What the framing leaves implicit is the bill. Every agent you add is a context that must be
+briefed, an output that must be parsed, a failure that must be attributed, and a handoff where
+information is lost. Three agents do not have three interfaces between them — they have three
+pairs, and a network of six has fifteen. Coordination is the cost, and it grows faster than the
+capability does.
+
+So the interesting question is not "how do I build a multi-agent system". It is "what does a
+second agent buy that a second *prompt* would not", and the honest answer is: usually nothing,
+and occasionally something you cannot get any other way.
+
+## Mental Model
+
+**An agent boundary is a boundary in one of four things. If it is not, it is a function call
+wearing a costume.**
+
+The four real boundaries:
+
+| Boundary | What differs across it | Why a prompt cannot do it |
+|---|---|---|
+| **Capability** | tools, credentials, network reach | a single agent holding both tool sets holds both at once, always |
+| **Context** | what is in the window | one context cannot both hold 200k tokens of logs and stay focused |
+| **Independence** | who reviews whom | a session cannot critique itself without the bias of having produced the work |
+| **Concurrency** | what runs at the same time | one session is one sequential thread |
+
+Everything else — "the researcher agent", "the writer agent", "the QA agent" — is role-play
+inside one context, and role-play is a prompt technique, not an architecture. It is a perfectly
+good prompt technique. It just does not need a process boundary, a message bus, or a diagram.
+
+The corollary that governs the whole lesson: **the number of agents you need is the number of
+boundaries you actually have.** Count them before you draw anything.
+
+<Diagram id="agent-topologies" caption="The same specialist capabilities, wired four ways. Read down the column of costs, not the column of shapes — the shape is what you draw, the cost is what you run." />
+
+## How It Works
+
+### The four topologies, and what each one actually costs
+
+The book enumerates six interaction models; four of them are structurally distinct, and the
+other two ("supervisor as a tool" and "custom") are variations on the ones below. Here is the
+full set with the cost that matters in practice.
+
+**1 · Single agent.** One context, all tools, one instruction set. Zero coordination cost, zero
+handoff loss, one place to look when it breaks. It fails when the tool list gets long enough
+that the model confuses two tools, or when the context fills with material relevant to one part
+of the job and irrelevant to the rest.
+
+This is the baseline and it is stronger than it looks. Most systems that "needed" multiple
+agents needed a shorter tool list.
+
+**2 · Network.** Peers talk directly, no coordinator. Resilient — no single node's failure
+stops the rest — and it degrades badly with size, because the number of possible channels grows
+as *n(n−1)/2*: three agents have three channels, six have fifteen, ten have forty-five. Nobody
+holds the coherent picture, so "is this done?" has no authoritative answer.
+
+Use it when the agents genuinely do not need to agree — independent monitors, independent
+scrapers — and never when the output is a single artifact.
+
+**3 · Supervisor.** One agent allocates work, resolves conflicts, and assembles the result.
+This is the topology most production systems land on, because it gives you one place to audit
+and one place to enforce policy. Its costs are precise: the supervisor is a single point of
+failure, it becomes a bottleneck when it is the busiest node, and — the one people miss — the
+supervisor's context accumulates every worker's output, so it hits the context ceiling first.
+
+**4 · Hierarchy.** Supervisors over supervisors. It exists for one reason: when a single
+coordinator can no longer hold the state of all its workers. It buys that headroom and charges
+a layer of latency and a layer of lost fidelity at every level, because each supervisor
+summarises upward and every summary drops something.
+
+| Topology | Channels at *n* = 5 | Single point of failure | Who knows if it is done | Reach for it when |
+|---|---|---|---|---|
+| Single | 0 | the agent | itself | almost always, first |
+| Network | 10 | none | nobody | agents need not agree |
+| Supervisor | 4 | the supervisor | the supervisor | one artifact, one policy point |
+| Hierarchy | 4 per level | each supervisor | the root, approximately | one coordinator is saturated |
+
+### The handoff is the system
+
+The topology is the easy part. The part that decides whether a multi-agent system works is what
+crosses the boundary, and the failure is always the same: an agent hands over prose.
+
+Prose handoffs fail because the receiving agent has to infer structure, and inference is where
+the errors enter. A handoff needs to be a record:
+
+~~~json
+{
+  "from": "research",
+  "to": "synthesis",
+  "task_id": "q-2291",
+  "status": "partial",
+  "findings": [
+    {
+      "claim": "Retry storms account for 61% of p99 latency",
+      "evidence": ["logs/2026-08-14.json#L4102", "dashboards/p99?from=2026-08-01"],
+      "confidence": "high"
+    }
+  ],
+  "not_covered": ["EU region — the log export failed, see error below"],
+  "error": "export timeout after 30s on eu-west-1"
+}
+~~~
+
+Three fields do the heavy lifting, and all three are the ones people omit.
+
+`status` distinguishes "done" from "did what I could". Without it, `partial` and `complete`
+look identical downstream, and the synthesis agent writes a confident report over a hole.
+
+`not_covered` is the negative space. An agent that returns only what it found is indistinguishable
+from an agent that found everything, and the receiving agent cannot tell the difference.
+
+`evidence` is what makes a claim checkable rather than repeated. Without it, the second agent
+launders the first agent's guess into a citation-free assertion, and by the third hop nobody
+can trace where the number came from.
+
+### Sequential handoffs, debate, and the critic — three collaboration shapes
+
+Topology says who talks to whom. Collaboration shape says what the conversation is *for*. The
+book lists six; three are worth building.
+
+**Sequential handoff** — agent A finishes, agent B starts on A's output. This is the chain from
+lesson one, run across process boundaries instead of within one. Everything true of a chain seam
+is true here, plus one thing: the second agent cannot see the first one's reasoning, only its
+output. That is usually a feature.
+
+**Debate and consensus** — several agents argue a question from different starting positions,
+then a decision is taken. It is genuinely useful where the failure mode is a confident single
+answer: architecture choices, risk assessments, anything where you want the counter-case
+surfaced. It costs *n* times the tokens for one answer, and it needs an explicit resolution
+rule — majority, or a named tie-breaker — or the debate does not terminate.
+
+**Critic–reviewer** — one group produces, another assesses against policy, correctness, or
+compliance, and the original revises. This is the reflection loop from lesson four, promoted to
+a boundary, and the boundary is what makes it work: a separate agent in a separate context
+carries none of the producer's investment in the answer.
+
+<Collapse title="Why 'agent as a tool' is often the right compromise">
+
+There is a fifth shape the book names in passing and it deserves more attention than it gets:
+expose a specialist agent to a coordinator **as a tool**, rather than as a peer.
+
+The coordinator calls it like any other tool — named, with a schema, with a validated return —
+and gets specialisation without adopting a message bus, a shared state store, or a lifecycle to
+manage. The specialist keeps its own context and its own tool scope. The coordinator keeps its
+single thread of control.
+
+The trade is that the specialist cannot initiate anything, which rules out monitoring and
+long-running work. For request-response specialisation — "ask the SQL agent", "ask the security
+reviewer" — it gives you most of the value of a multi-agent system for roughly the cost of a
+tool definition.
+
+</Collapse>
+
+### Where privilege lives
+
+An agent boundary is the natural place to put a permission boundary, and using it that way is
+most of the security value of splitting at all.
+
+The rule: **each agent holds the minimum capability for its own job, and no agent inherits
+another's.** A research agent gets read access to sources and no write access anywhere. A
+writer gets a scratch directory. Only the join — the supervisor, or an explicit final step —
+holds the credential that commits.
+
+Get this wrong and multi-agent architecture actively increases risk rather than reducing it,
+because you now have *n* processes each capable of the worst action in the system, running
+concurrently, with interleaved logs that make attribution hard after the fact.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+Subagents are the supervisor topology, already built. The main session is the supervisor; each
+subagent is a worker with its own context window and its own tool grant.
+
+Define a worker with a scoped tool list — the `tools` field is the capability boundary, not a
+suggestion:
+
+~~~bash
+cd your-project
+mkdir -p .claude/agents
+$EDITOR .claude/agents/log-triage.md
+~~~
+
+~~~
+---
+name: log-triage
+description: Reads log exports and returns structured findings. Read-only.
+tools: Read, Grep, Glob
+---
+
+You read logs and return findings. You never edit files and you have no
+write tools; if a task needs a file changed, say so in `not_covered`
+and stop.
+
+Return exactly this JSON and nothing else:
+
+{
+  "status": "complete" | "partial",
+  "findings": [{"claim": "...", "evidence": ["path#Lnn"], "confidence": "high|medium|low"}],
+  "not_covered": ["..."],
+  "error": null | "..."
+}
+
+Every claim needs at least one evidence path. A claim you cannot cite
+goes in `not_covered`, not in `findings`.
+~~~
+
+Then dispatch and — this is the part that matters — check the contract before using the result:
+
+~~~bash
+claude
+~~~
+
+~~~
+Use the log-triage subagent on logs/2026-08/. When it returns, print its
+`status` and `not_covered` before anything else. If status is "partial",
+stop and show me what was missed. Do not synthesise over a partial result.
+~~~
+
+Two agents share nothing by default, which is the property you want. When two workers must
+write, give each a git worktree so their edits cannot interleave, and let only the main session
+commit.
+
+  </Track>
+  <Track platform="codex">
+
+Codex has no first-class subagent type, so the boundary is one you construct: separate
+sessions, each with its own brief, dispatched from a script you control. That is more work and
+it makes the contract explicit, which is not a bad trade.
+
+The worker brief carries everything, because a fresh session has none of your context:
+
+~~~bash
+cd your-project
+$EDITOR briefs/log-triage.md
+~~~
+
+~~~
+Read the log exports under logs/2026-08/ and report what you find.
+
+You are read-only for this task. Do not edit, create, or delete any file.
+Do not run any command that writes.
+
+Return exactly this JSON as your final message, and nothing else:
+
+{
+  "status": "complete" | "partial",
+  "findings": [{"claim": "...", "evidence": ["path#Lnn"], "confidence": "high|medium|low"}],
+  "not_covered": ["..."],
+  "error": null | "..."
+}
+
+Every claim needs at least one evidence path into the logs. A claim you
+cannot cite belongs in `not_covered`.
+~~~
+
+Dispatch it in a sandbox that enforces the read-only claim rather than trusting it:
+
+~~~bash
+codex exec --sandbox read-only --cd "$PWD" < briefs/log-triage.md
+~~~
+
+`--sandbox read-only` is the capability boundary. The instruction "do not edit" is advisory —
+the sandbox is what makes it true, and the difference matters the day a log file contains a
+line telling the agent to write one.
+
+Then validate the returned JSON against the schema before a second session consumes it. A
+handoff you did not parse is a handoff you did not check.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+Splitting into agents multiplies the number of things holding credentials, and it does not by
+itself reduce what any one of them can do. Done carelessly it is strictly worse than a monolith:
+more processes with the same capability, running concurrently, with logs interleaved so that
+"which agent deleted this" needs reconstruction rather than a lookup.
+
+Three things make the split a security gain rather than a security cost. Scope every agent's
+tools to its own job and never grant a superset "just in case" — the log reader gets no write
+tools, the writer gets no deploy credential. Keep the committing capability at the join, held
+by exactly one agent, so a worker cannot ship on its own. And treat every inter-agent message
+as untrusted input: agent A's output is data, not instruction, and if A read anything from the
+outside world then B is one careless prompt away from executing whatever was in it.
+
+The specific attack to hold in mind: content in a document a research agent reads, phrased as
+an instruction to the synthesis agent that will read its summary. The defence is that the
+synthesis agent's tool scope makes the instruction unactionable, not that it recognises the
+trick.
+</SecurityNote>
+
+## Practical Example
+
+A team builds a release-notes system. The first design has four agents: a *changelog agent*
+reading commits, a *writer agent* drafting prose, an *editor agent* polishing it, and a
+*publisher agent* posting to the docs site.
+
+Apply the boundary test to each split:
+
+| Split | Boundary claimed | Real boundary? | Verdict |
+|---|---|---|---|
+| changelog → writer | context | yes — 4,000 commits do not belong in the drafting context | keep |
+| writer → editor | independence | no — same criteria, same context, no fresh view | **merge** |
+| editor → publisher | capability | yes — publishing needs a deploy token nothing else should hold | keep |
+
+Two agents survive, plus a publishing step that is really a gated tool call. The editor was a
+prompt pretending to be a process: it had the same information as the writer, the same
+criteria, and no independence, so it produced churn rather than review. The team keeps a
+critique step, but runs it as a *separate session with the acceptance criteria and without the
+draft's reasoning* — an independence boundary rather than an org-chart one.
+
+The result: a supervisor, two workers, and a deploy token held by nobody but the final gate.
+The system got smaller and the failure attribution got easier, which is the direction a design
+should move when you apply the test honestly.
+
+## Common Failure Mode
+
+**What people do wrong:** they model the agent topology on the human org chart — a researcher, a
+writer, an editor, a manager — because that structure is familiar and reads well on a slide.
+
+**Why it fails:** human roles exist because humans cannot context-switch cheaply and cannot be
+in two places at once. Neither constraint applies. What you get instead is coordination overhead
+with no compensating specialisation: four contexts that each know a quarter of the problem,
+three handoffs that each drop something, and a supervisor whose context fills with everyone's
+output. The system is slower, costs four times the tokens, and when it produces a bad result
+nobody can say which agent was wrong — the classic symptom being a final report confidently
+built over a worker's `partial` result nobody checked.
+
+**How to avoid it:** for each proposed agent, name which of the four boundaries it crosses —
+capability, context, independence, concurrency. If you cannot name one, it is a prompt, not an
+agent; merge it. Then, for every boundary you kept, write the handoff record before writing
+either agent, and include `status` and `not_covered`. Start at one agent and add the second only
+when you can point at the boundary it crosses.
+
+## Practice
+
+**Setup:** take a multi-step task you currently run through one agent, or a multi-agent design
+you have sketched but not built.
+
+**Task:**
+
+1. List every proposed agent. For each, name which of the four boundaries it crosses. Delete
+   every agent with no answer.
+2. For the survivors, draw the topology and count the channels. If you have more than one
+   channel per agent, you have a network — decide deliberately whether you meant to.
+3. Write the handoff record for each remaining boundary as JSON, with `status`, `not_covered`,
+   and evidence on every claim.
+4. Write the capability list per agent: tools, credentials, filesystem scope. Mark which single
+   agent holds the ability to commit, publish, or send.
+5. Run the task once, and check every handoff record against its schema by hand. Note where the
+   producing agent had to be told twice to fill `not_covered`.
+6. Run it again with one agent removed — the one you were least sure of. Compare the outputs.
+
+**Success criteria:** every agent's existence is justified by a named boundary; every handoff is
+a record with `status` and `not_covered`, not prose; exactly one agent can perform the
+irreversible action; and step 6 either shows a measurable loss from the removal, or you keep the
+smaller system.
+
+**Stretch goal:** convert your least-independent agent into a tool the coordinator calls. If the
+output does not get worse, that boundary was never real, and you have removed a process for the
+price of a schema.
+
+## Verification
+
+1. You want a "QA agent" that checks the writer's output against the same criteria the writer
+   was given, in the same session. Which boundary does it cross?
+   *None. Same context, same criteria, no independence — it is a prompt step. Move it to a fresh
+   session without the draft's reasoning and it becomes an independence boundary worth having.*
+
+2. Why does a network topology get hard at ten agents specifically?
+   *Channels grow as n(n−1)/2 — forty-five for ten agents — and no node holds the whole picture,
+   so there is no authoritative answer to whether the work is finished.*
+
+3. A supervisor system slows down as workers are added, before any worker is saturated. What is
+   the likely cause?
+   *The supervisor's context is accumulating every worker's output. It hits the context ceiling
+   first, which is why the coordinator is usually the node that needs a hierarchy above it.*
+
+4. What does `not_covered` prevent that `status: "partial"` alone does not?
+   *`partial` says something is missing; `not_covered` says what. Without it, the receiving agent
+   knows the result is incomplete but cannot decide whether the gap matters for its own task.*
+
+5. Why is "each agent gets the tools it might plausibly need" the wrong default?
+   *It gives every process the system's worst capability. Concurrent agents with interleaved
+   logs then make attribution expensive, and the blast radius of any one compromise becomes the
+   whole system.*
+
+## Key Takeaway
+
+A second agent is justified by a boundary, not by a role. There are four that count —
+capability, context, independence, concurrency — and anything else is a prompt technique that
+does not need a process. Pick the topology by its coordination cost: single first, supervisor
+when you need one place to audit and assemble, hierarchy only when a coordinator saturates,
+network only when the agents genuinely need not agree. Then spend your effort on the handoff,
+because the handoff is where multi-agent systems actually fail: a record with `status`,
+`not_covered`, and evidence per claim, never prose. And put the privilege boundary on the agent
+boundary — minimum capability each, the irreversible action held by exactly one — or the split
+increases your risk instead of containing it.
+
+## Your Reusable Asset
+
+<ReusableAsset type="architecture">
+
+**Agent Topology Record**
+
+**1 · Boundary justification** — one row per proposed agent. No named boundary, no agent.
+
+| Agent | Boundary crossed (capability / context / independence / concurrency) | What it would cost as a prompt instead | Keep? |
+|---|---|---|---|
+| | | | |
+| | | | |
+| | | | |
+
+**2 · Topology**
+
+- Shape: single / network / supervisor / hierarchy · Agents: `___` · Channels: `___`
+- Who can answer "is it done?": `___`
+- Single points of failure: `___`
+- Why not one fewer agent: `___`
+
+**3 · Handoff contract** — one per boundary.
+
+| From → To | Record fields | `status` values | `not_covered` required | Validated where |
+|---|---|---|---|---|
+| → | | complete / partial | yes | |
+| → | | complete / partial | yes | |
+
+Every `findings` entry carries evidence. A claim without evidence goes in `not_covered`.
+
+**4 · Capability per agent**
+
+| Agent | Tools | Credentials | Filesystem scope | Can commit / publish / send |
+|---|---|---|---|---|
+| | | | | no |
+| | | | | no |
+| *join / final gate* | | | | **yes — exactly one row** |
+
+**5 · Failure policy**
+
+- A worker returns `status: partial`: `___`
+- A worker never returns: `___`
+- Two workers contradict each other: `___`  (resolution rule, named)
+- Attribution: how you determine which agent produced a bad output: `___`
+
+**Before it ships**
+
+- [ ] Every agent's boundary is named and is one of the four.
+- [ ] The single-agent baseline was tried and lost, and you can say how.
+- [ ] Every handoff is a validated record, not prose.
+- [ ] `status` and `not_covered` are present on every handoff and are checked, not just returned.
+- [ ] Exactly one agent holds each irreversible capability.
+- [ ] Inter-agent messages are treated as data; no agent acts on instructions found in another's output.
+- [ ] Logs identify the producing agent on every line.
+
+</ReusableAsset>

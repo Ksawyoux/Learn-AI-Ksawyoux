@@ -1,0 +1,165 @@
+{
+  "id": "trajectory-eval",
+  "title": "The answer was right, the path was not",
+  "description": "Two runs of the same task, judged two ways. Both reach the same final answer, so any evaluation that scores only the output marks both as passes. Their trajectories differ: the reference path determines intent, queries the database, reads the result, and reports. The observed path skips the database, answers from the model's own prior, and reaches the same words by luck rather than by evidence. Trajectory evaluation compares the sequence of steps against the reference and reports where they diverge, using a match rule chosen for the stakes: exact match where the order is load-bearing, in-order match where extra steps are acceptable, any-order match where only the set matters, and precision and recall where you care how much of the reference was covered and how much of the observed path was noise. A system evaluated only on final answers cannot tell a grounded success from a lucky one, and will not notice when the grounding disappears.",
+  "viewBox": [
+    0,
+    0,
+    640,
+    344
+  ],
+  "bands": [
+    {
+      "label": "REFERENCE TRAJECTORY - WHAT SHOULD HAVE HAPPENED",
+      "y": 16
+    },
+    {
+      "label": "OBSERVED TRAJECTORY - WHAT DID",
+      "y": 128
+    },
+    {
+      "label": "TWO VERDICTS, ON THE SAME RUN",
+      "y": 240
+    }
+  ],
+  "nodes": [
+    {
+      "id": "r1",
+      "x": 20,
+      "y": 34,
+      "w": 140,
+      "h": 56,
+      "title": "Classify",
+      "sub": "what is asked",
+      "tone": "default"
+    },
+    {
+      "id": "r2",
+      "x": 176,
+      "y": 34,
+      "w": 148,
+      "h": 56,
+      "title": "Query the DB",
+      "sub": "the grounding step",
+      "tone": "accent"
+    },
+    {
+      "id": "r3",
+      "x": 340,
+      "y": 34,
+      "w": 140,
+      "h": 56,
+      "title": "Read result",
+      "sub": "does it answer?",
+      "tone": "default"
+    },
+    {
+      "id": "r4",
+      "x": 496,
+      "y": 34,
+      "w": 132,
+      "h": 56,
+      "title": "Report",
+      "sub": "cite the row",
+      "tone": "default"
+    },
+    {
+      "id": "o1",
+      "x": 20,
+      "y": 146,
+      "w": 140,
+      "h": 56,
+      "title": "Classify",
+      "sub": "same first step",
+      "tone": "default"
+    },
+    {
+      "id": "o2",
+      "x": 176,
+      "y": 146,
+      "w": 148,
+      "h": 56,
+      "title": "Skipped",
+      "sub": "no query was made",
+      "tone": "sunken"
+    },
+    {
+      "id": "o3",
+      "x": 340,
+      "y": 146,
+      "w": 140,
+      "h": 56,
+      "title": "Answer",
+      "sub": "from the prior",
+      "tone": "default"
+    },
+    {
+      "id": "o4",
+      "x": 496,
+      "y": 146,
+      "w": 132,
+      "h": 56,
+      "title": "Report",
+      "sub": "same words",
+      "tone": "default"
+    },
+    {
+      "id": "out",
+      "x": 20,
+      "y": 258,
+      "w": 288,
+      "h": 70,
+      "title": "Output score: pass",
+      "sub": "identical answer, where most teams stop",
+      "tone": "default"
+    },
+    {
+      "id": "traj",
+      "x": 340,
+      "y": 258,
+      "w": 288,
+      "h": 70,
+      "title": "Trajectory score: fail",
+      "sub": "right answer, no evidence behind it",
+      "tone": "accent"
+    }
+  ],
+  "edges": [
+    {
+      "d": "M160 62 H 176",
+      "tone": "default"
+    },
+    {
+      "d": "M324 62 H 340",
+      "tone": "default"
+    },
+    {
+      "d": "M480 62 H 496",
+      "tone": "default"
+    },
+    {
+      "d": "M160 174 H 176",
+      "tone": "default"
+    },
+    {
+      "d": "M324 174 H 340",
+      "tone": "default"
+    },
+    {
+      "d": "M480 174 H 496",
+      "tone": "default"
+    },
+    {
+      "d": "M250 90 V 146",
+      "tone": "dashed"
+    },
+    {
+      "d": "M562 202 V 222 H 164 V 258",
+      "tone": "default"
+    },
+    {
+      "d": "M562 202 V 222 H 484 V 258",
+      "tone": "default"
+    }
+  ]
+}

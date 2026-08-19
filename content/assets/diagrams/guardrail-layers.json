@@ -1,0 +1,113 @@
+{
+  "id": "guardrail-layers",
+  "title": "Six layers, two of which cannot be argued with",
+  "description": "Guardrails are a layered defence, and the layers are not equally strong. Input validation screens what arrives before the model reads it. A behavioural constraint in the system prompt tells the model what it may not do. Tool restrictions bound what the agent can reach at all. Argument validation checks each call against a schema and a policy before it executes. Output filtering screens what comes back. A human gate sits on the irreversible acts. The critical distinction is where each layer is enforced: prompt-level constraints and model-based screening are advisory - they are text competing with other text, and a sufficiently good jailbreak wins. Tool restrictions and argument validation are enforced outside the model, in code the prompt cannot address, and they hold regardless of what the model was persuaded to believe. Build the advisory layers, but never let them be the only thing between an instruction and an effect.",
+  "viewBox": [
+    0,
+    0,
+    640,
+    360
+  ],
+  "bands": [
+    {
+      "label": "ADVISORY - TEXT COMPETING WITH TEXT",
+      "y": 16
+    },
+    {
+      "label": "ENFORCED - OUTSIDE THE MODEL, IN CODE",
+      "y": 140
+    },
+    {
+      "label": "AFTER THE FACT",
+      "y": 264
+    }
+  ],
+  "nodes": [
+    {
+      "id": "input",
+      "x": 20,
+      "y": 34,
+      "w": 288,
+      "h": 58,
+      "title": "Input screening",
+      "sub": "a smaller model reads it first",
+      "tone": "default"
+    },
+    {
+      "id": "prompt",
+      "x": 340,
+      "y": 34,
+      "w": 288,
+      "h": 58,
+      "title": "Behavioural constraints",
+      "sub": "rules it can be talked out of",
+      "tone": "default"
+    },
+    {
+      "id": "tools",
+      "x": 20,
+      "y": 158,
+      "w": 288,
+      "h": 58,
+      "title": "Tool restrictions",
+      "sub": "it cannot call what it lacks",
+      "tone": "accent"
+    },
+    {
+      "id": "args",
+      "x": 340,
+      "y": 158,
+      "w": 288,
+      "h": 58,
+      "title": "Argument validation",
+      "sub": "schema, then policy, then run",
+      "tone": "accent"
+    },
+    {
+      "id": "output",
+      "x": 20,
+      "y": 282,
+      "w": 288,
+      "h": 58,
+      "title": "Output filtering",
+      "sub": "catches what got through",
+      "tone": "default"
+    },
+    {
+      "id": "human",
+      "x": 340,
+      "y": 282,
+      "w": 288,
+      "h": 58,
+      "title": "Human gate",
+      "sub": "on acts that cannot be undone",
+      "tone": "default"
+    }
+  ],
+  "edges": [
+    {
+      "d": "M164 92 V 158",
+      "tone": "default"
+    },
+    {
+      "d": "M484 92 V 158",
+      "tone": "default"
+    },
+    {
+      "d": "M164 216 V 282",
+      "tone": "default"
+    },
+    {
+      "d": "M484 216 V 282",
+      "tone": "default"
+    },
+    {
+      "d": "M308 63 H 340",
+      "tone": "dashed"
+    },
+    {
+      "d": "M308 187 H 340",
+      "tone": "dashed"
+    }
+  ]
+}

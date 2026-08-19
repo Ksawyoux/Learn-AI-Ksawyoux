@@ -68,8 +68,8 @@ no web editor; authoring is a developer workflow.
 - Two content surfaces at launch: a linear lesson curriculum and a non-linear pattern
   reference library.
 - Launch scope is Paths 0–3 (orientation, AI User, AI Operator, Agentic System Design):
-  30 lessons shipped and 12 patterns planned, each in both platform tracks. Path 3 is
-  four of a planned twelve lessons.
+  38 lessons shipped and 12 patterns planned, each in both platform tracks. Path 3 is
+  complete at twelve lessons.
 - No user accounts. Progress is stored in the browser under `learn-ai:progress:v1`;
   platform selection under `learn-ai:platform:v1`. No PII is collected.
 - Statically generated. Next.js 15 App Router, React 19, Tailwind v4, TypeScript

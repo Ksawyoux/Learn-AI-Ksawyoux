@@ -1,5 +1,7 @@
+import type { ReactNode } from "react"
 import { getRegistry } from "@/lib/content/registry"
 import type { DiagramSpec } from "@/lib/content/assets"
+import { Figure } from "./Figure"
 
 function nodeClass(tone: DiagramSpec["nodes"][number]["tone"]): string {
   return tone === "default" ? "d-node" : `d-node-${tone}`
@@ -12,12 +14,30 @@ function edgeClass(tone: DiagramSpec["edges"][number]["tone"]): string {
 export function Diagram({
   id,
   spec: suppliedSpec,
+  caption,
 }: {
   id: string
   spec?: DiagramSpec
+  caption?: ReactNode
 }) {
   const spec = suppliedSpec ?? getRegistry().diagrams[id]
   if (!spec) return null
+
+  // A captioned diagram is a figure: the caption belongs in <figcaption>, and the
+  // frame is what carries the zoom control. Bare <Diagram> stays a plain <svg> so it
+  // can be nested inside a Figure the author assembled themselves.
+  if (caption !== undefined) {
+    return (
+      <Figure id={id} caption={caption}>
+        <DiagramSvg id={id} spec={spec} />
+      </Figure>
+    )
+  }
+
+  return <DiagramSvg id={id} spec={spec} />
+}
+
+function DiagramSvg({ id, spec }: { id: string; spec: DiagramSpec }) {
 
   const titleId = `diagram-${id}-title`
   const descriptionId = `diagram-${id}-description`
@@ -31,12 +51,6 @@ export function Diagram({
     >
       <title id={titleId}>{spec.title}</title>
       <desc id={descriptionId}>{spec.description}</desc>
-      {/* Bands share the nodes' 12px inset — flush against the viewBox edge reads as clipped. */}
-      {spec.bands.map((band) => (
-        <text className="d-band" key={`${band.label}-${band.y}`} x="12" y={band.y}>
-          {band.label}
-        </text>
-      ))}
       {spec.edges.map((edge, index) => {
         const edgeId = `diagram-${id}-edge-${index}`
         return (
@@ -52,6 +66,12 @@ export function Diagram({
           </g>
         )
       })}
+      {/* Bands share the nodes' 12px inset — flush against the viewBox edge reads as clipped. */}
+      {spec.bands.map((band) => (
+        <text className="d-band" key={`${band.label}-${band.y}`} x="12" y={band.y}>
+          {band.label}
+        </text>
+      ))}
       {spec.nodes.map((node) => (
         <g key={node.id}>
           <rect

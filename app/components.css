@@ -719,6 +719,16 @@
   stroke-width: 1;
 }
 
+/* The ground a diagram sits on, so band labels can knock it out around themselves.
+   The zoom dialog paints its stage on a different surface, so it restates the token. */
+.diagram {
+  --diagram-ground: var(--surface-raised);
+}
+
+.zoom-stage .diagram {
+  --diagram-ground: var(--surface);
+}
+
 .d-title {
   fill: var(--text);
   font: 550 13px var(--font-sans);
@@ -733,6 +743,13 @@
   fill: var(--text-muted);
   font: 600 11px var(--font-sans);
   letter-spacing: 0.06em;
+  /* Bands are painted over the edges, and a connector descending between two rows
+     crosses the label's line. Knocking the surface out around the glyphs keeps the
+     label legible without routing every edge around it. */
+  paint-order: stroke fill;
+  stroke: var(--diagram-ground);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 
 .d-edge {

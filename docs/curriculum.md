@@ -88,25 +88,36 @@ configuration rather than notes about one.
 
 ## Path 3 — Agentic System Design
 
-**Level 3. Roughly 120 minutes so far.** Compose the patterns into systems: chain, route,
-parallelise, and critique work an agent does on your behalf.
+**Level 3. 525 minutes.** Compose the patterns into systems: chain, route,
+parallelise, critique, ground, constrain, and measure the work an agent does on your behalf.
 
 | # | `lesson_id` | Title | Min | Asset | Unlocks |
 |---|---|---|---|---|---|
-| 27 | `chaining-steps` | Chaining Steps | 30 | template | `decomposes-task-into-chain` |
-| 28 | `routing-work` | Routing Work | 30 | framework | `routes-work-to-handler` |
-| 29 | `running-in-parallel` | Running in Parallel | 30 | architecture | `parallelizes-independent-work` |
-| 30 | `reflection-loops` | Reflection Loops | 30 | template | `runs-critique-loop` |
+| 27 | `chaining-steps` | Chaining Steps | 45 | template | `decomposes-task-into-chain` |
+| 28 | `routing-work` | Routing Work | 45 | framework | `routes-work-to-handler` |
+| 29 | `running-in-parallel` | Running in Parallel | 45 | architecture | `parallelizes-independent-work` |
+| 30 | `reflection-loops` | Reflection Loops | 45 | template | `runs-critique-loop` |
+| 31 | `tool-use-and-mcp` | Tool Use and MCP | 40 | config | `connects-agent-to-tools` |
+| 32 | `planning-before-execution` | Planning Before Execution | 35 | template | `plans-before-executing` |
+| 33 | `approval-gates` | Approval Gates | 35 | config | `places-approval-gates` |
+| 34 | `multi-agent-topologies` | Multi-Agent Topologies | 40 | architecture | `designs-agent-topology` |
+| 35 | `memory-architecture` | Memory Architecture | 45 | architecture | `designs-agent-memory` |
+| 36 | `knowledge-retrieval` | Knowledge Retrieval | 55 | architecture | `builds-retrieval-pipeline` |
+| 37 | `guardrails-and-threat-model` | Guardrails and the Threat Model | 45 | threat-model | `writes-agent-threat-model` |
+| 38 | `evaluating-agentic-systems` | Evaluating Agentic Systems | 50 | eval-harness | `builds-eval-harness` |
 
-Chain: 26 → 27 → 28 → 29 → 30.
+Chain: 26 → 27 → 28 → 29 → 30 → 31 → 32 → 33 → 34 → 35 → 36 → 37 → 38.
 
-Four of a planned twelve. The remaining eight — tool use and MCP, planning, approval gates,
-multi-agent topologies, memory architecture, knowledge retrieval, guardrails, and evaluation
-— follow the same contract and are not yet written.
+All twelve are written. The path is sourced from Antonio Gulli's *Agentic Design Patterns*
+(chapters 1–8, 10, 13, 14, 18, 19); the terminal-agent implementations, the security
+treatment, the computed labs, and the reusable assets are this platform's own.
 
-Each lesson here carries a diagram from `content/assets/diagrams/`, validated at build time:
-a reference to a diagram that does not exist fails the build, and so does a diagram no lesson
-references.
+Each lesson carries a diagram from `content/assets/diagrams/`, validated at build time: a
+reference to a diagram that does not exist fails the build, and so does a diagram no lesson
+references. Lessons with real arithmetic behind them also carry one or two computed labs from
+`components/labs/`, which recompute in the browser from the same pure functions the unit tests
+exercise. A lab per lesson is not the rule — a lab appears where there is an algorithm worth
+poking, and the lessons carried by a config or a table skip it.
 
 ---
 
@@ -114,7 +125,7 @@ references.
 
 The prerequisite graph is a straight line rather than a branching tree. That is deliberate
 at this scale: a branching graph is only useful when a reader can meaningfully skip a
-branch, and across 30 lessons in a single skill progression there is no branch worth
+branch, and across 38 lessons in a single skill progression there is no branch worth
 skipping. Prerequisites remain advisory — nothing is locked, and every lesson stays
 reachable — so a reader who already knows Path 1 can jump straight into Path 2 without the
 platform arguing about it.
@@ -124,10 +135,11 @@ application genuinely diverge.
 
 ## Asset distribution
 
-Across 30 lessons: 6 config files, 6 frameworks (decision aids), 5 checklists, 6 templates,
-3 skills, 2 rubrics, 1 diagram, 1 architecture. Weighted toward config and template because
-Paths 0 to 2 are about standing something up, not about evaluating it — rubric-heavy content
-belongs to Level 4.
+Across 38 lessons: 8 frameworks (decision aids), 7 templates, 7 config files, 5 checklists,
+4 architectures, 2 skills, 2 rubrics, 1 diagram, 1 threat model, 1 eval harness. Paths 0 to 2
+are weighted toward config and template because they are about standing something up. Path 3
+is where the architecture, threat-model, and eval-harness assets appear, because designing and
+measuring a system is what Level 3 is for.
 
 ## Security coverage
 

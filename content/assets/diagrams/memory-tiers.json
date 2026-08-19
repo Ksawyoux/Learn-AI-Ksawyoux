@@ -1,0 +1,105 @@
+{
+  "id": "memory-tiers",
+  "title": "Four tiers, and what survives the session",
+  "description": "Memory in an agent system is four tiers, separated by what survives and what it costs to read. The context window is the working set: everything the model can see this turn, re-sent and re-paid for on every call, and gone the moment the session ends. Session state is a keyed scratchpad beside the transcript - task progress, collected fields, conditional flags - cheap to read and scoped to one conversation. Long-term memory is external storage queried by search rather than held in context: semantic memory holds facts and preferences, episodic memory holds past runs that worked, and procedural memory holds the instructions the agent operates under. Only what a retrieval step pulls back into the context window can influence a turn, which is the crux: a fact stored perfectly and never retrieved has no effect on behaviour, and every retrieved fact is paid for in tokens on every subsequent turn it stays resident.",
+  "viewBox": [
+    0,
+    0,
+    640,
+    368
+  ],
+  "bands": [
+    {
+      "label": "THIS TURN - PAID FOR ON EVERY CALL",
+      "y": 16
+    },
+    {
+      "label": "THIS SESSION - CHEAP, SCOPED, EPHEMERAL",
+      "y": 116
+    },
+    {
+      "label": "ACROSS SESSIONS - SEARCHED, NOT HELD",
+      "y": 216
+    }
+  ],
+  "nodes": [
+    {
+      "id": "context",
+      "x": 20,
+      "y": 34,
+      "w": 608,
+      "h": 60,
+      "title": "Context window",
+      "sub": "prompt + transcript + tool results, re-sent every call",
+      "tone": "accent"
+    },
+    {
+      "id": "state",
+      "x": 20,
+      "y": 134,
+      "w": 608,
+      "h": 58,
+      "title": "Session state",
+      "sub": "keyed scratchpad: progress, fields, flags",
+      "tone": "default"
+    },
+    {
+      "id": "semantic",
+      "x": 20,
+      "y": 234,
+      "w": 190,
+      "h": 62,
+      "title": "Semantic",
+      "sub": "facts, preferences",
+      "tone": "default"
+    },
+    {
+      "id": "episodic",
+      "x": 226,
+      "y": 234,
+      "w": 196,
+      "h": 62,
+      "title": "Episodic",
+      "sub": "runs that worked",
+      "tone": "default"
+    },
+    {
+      "id": "procedural",
+      "x": 438,
+      "y": 234,
+      "w": 190,
+      "h": 62,
+      "title": "Procedural",
+      "sub": "the instructions",
+      "tone": "default"
+    },
+    {
+      "id": "retrieval",
+      "x": 20,
+      "y": 314,
+      "w": 608,
+      "h": 44,
+      "title": "Retrieval is the only path back in",
+      "sub": "never retrieved, never influential - and billed every turn",
+      "tone": "sunken"
+    }
+  ],
+  "edges": [
+    {
+      "d": "M324 94 V 134",
+      "tone": "default"
+    },
+    {
+      "d": "M324 192 V 214 M115 214 H 533 M115 214 V 234 M324 214 V 234 M533 214 V 234",
+      "tone": "default"
+    },
+    {
+      "d": "M324 296 V 314",
+      "tone": "default"
+    },
+    {
+      "d": "M8 336 V 64 H 20",
+      "tone": "dashed"
+    }
+  ]
+}

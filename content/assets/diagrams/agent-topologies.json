@@ -1,0 +1,85 @@
+{
+  "id": "agent-topologies",
+  "title": "Four topologies for the same specialists",
+  "description": "The same specialist capabilities, wired four ways, with what each wiring costs. A single agent holds every tool and every instruction: nothing to coordinate, and no specialisation - it is the baseline, and most systems should stay here longer than they do. A network wires the agents peer to peer: resilient, because no one node's failure stops the others, but communication grows with every pair added and no one holds the coherent picture. A supervisor puts one agent in charge of allocation and conflict resolution: clear authority and one place to audit, at the price of a single point of failure and a bottleneck when the supervisor is the busiest node. A hierarchy stacks supervisors over supervisors: it scales past what one coordinator can hold, and it adds a layer of latency and a layer of lost context at every level. The right choice is the fewest agents that separate the capabilities you actually need to separate.",
+  "viewBox": [
+    0,
+    0,
+    640,
+    372
+  ],
+  "bands": [
+    {
+      "label": "ONE AGENT - THE BASELINE YOU MUST BEAT",
+      "y": 16
+    },
+    {
+      "label": "NETWORK - PEERS, NO CENTRE",
+      "y": 108
+    },
+    {
+      "label": "SUPERVISOR - ONE COORDINATOR",
+      "y": 200
+    },
+    {
+      "label": "HIERARCHY - SUPERVISORS OVER SUPERVISORS",
+      "y": 292
+    }
+  ],
+  "nodes": [
+    {
+      "id": "single",
+      "x": 20,
+      "y": 32,
+      "w": 608,
+      "h": 50,
+      "title": "All tools, one instruction set",
+      "sub": "no coordination cost, and no specialisation",
+      "tone": "accent"
+    },
+    {
+      "id": "net",
+      "x": 20,
+      "y": 124,
+      "w": 608,
+      "h": 50,
+      "title": "Peer to peer",
+      "sub": "resilient, overhead grows with every pair added",
+      "tone": "default"
+    },
+    {
+      "id": "sup",
+      "x": 20,
+      "y": 216,
+      "w": 608,
+      "h": 50,
+      "title": "One agent allocates and resolves",
+      "sub": "one place to audit, one point of failure",
+      "tone": "default"
+    },
+    {
+      "id": "hier",
+      "x": 20,
+      "y": 308,
+      "w": 608,
+      "h": 50,
+      "title": "Layers of coordinators",
+      "sub": "scales further, loses context at every level",
+      "tone": "sunken"
+    }
+  ],
+  "edges": [
+    {
+      "d": "M324 82 V 124",
+      "tone": "dashed"
+    },
+    {
+      "d": "M324 174 V 216",
+      "tone": "dashed"
+    },
+    {
+      "d": "M324 266 V 308",
+      "tone": "dashed"
+    }
+  ]
+}

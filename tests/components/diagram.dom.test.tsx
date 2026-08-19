@@ -41,6 +41,25 @@ describe("Diagram and Figure", () => {
     expect(document.querySelector(".d-band")).toBeDefined()
   })
 
+  it("paints band labels after the edges so their knockout hides the line behind them", () => {
+    render(<Diagram id={spec.id} spec={spec} />)
+    const svg = screen.getByRole("img")
+    const nodes = [...svg.children]
+    const lastEdge = nodes.findLastIndex((child) => child.querySelector("path"))
+    const firstBand = nodes.findIndex((child) => child.classList.contains("d-band"))
+    // SVG has no z-index: paint order is document order. A band drawn first sits under the
+    // connector that crosses it, and .d-band's surface-coloured stroke knocks out nothing.
+    expect(firstBand).toBeGreaterThan(lastEdge)
+  })
+
+  it("wraps itself in a captioned figure when a caption is supplied", () => {
+    render(<Diagram id={spec.id} spec={spec} caption="What the diagram shows" />)
+    // Without this, a lesson's <Diagram caption> renders the SVG and silently drops
+    // both the caption and the expand control that lives on the figure frame.
+    expect(screen.getByText("What the diagram shows").tagName).toBe("FIGCAPTION")
+    expect(screen.getByRole("button", { name: /expand/i })).toBeDefined()
+  })
+
   it("opens zoom, handles keyboard zoom and pan, and restores opener focus", () => {
     render(
       <Figure id={spec.id} caption="A caption">

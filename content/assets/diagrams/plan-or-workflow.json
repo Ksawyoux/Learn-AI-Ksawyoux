@@ -1,0 +1,91 @@
+{
+  "id": "plan-or-workflow",
+  "title": "One question decides whether the agent gets to plan",
+  "description": "A single decision at the top - is the sequence of steps already known? - splits into two branches that are not interchangeable. If the how is known, the correct answer is a fixed workflow: the steps are written down, they run in the same order every time, they can be tested and diffed, and the agent's freedom to choose is deliberately removed. If the how is genuinely unknown, the agent plans: it discovers a sequence, which buys adaptability to inputs nobody anticipated and costs predictability, because the same request can produce a different plan on a different day. The branches carry different obligations. A workflow needs an escape hatch for the input it was not designed for. A plan needs to be shown before it is executed, and needs a cap on replanning, or the agent loops on a goal it cannot reach.",
+  "viewBox": [
+    0,
+    0,
+    640,
+    336
+  ],
+  "bands": [
+    {
+      "label": "THE QUESTION",
+      "y": 16
+    },
+    {
+      "label": "TWO ANSWERS - NOT INTERCHANGEABLE",
+      "y": 112
+    },
+    {
+      "label": "WHAT EACH BRANCH STILL OWES YOU",
+      "y": 236
+    }
+  ],
+  "nodes": [
+    {
+      "id": "question",
+      "x": 128,
+      "y": 34,
+      "w": 384,
+      "h": 56,
+      "title": "Is the sequence already known?",
+      "sub": "answer per task, not per system",
+      "tone": "accent"
+    },
+    {
+      "id": "workflow",
+      "x": 20,
+      "y": 130,
+      "w": 288,
+      "h": 76,
+      "title": "Known - fix the workflow",
+      "sub": "same order every run, testable, diffable",
+      "tone": "default"
+    },
+    {
+      "id": "plan",
+      "x": 340,
+      "y": 130,
+      "w": 288,
+      "h": 76,
+      "title": "Unknown - let it plan",
+      "sub": "adapts to novel input, not reproducible",
+      "tone": "default"
+    },
+    {
+      "id": "escape",
+      "x": 20,
+      "y": 254,
+      "w": 288,
+      "h": 62,
+      "title": "Owes: an escape hatch",
+      "sub": "for input it was not designed for",
+      "tone": "sunken"
+    },
+    {
+      "id": "cap",
+      "x": 340,
+      "y": 254,
+      "w": 288,
+      "h": 62,
+      "title": "Owes: review + a replan cap",
+      "sub": "show the plan, stop after N replans",
+      "tone": "sunken"
+    }
+  ],
+  "edges": [
+    {
+      "d": "M320 90 V 112 M164 112 H 484 M164 112 V 130 M484 112 V 130",
+      "tone": "default"
+    },
+    {
+      "d": "M164 206 V 254",
+      "tone": "default"
+    },
+    {
+      "d": "M484 206 V 254",
+      "tone": "default"
+    }
+  ]
+}
