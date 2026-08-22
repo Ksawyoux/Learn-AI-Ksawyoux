@@ -75,6 +75,17 @@ Use `claude --continue` only when the next request genuinely depends on the rece
 claude --continue
 ```
 
+For a lower-noise harness, select the built-in **Concise** output style under Output style in
+`/config`. It leads with results and skips routine narration without asking you to repeat that
+preference in every prompt. When another local Claude Code session is doing independent work,
+use cross-session `SendMessage` with `notify_when_idle` instead of polling for completion. It is
+opt-in, sends one notice when that session next goes idle, and is available on macOS and Linux.
+
+Claude Code 2.1.238 also releases subagent tool results after they leave the recent display
+window. A long session that fans out to subagents no longer grows process memory indefinitely;
+restart it because stale conversation context costs attention, not because those old results
+remain in memory.
+
   </Track>
   <Track platform="codex">
 
@@ -90,6 +101,15 @@ codex
 
 Use session continuation only for the same bounded objective; otherwise begin clean and paste
 the handoff below into the new session.
+
+For coordination, `codex queue` sends a message to an existing local or remote session, which
+lets you wait for an event instead of repeatedly checking another task. Codex CLI 0.149.0 also
+adds the interactive `codex agents` dashboard for searching, starting, opening, renaming, and
+stopping tasks. Use it to see what is actually still active before you create another session.
+
+If the problem is that a TUI session is operating in the wrong repository, fix the harness
+rather than re-explaining the task: `/cd`, `/pwd`, and `/cwd` manage and inspect its working
+directory. A correct handoff in the wrong directory is still pointed at the wrong files.
 
   </Track>
 </PlatformTabs>
