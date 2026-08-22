@@ -82,7 +82,7 @@ describe("lab computations", () => {
     }
   })
 
-  it("classifies one writer collision as unsafe and needs one worktree per writer", () => {
+  it("classifies a read of another branch's write as sequential, not isolate", () => {
     const grid: BranchFileState[][] = [
       [{ mode: "write" }, { mode: "none" }, { mode: "none" }, { mode: "none" }],
       [{ mode: "read" }, { mode: "none" }, { mode: "none" }, { mode: "none" }],
@@ -92,6 +92,18 @@ describe("lab computations", () => {
     const result = computeRacePairs(grid)
     expect(result.unsafePairs).toBe(1)
     expect(result.worktrees).toBe(2)
+    // A writes schema.sql, B reads it — a genuine dependency no worktree removes.
+    expect(result.pairs.find((pair) => pair.branches.join("/") === "A/B")?.verdict).toBe("sequential")
+  })
+
+  it("classifies two writers to the same file as isolate, since separate worktrees prevent the collision", () => {
+    const grid: BranchFileState[][] = [
+      [{ mode: "write" }, { mode: "none" }, { mode: "none" }, { mode: "none" }],
+      [{ mode: "write" }, { mode: "none" }, { mode: "none" }, { mode: "none" }],
+      [{ mode: "none" }, { mode: "none" }, { mode: "none" }, { mode: "none" }],
+      [{ mode: "none" }, { mode: "none" }, { mode: "none" }, { mode: "none" }],
+    ]
+    const result = computeRacePairs(grid)
     expect(result.pairs.find((pair) => pair.branches.join("/") === "A/B")?.verdict).toBe("isolate")
   })
 
@@ -116,5 +128,12 @@ describe("lab computations", () => {
     expect(first).toEqual(second)
     expect(first.rounds.length).toBe(LOOP_FIXTURES.cap)
     expect(first.oscillating).toBe(true)
+  })
+
+  it("reports a loop that reaches zero defects as converged, never oscillating", () => {
+    const result = simulateLoop({ defects: 1, detection: 0.95, fixSuccess: 1, regression: 0, cap: 3, seed: 1 })
+    expect(result.remaining).toBe(0)
+    expect(result.oscillating).toBe(false)
+    expect(result.verdict).toBe("converged")
   })
 })

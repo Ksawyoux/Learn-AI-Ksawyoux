@@ -69,14 +69,29 @@ type JsxNode = {
   }
 }
 
-/** Reads a string-valued JSX attribute, ignoring expression attributes. */
+/**
+ * Reads a string-valued JSX attribute. Also resolves `attr={"literal"}` —
+ * a JSX expression container wrapping a single string literal — since that
+ * is functionally identical to `attr="literal"` and authors write both.
+ * Anything else expression-valued (a variable, a call, an interpolation)
+ * cannot be resolved statically and is treated as absent.
+ */
 function stringAttribute(node: JsxNode, name: string): string | null {
   for (const attribute of node.attributes) {
     if (attribute.type !== "mdxJsxAttribute") continue
     if (attribute.name !== name) continue
     if (typeof attribute.value === "string") return attribute.value
+    return literalStringExpression(attribute.value)
   }
   return null
+}
+
+function literalStringExpression(value: unknown): string | null {
+  if (!value || typeof value !== "object") return null
+  const raw = (value as { value?: unknown }).value
+  if (typeof raw !== "string") return null
+  const match = raw.trim().match(/^(['"`])(.*)\1$/)
+  return match ? match[2] : null
 }
 
 function isPlatform(value: string): value is Platform {

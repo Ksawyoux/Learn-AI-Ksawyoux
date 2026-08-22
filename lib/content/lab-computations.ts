@@ -531,13 +531,18 @@ export function computeRacePairs(grid: readonly (readonly BranchFileState[])[]):
     for (let right = left + 1; right < RACE_BRANCHES.length; right += 1) {
       const collisionFiles: string[] = []
       let hasWriteWrite = false
+      let hasReadWrite = false
       RACE_FILES.forEach((file, fileIndex) => {
         const first = grid[left]?.[fileIndex]?.mode ?? "none"
         const second = grid[right]?.[fileIndex]?.mode ?? "none"
         if ((first === "write" && second !== "none") || (second === "write" && first !== "none")) collisionFiles.push(file)
         if (first === "write" && second === "write") hasWriteWrite = true
+        else if ((first === "write" && second === "read") || (second === "write" && first === "read")) hasReadWrite = true
       })
-      const verdict: RaceVerdict = hasWriteWrite ? "sequential" : collisionFiles.length > 0 ? "isolate" : "parallel"
+      // Two writers can isolate in separate worktrees. A read of another branch's
+      // write is a genuine dependency — the reader needs that branch's actual
+      // result, which isolation cannot provide — so it stays sequential.
+      const verdict: RaceVerdict = hasReadWrite ? "sequential" : hasWriteWrite ? "isolate" : "parallel"
       pairs.push({ branches: [RACE_BRANCHES[left], RACE_BRANCHES[right]], verdict, files: collisionFiles })
     }
   }
@@ -624,9 +629,10 @@ export function simulateLoop(input: LoopInput): LoopResult {
     else nonDecreasingRounds = 0
     remaining = nextRemaining
     rounds.push({ round, found, fixed, introduced, remaining })
+    if (remaining === 0) break
   }
-  const oscillating = nonDecreasingRounds >= 2 || rounds.some((round, index) => index > 0 && round.remaining >= rounds[index - 1].remaining && index > 1 && rounds[index - 1].remaining >= rounds[index - 2].remaining)
-  const verdict = oscillating ? "oscillating" : remaining === 0 ? "converged" : `hit the cap with ${remaining} remaining`
+  const oscillating = remaining > 0 && (nonDecreasingRounds >= 2 || rounds.some((round, index) => index > 0 && round.remaining >= rounds[index - 1].remaining && index > 1 && rounds[index - 1].remaining >= rounds[index - 2].remaining))
+  const verdict = remaining === 0 ? "converged" : oscillating ? "oscillating" : `hit the cap with ${remaining} remaining`
   return { rounds, oscillating, verdict, remaining }
 }
 

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { useId, type ReactNode } from "react"
 import { getRegistry } from "@/lib/content/registry"
 import type { DiagramSpec } from "@/lib/content/assets"
 import { Figure } from "./Figure"
@@ -38,9 +38,12 @@ export function Diagram({
 }
 
 function DiagramSvg({ id, spec }: { id: string; spec: DiagramSpec }) {
-
-  const titleId = `diagram-${id}-title`
-  const descriptionId = `diagram-${id}-description`
+  // The same diagram element renders twice at once when Zoom is open (inline and
+  // in the zoom canvas). useId gives each mounted instance a distinct suffix so
+  // aria-labelledby and textPath href never resolve against the other copy.
+  const instanceId = useId().replace(/:/g, "")
+  const titleId = `diagram-${id}-title-${instanceId}`
+  const descriptionId = `diagram-${id}-description-${instanceId}`
 
   return (
     <svg
@@ -52,7 +55,7 @@ function DiagramSvg({ id, spec }: { id: string; spec: DiagramSpec }) {
       <title id={titleId}>{spec.title}</title>
       <desc id={descriptionId}>{spec.description}</desc>
       {spec.edges.map((edge, index) => {
-        const edgeId = `diagram-${id}-edge-${index}`
+        const edgeId = `diagram-${id}-edge-${index}-${instanceId}`
         return (
           <g key={edgeId}>
             <path className={edgeClass(edge.tone)} d={edge.d} id={edgeId} />

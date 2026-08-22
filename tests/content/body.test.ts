@@ -52,6 +52,12 @@ describe("analyzeBody", () => {
     expect(facts.reusableAssetSources).toEqual([asset])
   })
 
+  it("resolves expression-wrapped string literal ids, same as a plain string attribute", () => {
+    const facts = analyzeBody('<Diagram id={"chain-vs-monolith"} />')
+    expect(facts.diagramIds).toEqual(["chain-vs-monolith"])
+    expect(analyzeBody('<Lab id={"chain-reliability"} />').labIds).toEqual(["chain-reliability"])
+  })
+
   it("returns empty facts for an empty body", () => {
     const facts = analyzeBody("")
     expect(facts).toEqual({

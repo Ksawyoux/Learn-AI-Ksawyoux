@@ -368,19 +368,20 @@ $EDITOR scripts/retrieve.py
 # writing it out is that each stage is separately loggable — which is
 # what lets you tell a retrieval miss from a generation miss.
 def retrieve(question: str, k: int = 5) -> list[Chunk]:
-    lexical = bm25_search(question, limit=50)
-    semantic = vector_search(embed(question), limit=50)
+    lexical = bm25_search(question, limit=50, status="current")
+    semantic = vector_search(embed(question), limit=50, status="current")
     fused = reciprocal_rank_fusion([lexical, semantic], k_constant=60)
-    fresh = [c for c in fused if c.metadata["status"] == "current"]
     log.info("retrieved", extra={"question": question,
-                                "ids": [c.id for c in fresh[:k]],
-                                "scores": [c.score for c in fresh[:k]]})
-    return fresh[:k]
+                                "ids": [c.id for c in fused[:k]],
+                                "scores": [c.score for c in fused[:k]]})
+    return fused[:k]
 ~~~
 
-The `status == "current"` filter is the line that fixed the ranking table above, and it costs
-nothing at query time. It only works if indexing recorded the field — which is the recurring
-theme: **retrieval quality is mostly decided at index time.**
+The `status="current"` filter is the line that fixed the ranking table above, and it runs inside
+each retriever rather than after fusion — filtering the 50-candidate window post hoc would let
+stale documents crowd out fresh ones before the filter ever saw them. It costs nothing at query
+time, and it only works if indexing recorded the field — which is the recurring theme:
+**retrieval quality is mostly decided at index time.**
 
 Run it in a session with the retrieved ids visible:
 

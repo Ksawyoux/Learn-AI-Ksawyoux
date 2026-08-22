@@ -108,15 +108,20 @@ one, not weaker.
   "name": "search_incidents",
   "description": "Search resolved incidents by service and date range. Returns at most 20 summaries, newest first. Use for questions about past outages; do not use for live alerts.",
   "parameters": {
-    "service": { "type": "string", "description": "Service name exactly as it appears in the service catalogue, e.g. payments-worker" },
-    "since":   { "type": "string", "description": "ISO 8601 date. Results are inclusive of this date." },
-    "limit":   { "type": "integer", "description": "1 to 20. Defaults to 10." }
+    "type": "object",
+    "properties": {
+      "service": { "type": "string", "description": "Service name exactly as it appears in the service catalogue, e.g. payments-worker" },
+      "since":   { "type": "string", "description": "ISO 8601 date. Results are inclusive of this date." },
+      "limit":   { "type": "integer", "description": "Maximum summaries to return.", "minimum": 1, "maximum": 20, "default": 10 }
+    },
+    "required": ["service", "since"]
   }
 }
 ~~~
 
 Three things that definition does and a weak one does not: it says what the tool returns and
-how much, it says when *not* to use it, and every parameter says what format it expects. The
+how much, it says when *not* to use it, and every parameter says what format it expects, with
+`minimum`, `maximum`, and `default` doing the enforcing rather than just the description. The
 "do not use for" clause is the highest-value sentence in most tool definitions, because
 selection errors are more common and more expensive than argument errors.
 
