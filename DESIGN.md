@@ -15,6 +15,8 @@ colors:
   accent-border: "#f3d6c5"
   active: "#1d1d1f"
   active-text: "#ffffff"
+  control-fill: "#e8e8eb"
+  control-ink: "#636367"
   code-bg: "#1d1d1f"
   code-text: "#f0ede8"
   code-inline-bg: "#fdf0e9"
@@ -32,6 +34,8 @@ colors:
   accent-border-dark: "#55372c"
   active-dark: "#f5f5f7"
   active-text-dark: "#1d1d1f"
+  control-fill-dark: "#0f0f12"
+  control-ink-dark: "#a1a1a6"
   code-bg-dark: "#101012"
   code-text-dark: "#e8e4de"
   selection-bg-dark: "#5a3524"
@@ -148,10 +152,10 @@ components:
     rounded: "{rounded.sm}"
     padding: "4px 12px"
   nav-link-current:
-    backgroundColor: "{colors.accent-surface}"
-    textColor: "{colors.accent}"
-    rounded: "{rounded.sm}"
-    padding: "4px 12px"
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.text}"
+    rounded: "7px"
+    padding: "0 12px"
   nav-link-hover:
     backgroundColor: "{colors.surface-sunken}"
     textColor: "{colors.text}"
@@ -283,14 +287,27 @@ that reads as ink-on-paper warmth in light theme and as a soft ember in dark.
 - **Hairline** (light `#e4e4e8`, dark `#313135`) and **Hairline Strong** (light `#d0d0d6`,
   dark `#45454a`): every rule, divider, and container edge in the system, plus the scrollbar
   thumb and the 2px metadata dot.
+- **Control Well** (light `#e8e8eb`, dark `#0f0f12`) and **Control Ink** (light `#636367`,
+  dark `#a1a1a6`): the header's recessed surfaces — the segmented-control track and the search
+  field — and the text that sits in them. The well is darker than the header's sunken ground in
+  both themes, so a raised segment reads as raised. The ink is a step darker than Muted Ink in
+  light because Muted Ink lands at 4.15:1 on this fill and misses AA; here it measures 4.89:1
+  light and 7.44:1 dark.
 - **Terminal Ink** (light `#1d1d1f` / `#f0ede8`, dark `#101012` / `#e8e4de`): code blocks stay
   dark in both themes. A code block reads as a terminal, not as a page element.
 
 ### Named Rules
 
 **The Two Tiers Rule.** Black fills a control the user selected; the warm tint marks where
-the user is. Never swap them, never blend them, and never introduce a third highlight
-treatment for a fourth kind of state.
+the user is. Never swap them, never blend them.
+
+**The Raised-Segment Exception.** The header nav is a macOS segmented control, and its
+current section is carried by a segment sitting proud of a recessed track — base surface
+in light, Raised Paper in dark — rather than by either tier. It is the platform idiom for
+"one of these is active", and it is deliberately quieter than the accent tint it replaced,
+because a two-item nav in a header that defers to content should not be the loudest object
+on the page. This treatment belongs to the header nav alone; the module rail and every
+other "you are here" state still take the warm tint.
 
 **The One Hue Rule.** The palette has exactly one chromatic colour. New surfaces get more
 grey, more hairline, or more space — not a second accent. There is no success green, no
@@ -401,7 +418,9 @@ Exactly two shadows exist in the entire build, and both are functional rather th
 ### Shadow Vocabulary
 
 - **Thumb rest** (`box-shadow: 0 1px 2px -1px color-mix(in srgb, #000 40%, transparent)`): the
-  platform tab thumb at rest. A hairline of lift that says the thumb is a moving object.
+  platform tab thumb at rest, and the header nav's current segment. A hairline of lift that
+  says the element sits above its track. Two sites, one entry — the header segment reuses
+  this rather than introducing a fourth shadow.
 - **Thumb press** (`box-shadow: 0 4px 12px -4px color-mix(in srgb, #000 55%, transparent)`):
   the same thumb while a tab is `:active`. It deepens through the travel and settles.
 - **Drawer edge** (`box-shadow: 2px 0 40px -8px color-mix(in srgb, #000 28%, transparent)`):
@@ -416,7 +435,9 @@ nav, and theme toggle with it.
 ### Named Rules
 
 **The Hairline-Before-Shadow Rule.** Separate surfaces with a 1px border and a tonal step. A
-shadow requires a moving or overlaying element; a static panel never gets one.
+shadow requires a moving, overlaying, or raised element; a static panel never gets one. The
+header nav's current segment qualifies as raised: it sits inside a well and the lift is what
+says so, which is why it reuses Thumb rest instead of taking a border.
 
 **The Opaque-Fallback Rule.** Any translucent surface is defined opaque first and made
 translucent inside a `@supports` + `prefers-reduced-transparency` guard. The blur is an
