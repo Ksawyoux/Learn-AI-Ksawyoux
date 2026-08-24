@@ -9,33 +9,39 @@
 .curriculum {
   max-width: 1520px;
   margin-inline: auto;
-  padding: calc(var(--space-16) * 1.35) var(--space-8) var(--space-16);
+  padding: var(--space-16) var(--space-8);
 }
 
 .curriculum-head {
   max-width: 74ch;
-  margin-bottom: calc(var(--space-16) * 1.35);
+  margin-bottom: var(--space-16);
 }
 
+/*
+ * The Display role from DESIGN.md, the same step the lesson title takes. This
+ * page had drifted to its own larger scale (66px against Display's 40px), which
+ * made the index shout louder than the lessons it indexes.
+ */
 .curriculum-title {
   margin: 0;
-  font-size: clamp(42px, 5.1vw, 66px);
+  font-size: clamp(32px, 4.4vw, 40px);
   font-weight: 700;
-  line-height: 1.04;
-  letter-spacing: -0.042em;
+  line-height: 1.1;
+  letter-spacing: -0.033em;
 }
 
 .curriculum-head .section-lede {
   max-width: 68ch;
-  margin-top: var(--space-6);
-  font-size: 20px;
-  line-height: 1.55;
+  margin-top: var(--space-4);
+  font-size: 19px;
+  line-height: 1.5;
+  letter-spacing: -0.014em;
 }
 
 /* Curriculum paths -------------------------------------------------------- */
 
 .curriculum-path + .curriculum-path {
-  margin-top: calc(var(--space-16) * 1.25);
+  margin-top: var(--space-16);
 }
 
 .curriculum-path-head {
@@ -46,12 +52,13 @@
   margin-bottom: var(--space-6);
 }
 
+/* The Headline role — the same step an `h2` takes inside a lesson. */
 .curriculum-path-title {
   margin: 0;
-  font-size: 31px;
-  line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-size: 25px;
+  line-height: 1.28;
+  font-weight: 650;
+  letter-spacing: -0.021em;
 }
 
 .curriculum-path-meta {
@@ -60,16 +67,17 @@
   gap: var(--space-3);
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
 .curriculum-path-blurb {
   grid-column: 1 / -1;
-  margin: var(--space-3) 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--text-muted);
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1.5;
+  letter-spacing: -0.011em;
 }
 
 .curriculum-lesson-list {
@@ -88,12 +96,12 @@
 
 .curriculum-lesson {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto auto 20px;
+  grid-template-columns: 36px minmax(0, 1fr) auto auto 20px;
   grid-template-areas: "index title asset duration arrow";
   align-items: center;
-  gap: var(--space-6);
-  min-height: 86px;
-  padding: var(--space-4) var(--space-6);
+  gap: var(--space-4);
+  min-height: 68px;
+  padding: var(--space-3) var(--space-6);
   color: inherit;
   text-decoration: none;
   transition:
@@ -113,14 +121,14 @@
 .curriculum-lesson-index {
   grid-area: index;
   display: grid;
-  width: 42px;
-  height: 42px;
+  width: 34px;
+  height: 34px;
   place-items: center;
   border-radius: 50%;
   background: var(--surface-sunken);
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .curriculum-lesson-title {
@@ -138,7 +146,7 @@
   border-radius: 99px;
   background: var(--surface-sunken);
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.35;
   white-space: nowrap;
 }
@@ -147,7 +155,7 @@
   grid-area: duration;
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -159,35 +167,40 @@
 
 /* Loading state ----------------------------------------------------------- */
 
+/*
+ * Heights are the rendered height of what each block stands in for, so the
+ * skeleton does not resize the page as content arrives: title 40px × 1.1,
+ * lede and blurb two lines at their own leading, path title 25px × 1.28.
+ */
 .curriculum-skeleton-title {
   width: min(56%, 520px);
-  height: 68px;
+  height: 44px;
 }
 
 .curriculum-skeleton-lede {
   width: min(78%, 760px);
-  height: 62px;
+  height: 57px;
 }
 
 .curriculum-skeleton-path-title {
   width: min(54%, 360px);
-  height: 38px;
+  height: 32px;
 }
 
 .curriculum-skeleton-path-meta {
-  width: 124px;
-  height: 20px;
+  width: 112px;
+  height: 18px;
 }
 
 .curriculum-skeleton-path-blurb {
   width: min(72%, 720px);
-  height: 54px;
+  height: 51px;
 }
 
 .curriculum-skeleton-index {
   grid-area: index;
-  width: 42px;
-  height: 42px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
 }
 
@@ -270,12 +283,12 @@
   }
 
   .curriculum-title {
-    font-size: 42px;
+    font-size: 32px;
   }
 
   .curriculum-head .section-lede {
     margin-top: var(--space-4);
-    font-size: 18px;
+    font-size: 17px;
   }
 
   .curriculum-path + .curriculum-path {
@@ -288,10 +301,11 @@
     margin-bottom: var(--space-4);
   }
 
-  .curriculum-path-title {
-    font-size: 26px;
-  }
-
+  /*
+   * No font-size override: the path title now inherits the 25px Headline it
+   * takes on desktop. It previously set 26px here, which made a section heading
+   * *larger* on a phone than on a monitor.
+   */
   .curriculum-path-meta {
     align-self: center;
     font-size: 12px;
@@ -299,21 +313,30 @@
 
   .curriculum-path-blurb {
     margin-top: var(--space-1);
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .curriculum-lesson-list {
     border-radius: var(--radius-lg);
   }
 
+  /*
+   * Four columns, not three. The duration previously shared the 18px arrow
+   * column, which clipped it to "15 mi" on a 390px screen, and the asset pill
+   * stretched the full 1fr because nothing told it not to.
+   */
   .curriculum-lesson {
-    grid-template-columns: 36px minmax(0, 1fr) 18px;
+    grid-template-columns: 36px minmax(0, 1fr) auto 18px;
     grid-template-areas:
-      "index title arrow"
-      ". asset duration";
+      "index title title arrow"
+      ".     asset duration .";
     gap: var(--space-2) var(--space-3);
     min-height: 78px;
     padding: var(--space-3) var(--space-4);
+  }
+
+  .curriculum-lesson-asset {
+    justify-self: start;
   }
 
   .curriculum-lesson-index {
@@ -323,7 +346,7 @@
   }
 
   .curriculum-lesson-title {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .curriculum-lesson-asset,

@@ -134,34 +134,15 @@
   --scrollbar-thumb-hover: #5e5e66;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --surface: #1d1d1f;
-    --surface-sunken: #151517;
-    --surface-raised: #252528;
-    --border: #313135;
-    --border-strong: #45454a;
-    --text: #f5f5f7;
-    --text-muted: #a1a1a6;
-    --accent: #f0a882;
-    --accent-hover: #f7c1a4;
-    --accent-surface: #38211a;
-    --accent-border: #55372c;
-    --active: #f5f5f7;
-    --active-text: #1d1d1f;
-    /* --control-ink on --control-fill is 7.44:1 */
-    --control-fill: #0f0f12;
-    --control-ink: #a1a1a6;
-    --code-bg: #101012;
-    --code-text: #e8e4de;
-    --code-inline-bg: #38211a;
-    --selection-bg: #5a3524;
-    --selection-text: #f5f5f7;
-    --focus-ring: #f0a882;
-    --scrollbar-thumb: #45454a;
-    --scrollbar-thumb-hover: #5e5e66;
-  }
-}
+/*
+ * There is deliberately no `prefers-color-scheme: dark` block.
+ *
+ * Light is the product's default and the theme the type ramp and every recorded
+ * contrast ratio were measured against, so a reader arriving with a dark OS gets
+ * the paper surface rather than a theme they did not choose here. Dark is opt-in
+ * and sticky: the toggle writes `data-theme` plus localStorage, and the inline
+ * script in app/layout.tsx replays it before first paint.
+ */
 
 /* ---------------------------------------------------------------------------
    Base
