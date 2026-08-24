@@ -7,133 +7,216 @@
 --------------------------------------------------------------------------- */
 
 .curriculum {
-  max-width: 1180px;
+  max-width: 1520px;
   margin-inline: auto;
-  padding: var(--space-16) var(--space-6) var(--space-16);
+  padding: calc(var(--space-16) * 1.35) var(--space-8) var(--space-16);
 }
 
 .curriculum-head {
-  max-width: 60ch;
-  margin-bottom: var(--space-16);
+  max-width: 74ch;
+  margin-bottom: calc(var(--space-16) * 1.35);
 }
 
-/* Bands ------------------------------------------------------------------- */
-
-.band + .band {
-  margin-top: var(--space-16);
-  padding-top: var(--space-16);
-  border-top: 1px solid var(--border);
-}
-
-.band-head {
-  max-width: 60ch;
-  margin-bottom: var(--space-8);
-}
-
-.band-title {
+.curriculum-title {
   margin: 0;
-  font-size: 25px;
-  line-height: 1.28;
-  letter-spacing: -0.021em;
-  font-weight: 650;
+  font-size: clamp(42px, 5.1vw, 66px);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.042em;
 }
 
-.band-blurb {
-  margin: var(--space-2) 0 0;
-  font-size: 17px;
+.curriculum-head .section-lede {
+  max-width: 68ch;
+  margin-top: var(--space-6);
+  font-size: 20px;
   line-height: 1.55;
-  color: var(--text-muted);
 }
 
-.band-meta {
-  display: flex;
+/* Curriculum paths -------------------------------------------------------- */
+
+.curriculum-path + .curriculum-path {
+  margin-top: calc(var(--space-16) * 1.25);
+}
+
+.curriculum-path-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.curriculum-path-title {
+  margin: 0;
+  font-size: 31px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.curriculum-path-meta {
+  display: inline-flex;
   align-items: center;
   gap: var(--space-3);
-  margin-top: var(--space-4);
-  font-size: 13px;
   color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  white-space: nowrap;
 }
 
-/* Lesson cards ------------------------------------------------------------ */
+.curriculum-path-blurb {
+  grid-column: 1 / -1;
+  margin: var(--space-3) 0 0;
+  color: var(--text-muted);
+  font-size: 18px;
+  line-height: 1.5;
+}
 
-.lesson-grid {
+.curriculum-lesson-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: var(--space-4);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--surface-raised);
 }
 
-.lesson-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: var(--space-6);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
+.curriculum-lesson-list li {
+  border-bottom: 1px solid var(--border);
+}
+
+.curriculum-lesson {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto auto 20px;
+  grid-template-areas: "index title asset duration arrow";
+  align-items: center;
+  gap: var(--space-6);
+  min-height: 86px;
+  padding: var(--space-4) var(--space-6);
+  color: inherit;
   text-decoration: none;
   transition:
-    border-color 180ms ease,
-    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    color 180ms ease,
+    background-color 180ms ease;
 }
 
-.lesson-card:hover {
-  border-color: var(--border-strong);
-  transform: translateY(-2px);
+.curriculum-lesson:hover {
+  background: var(--surface-sunken);
 }
 
-/*
- * The index is the reader's place in an ordered path, which is information
- * they need — a lesson's prerequisites are the lessons numbered below it.
- * It sits in the corner rather than above the title, so it never reads as a
- * kicker.
- */
-.lesson-card-index {
-  position: absolute;
-  top: var(--space-4);
-  right: var(--space-6);
-  font-size: 12px;
+.curriculum-lesson:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+.curriculum-lesson-index {
+  grid-area: index;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-sunken);
   color: var(--text-muted);
-  opacity: 0.7;
+  font-family: var(--font-mono);
+  font-size: 14px;
 }
 
-.lesson-card-title {
-  margin: 0;
-  padding-right: var(--space-6);
-  font-size: 19px;
-  line-height: 1.35;
-  letter-spacing: -0.015em;
+.curriculum-lesson-title {
+  grid-area: title;
+  min-width: 0;
+  font-size: 17px;
+  line-height: 1.4;
   font-weight: 600;
-  text-wrap: balance;
+  letter-spacing: -0.011em;
 }
 
-.lesson-card-summary {
-  margin: var(--space-2) 0 0;
-  font-size: 15px;
-  line-height: 1.6;
+.curriculum-lesson-asset {
+  grid-area: asset;
+  padding: 3px var(--space-3);
+  border-radius: 99px;
+  background: var(--surface-sunken);
   color: var(--text-muted);
-  text-wrap: pretty;
+  font-size: 14px;
+  line-height: 1.35;
+  white-space: nowrap;
 }
 
-.lesson-card-meta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-top: auto;
-  padding-top: var(--space-6);
-  font-size: 13px;
+.curriculum-lesson-duration {
+  grid-area: duration;
   color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  white-space: nowrap;
 }
 
-.lesson-card-meta svg {
-  margin-left: auto;
+.curriculum-lesson > svg {
+  grid-area: arrow;
   color: var(--accent);
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.lesson-card:hover .lesson-card-meta svg {
+/* Loading state ----------------------------------------------------------- */
+
+.curriculum-skeleton-title {
+  width: min(56%, 520px);
+  height: 68px;
+}
+
+.curriculum-skeleton-lede {
+  width: min(78%, 760px);
+  height: 62px;
+}
+
+.curriculum-skeleton-path-title {
+  width: min(54%, 360px);
+  height: 38px;
+}
+
+.curriculum-skeleton-path-meta {
+  width: 124px;
+  height: 20px;
+}
+
+.curriculum-skeleton-path-blurb {
+  width: min(72%, 720px);
+  height: 54px;
+}
+
+.curriculum-skeleton-index {
+  grid-area: index;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+
+.curriculum-skeleton-lesson-title {
+  grid-area: title;
+  width: min(76%, 420px);
+  height: 24px;
+}
+
+.curriculum-skeleton-asset {
+  grid-area: asset;
+  width: 88px;
+  height: 24px;
+  border-radius: 99px;
+}
+
+.curriculum-skeleton-duration {
+  grid-area: duration;
+  width: 56px;
+  height: 20px;
+}
+
+.curriculum-skeleton-arrow {
+  grid-area: arrow;
+  width: 16px;
+  height: 16px;
+}
+
+.curriculum-lesson:hover > svg {
   transform: translateX(2px);
 }
 
@@ -162,20 +245,90 @@
   color: var(--text-muted);
 }
 
-/* Composition ------------------------------------------------------------- */
-
-@media (min-width: 700px) {
-  .lesson-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
 }
+
+/* Composition ------------------------------------------------------------- */
 
 @media (min-width: 1080px) {
   .curriculum {
-    padding-inline: var(--space-12);
+    padding-inline: var(--space-16);
   }
-  .lesson-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 720px) {
+  .curriculum {
+    padding-inline: var(--space-4);
+  }
+
+  .curriculum-head {
+    margin-bottom: var(--space-8);
+  }
+
+  .curriculum-title {
+    font-size: 42px;
+  }
+
+  .curriculum-head .section-lede {
+    margin-top: var(--space-4);
+    font-size: 18px;
+  }
+
+  .curriculum-path + .curriculum-path {
+    margin-top: var(--space-12);
+  }
+
+  .curriculum-path-head {
+    align-items: start;
+    row-gap: var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+
+  .curriculum-path-title {
+    font-size: 26px;
+  }
+
+  .curriculum-path-meta {
+    align-self: center;
+    font-size: 12px;
+  }
+
+  .curriculum-path-blurb {
+    margin-top: var(--space-1);
+    font-size: 16px;
+  }
+
+  .curriculum-lesson-list {
+    border-radius: var(--radius-lg);
+  }
+
+  .curriculum-lesson {
+    grid-template-columns: 36px minmax(0, 1fr) 18px;
+    grid-template-areas:
+      "index title arrow"
+      ". asset duration";
+    gap: var(--space-2) var(--space-3);
+    min-height: 78px;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .curriculum-lesson-index {
+    width: 34px;
+    height: 34px;
+    font-size: 12px;
+  }
+
+  .curriculum-lesson-title {
+    font-size: 16px;
+  }
+
+  .curriculum-lesson-asset,
+  .curriculum-lesson-duration {
+    font-size: 12px;
   }
 }
 

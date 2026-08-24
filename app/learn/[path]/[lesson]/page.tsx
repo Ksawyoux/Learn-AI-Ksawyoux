@@ -1,7 +1,9 @@
+import Link from "next/link"
 import { notFound } from "next/navigation"
 import { MDXRemote } from "next-mdx-remote/rsc"
+import { ContentsRail } from "@/components/layout/ContentsRail"
 import { ModuleRail, type NavPath } from "@/components/layout/ModuleRail"
-import { createMdxComponents, slugify } from "@/components/mdx"
+import { createMdxComponents } from "@/components/mdx"
 import { mdxOptions } from "@/lib/content/mdx-options"
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/Icon"
 import { analyzeBody } from "@/lib/content/body"
@@ -65,11 +67,11 @@ export default async function LessonPage({
       <main className="lesson" id="content">
         <article className="lesson-body">
           <nav className="crumbs" aria-label="Breadcrumb">
-            <a href="/learn">Learn</a>
+            <Link href="/learn">Learn</Link>
             <span aria-hidden="true">/</span>
-            <a href={`/learn/${lesson.frontmatter.path}`}>
+            <Link href={`/learn/${lesson.frontmatter.path}`}>
               {PATH_LABELS[lesson.frontmatter.path]}
-            </a>
+            </Link>
           </nav>
 
           <header className="lesson-head">
@@ -105,7 +107,7 @@ export default async function LessonPage({
 
           <nav className="lesson-foot" aria-label="Lesson navigation">
             {prev ? (
-              <a className="step step-prev" href={lessonHref(registry.lessons[prev])}>
+              <Link className="step step-prev" href={lessonHref(registry.lessons[prev])}>
                 <ChevronLeftIcon size={16} />
                 <span className="step-text">
                   <span className="step-label">Previous</span>
@@ -113,12 +115,12 @@ export default async function LessonPage({
                     {registry.lessons[prev].frontmatter.title}
                   </span>
                 </span>
-              </a>
+              </Link>
             ) : (
               <span />
             )}
             {next ? (
-              <a className="step step-next" href={lessonHref(registry.lessons[next])}>
+              <Link className="step step-next" href={lessonHref(registry.lessons[next])}>
                 <span className="step-text">
                   <span className="step-label">Next</span>
                   <span className="step-title">
@@ -126,7 +128,7 @@ export default async function LessonPage({
                   </span>
                 </span>
                 <ChevronRightIcon size={16} />
-              </a>
+              </Link>
             ) : (
               <span />
             )}
@@ -134,18 +136,7 @@ export default async function LessonPage({
         </article>
       </main>
 
-      <aside className="contents" aria-label="On this page">
-        <div className="contents-inner">
-          <span className="contents-label">On this page</span>
-          <ul className="contents-list">
-            {sections.map((section) => (
-              <li key={section}>
-                <a href={`#${slugify(section)}`}>{section}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </aside>
+      <ContentsRail sections={sections} />
     </div>
   )
 }

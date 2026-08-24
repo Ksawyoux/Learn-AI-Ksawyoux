@@ -1,10 +1,6 @@
-import { ChevronRightIcon } from "@/components/ui/Icon"
+import { CurriculumPath } from "@/components/curriculum/CurriculumPath"
 import { getRegistry, lessonHref } from "@/lib/content/registry"
-import {
-  LESSON_PATHS,
-  type LessonPath,
-  type ReusableAssetType,
-} from "@/lib/content/types"
+import { LESSON_PATHS, type LessonPath } from "@/lib/content/types"
 
 export const metadata = {
   title: "Curriculum — Learn It",
@@ -35,21 +31,6 @@ const PATH_COPY: Record<LessonPath, { label: string; blurb: string }> = {
   },
 }
 
-const ASSET_LABELS: Record<ReusableAssetType, string> = {
-  template: "Template",
-  config: "Config",
-  skill: "Skill",
-  snippet: "Snippet",
-  diagram: "Diagram",
-  checklist: "Checklist",
-  rubric: "Rubric",
-  framework: "Framework",
-  architecture: "Architecture",
-  "threat-model": "Threat model",
-  "eval-harness": "Eval harness",
-  "decision-record": "Decision record",
-}
-
 export default function CurriculumPage() {
   const registry = getRegistry()
 
@@ -76,7 +57,7 @@ export default function CurriculumPage() {
   return (
     <main className="curriculum">
       <header className="curriculum-head">
-        <h1 className="section-title">The curriculum</h1>
+        <h1 className="curriculum-title">The curriculum</h1>
         <p className="section-lede">
           {total} lessons in order, {totalHours} hours end to end. Prerequisites are
           advisory — nothing is locked, so start wherever you are honest about being.
@@ -84,42 +65,14 @@ export default function CurriculumPage() {
       </header>
 
       {paths.map((path) => (
-        <section className="band" key={path.id} aria-labelledby={`band-${path.id}`}>
-          <div className="band-head">
-            <h2 className="band-title" id={`band-${path.id}`}>
-              {path.label}
-            </h2>
-            <p className="band-blurb">{path.blurb}</p>
-            <span className="band-meta">
-              {path.lessons.length} lessons
-              <span className="meta-dot" aria-hidden="true" />
-              {path.hours}h
-            </span>
-          </div>
-
-          <ol className="lesson-grid">
-            {path.lessons.map((lesson, index) => (
-              <li key={lesson.frontmatter.lesson_id}>
-                <a className="lesson-card" href={lessonHref(lesson)}>
-                  <span className="lesson-card-index" aria-hidden="true">
-                    {index + 1}
-                  </span>
-                  <h3 className="lesson-card-title">{lesson.frontmatter.title}</h3>
-                  <p className="lesson-card-summary">{lesson.frontmatter.summary}</p>
-                  <span className="lesson-card-meta">
-                    <span>{lesson.frontmatter.duration_minutes} min</span>
-                    <span className="meta-dot" aria-hidden="true" />
-                    <span>
-                      {ASSET_LABELS[lesson.frontmatter.reusable_asset_type] ??
-                        lesson.frontmatter.reusable_asset_type}
-                    </span>
-                    <ChevronRightIcon size={14} />
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <CurriculumPath
+          key={path.id}
+          id={path.id}
+          label={path.label}
+          blurb={path.blurb}
+          hours={path.hours}
+          lessons={path.lessons}
+        />
       ))}
     </main>
   )

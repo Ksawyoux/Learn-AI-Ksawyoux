@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useEffect, useState } from "react"
 import { CloseIcon, MenuIcon } from "@/components/ui/Icon"
 
@@ -61,7 +62,7 @@ export function ModuleRail({
               const active = lesson.id === activeLessonId
               return (
                 <li key={lesson.id}>
-                  <a
+                  <Link
                     href={lesson.href}
                     aria-current={active ? "page" : undefined}
                     className={active ? "rail-item is-active" : "rail-item"}
@@ -69,7 +70,7 @@ export function ModuleRail({
                   >
                     <span className="rail-index">{index + 1}</span>
                     <span className="rail-title">{lesson.title}</span>
-                  </a>
+                  </Link>
                 </li>
               )
             })}

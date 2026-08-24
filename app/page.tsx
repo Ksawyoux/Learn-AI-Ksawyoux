@@ -1,4 +1,6 @@
+import Link from "next/link"
 import { TrackDemo } from "@/components/landing/TrackDemo"
+import { LevelQuiz } from "@/components/landing/LevelQuiz"
 import { ChevronRightIcon } from "@/components/ui/Icon"
 import { LogoMark } from "@/components/ui/Logo"
 import { getRegistry, lessonHref } from "@/lib/content/registry"
@@ -56,6 +58,10 @@ export default function Home() {
 
   const totalLessons = paths.reduce((sum, path) => sum + path.count, 0)
   const firstLesson = paths[0]?.href ?? "/learn"
+  const pathHrefs = Object.fromEntries(paths.map((path) => [path.id, path.href])) as Record<
+    LessonPath,
+    string
+  >
 
   return (
     <main className="home">
@@ -74,13 +80,10 @@ export default function Home() {
           </p>
 
           <div className="hero-actions">
-            <a className="button button-primary" href={firstLesson}>
-              Start with lesson one
-              <ChevronRightIcon size={16} />
-            </a>
-            <a className="button button-quiet" href="/learn">
+            <LevelQuiz pathHrefs={pathHrefs} />
+            <Link className="button button-quiet" href="/learn">
               See the curriculum
-            </a>
+            </Link>
           </div>
 
           <p className="hero-note">
@@ -135,7 +138,7 @@ export default function Home() {
         <ol className="path-list">
           {paths.map((path) => (
             <li key={path.id}>
-              <a className="path-card" href={path.href}>
+              <Link className="path-card" href={path.href}>
                 <h3 className="path-title">{path.label}</h3>
                 <p className="path-blurb">{path.blurb}</p>
                 <span className="path-meta">
@@ -151,7 +154,7 @@ export default function Home() {
                     <ChevronRightIcon size={14} />
                   </span>
                 ) : null}
-              </a>
+              </Link>
             </li>
           ))}
         </ol>
@@ -164,10 +167,10 @@ export default function Home() {
           which belong in a chat window. You will know by the end whether the rest of
           this is for you.
         </p>
-        <a className="button button-primary" href={firstLesson}>
+        <Link className="button button-primary" href={firstLesson}>
           Start with lesson one
           <ChevronRightIcon size={16} />
-        </a>
+        </Link>
       </section>
 
       <footer className="site-footer">
@@ -186,15 +189,15 @@ export default function Home() {
             <div className="footer-group">
               <h2 className="footer-group-title">Learn</h2>
               {paths.map((path) => (
-                <a key={path.id} href={path.href}>
+                <Link key={path.id} href={path.href}>
                   {path.label}
-                </a>
+                </Link>
               ))}
             </div>
             <div className="footer-group">
               <h2 className="footer-group-title">Reference</h2>
-              <a href="/learn">Curriculum</a>
-              <a href="/patterns">Patterns</a>
+              <Link href="/learn">Curriculum</Link>
+              <Link href="/patterns">Patterns</Link>
             </div>
           </nav>
         </div>
