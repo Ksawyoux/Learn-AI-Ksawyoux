@@ -46,3 +46,6 @@ blob-report/
 
 # Local design-hook cache
 .impeccable/hook.cache.json
+
+# wrangler dev's local state and asset cache
+.wrangler/
