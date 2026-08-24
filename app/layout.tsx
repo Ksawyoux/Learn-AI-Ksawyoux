@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { Analytics } from "@vercel/analytics/next"
 import { ReadingProgress } from "@/components/layout/ReadingProgress"
 import { SiteHeader } from "@/components/layout/SiteHeader"
 import "./globals.css"
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ReadingProgress />
         <SiteHeader />
         {children}
+        <Analytics />
       </body>
     </html>
   )
