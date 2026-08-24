@@ -22,9 +22,15 @@ if(p==="claude"||p==="codex")document.documentElement.setAttribute("data-platfor
 }catch(e){}})();
 `
 
+/**
+ * `data-scroll-behavior` pairs with the `scroll-behavior: smooth` in globals.css.
+ * Now that navigation is client-side, Next needs the attribute to keep suppressing
+ * smooth scrolling during route transitions — without it a future version scrolls
+ * to the top of each lesson instead of landing there.
+ */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: NO_FLASH }} />
       </head>

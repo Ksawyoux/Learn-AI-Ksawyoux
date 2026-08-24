@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 const SECTIONS = [
@@ -25,7 +26,7 @@ export function SiteNav() {
       {SECTIONS.map((section) => {
         const current = pathname.startsWith(section.href)
         return (
-          <a
+          <Link
             key={section.href}
             href={section.href}
             aria-current={current ? "page" : undefined}
@@ -33,7 +34,7 @@ export function SiteNav() {
           >
             <span className="site-nav-dot" aria-hidden="true" />
             {section.label}
-          </a>
+          </Link>
         )
       })}
     </nav>

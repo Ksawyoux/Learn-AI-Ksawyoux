@@ -122,6 +122,63 @@
   line-height: 1.55;
 }
 
+.lab-loading {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-height: 280px;
+}
+
+.lab-loading-controls,
+.lab-loading-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.lab-loading-control {
+  width: 152px;
+  height: 32px;
+}
+
+.lab-loading-control-short {
+  width: 96px;
+  height: 32px;
+}
+
+.lab-loading-note {
+  width: min(78%, 480px);
+  height: 40px;
+}
+
+.lab-loading-results {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lab-loading-result {
+  width: 100%;
+  height: 48px;
+}
+
+.lab-loading-result-short {
+  width: 74%;
+  height: 48px;
+}
+
+.lab-loading-chain-reliability { min-height: 280px; }
+.lab-loading-seam-validator { min-height: 320px; }
+.lab-loading-router-bench { min-height: 400px; }
+.lab-loading-rule-coverage { min-height: 328px; }
+.lab-loading-schedule-simulator { min-height: 352px; }
+.lab-loading-race-detector { min-height: 360px; }
+.lab-loading-critique-panel { min-height: 280px; }
+.lab-loading-loop-simulator { min-height: 320px; }
+.lab-loading-memory-budget { min-height: 360px; }
+.lab-loading-eval-sample-size { min-height: 280px; }
+.lab-loading-chunking-lab { min-height: 344px; }
+.lab-loading-retrieval-ranking { min-height: 424px; }
+
 .lab-stack,
 .lab-score-list,
 .lab-step-list,
@@ -1675,6 +1732,106 @@
 .contents-list a:hover {
   color: var(--accent);
   border-left-color: var(--accent);
+}
+
+.contents-list a[aria-current="location"] {
+  color: var(--accent);
+  background: var(--accent-surface);
+  border-left-color: var(--accent);
+}
+
+/* Loading surfaces -------------------------------------------------------- */
+
+.skeleton {
+  display: block;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-sm);
+}
+
+.skeleton-crumb {
+  width: 72px;
+  height: 16px;
+}
+
+.skeleton-crumb-short {
+  width: 96px;
+}
+
+.skeleton-title {
+  width: min(82%, 520px);
+  height: 44px;
+}
+
+.skeleton-summary {
+  width: min(92%, 540px);
+  height: 56px;
+  margin-top: var(--space-4);
+}
+
+.skeleton-meta {
+  width: 184px;
+  height: 24px;
+  margin-top: var(--space-6);
+}
+
+.skeleton-prose-line {
+  width: 100%;
+  height: 28px;
+}
+
+.skeleton-prose-line-medium {
+  width: 82%;
+}
+
+.skeleton-prose-line-short {
+  width: 58%;
+}
+
+.skeleton-foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-16);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--border);
+}
+
+.skeleton-step {
+  height: 82px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.loading-rail .skeleton {
+  margin-left: var(--space-3);
+}
+
+.loading-rail-group + .loading-rail-group {
+  margin-top: var(--space-8);
+}
+
+.loading-rail-label {
+  width: 112px;
+  height: 16px;
+  margin-bottom: var(--space-3);
+}
+
+.loading-rail-item {
+  width: 100%;
+  height: 32px;
+  margin-bottom: var(--space-1);
+}
+
+.loading-contents-item {
+  width: 88%;
+  height: 18px;
+  margin-bottom: var(--space-2);
+}
+
+@media (max-width: 640px) {
+  .skeleton-foot {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Composition breakpoints -------------------------------------------------

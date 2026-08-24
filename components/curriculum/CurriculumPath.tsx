@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { ChevronRightIcon } from "@/components/ui/Icon"
 import { lessonHref } from "@/lib/content/registry"
 import type { LessonDoc, LessonPath, ReusableAssetType } from "@/lib/content/types"
@@ -47,7 +48,7 @@ export function CurriculumPath({
       <ol className="curriculum-lesson-list">
         {lessons.map((lesson, index) => (
           <li key={lesson.frontmatter.lesson_id}>
-            <a className="curriculum-lesson" href={lessonHref(lesson)}>
+            <Link className="curriculum-lesson" href={lessonHref(lesson)}>
               <span className="curriculum-lesson-index" aria-hidden="true">
                 {index + 1}
               </span>
@@ -60,7 +61,7 @@ export function CurriculumPath({
                 {lesson.frontmatter.duration_minutes} min
               </span>
               <ChevronRightIcon size={16} />
-            </a>
+            </Link>
           </li>
         ))}
       </ol>

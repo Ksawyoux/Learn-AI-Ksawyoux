@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { SiteNav } from "@/components/layout/SiteNav"
 import { SiteSearch, type SearchEntry } from "@/components/layout/SiteSearch"
 import { ThemeToggle } from "@/components/layout/ThemeToggle"
@@ -55,10 +56,10 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="site-header-inner">
-        <a href="/" className="wordmark" aria-label="Learn It — home">
+        <Link href="/" className="wordmark" aria-label="Learn It — home">
           <LogoMark />
           <span className="wordmark-name">Learn It</span>
-        </a>
+        </Link>
 
         <SiteNav />
 

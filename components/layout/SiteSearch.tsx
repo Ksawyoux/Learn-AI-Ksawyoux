@@ -1,5 +1,7 @@
 "use client"
 
+import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { LessonIcon, SearchIcon, ToolIcon } from "@/components/ui/Icon"
 
@@ -41,6 +43,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
  * focus trapping, Escape, and page inertness come from the platform.
  */
 export function SiteSearch({ index }: { index: SearchEntry[] }) {
+  const router = useRouter()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
   const [active, setActive] = useState(0)
@@ -121,7 +124,8 @@ export function SiteSearch({ index }: { index: SearchEntry[] }) {
       const target = results[active]
       if (target) {
         event.preventDefault()
-        window.location.href = target.href
+        close()
+        router.push(target.href)
       }
     }
   }
@@ -193,7 +197,7 @@ export function SiteSearch({ index }: { index: SearchEntry[] }) {
             >
               {results.map((entry, i) => (
                 <li key={entry.id}>
-                  <a
+                  <Link
                     id={`palette-option-${entry.id}`}
                     role="option"
                     aria-selected={i === active}
@@ -201,6 +205,7 @@ export function SiteSearch({ index }: { index: SearchEntry[] }) {
                       i === active ? "palette-row is-active" : "palette-row"
                     }
                     href={entry.href}
+                    onClick={close}
                     onMouseEnter={() => setActive(i)}
                   >
                     <span className="palette-row-icon" aria-hidden="true">
@@ -217,7 +222,7 @@ export function SiteSearch({ index }: { index: SearchEntry[] }) {
                       <Highlight text={entry.summary} query={query} />
                     </span>
                     <span className="palette-row-group">{entry.group}</span>
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

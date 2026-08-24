@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useEffect, useState } from "react"
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "@/components/ui/Icon"
 import {
@@ -122,14 +123,14 @@ export function LevelQuiz({ pathHrefs }: LevelQuizProps) {
                 <h3>{result.label}</h3>
                 <p>{result.description}</p>
                 <div className="level-quiz-result-actions">
-                  <a
+                  <Link
                     className="button button-primary"
                     href={pathHrefs[RESULT_PATHS[result.level]]}
                     onClick={closeQuiz}
                   >
                     Start learning
                     <ChevronRightIcon size={16} />
-                  </a>
+                  </Link>
                   <button className="button button-quiet" type="button" onClick={startQuiz}>
                     Retake quiz
                   </button>
