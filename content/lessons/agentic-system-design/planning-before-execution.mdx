@@ -1,0 +1,382 @@
+---
+lesson_id: planning-before-execution
+title: Planning Before Execution
+summary: Let the agent discover the how only when the how is genuinely unknown — and fix the workflow when it is not.
+level: 3
+path: agentic-system-design
+duration_minutes: 35
+prerequisites: [tool-use-and-mcp]
+capabilities_unlocked: [plans-before-executing]
+related_patterns: []
+reusable_asset_type: template
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to decide whether a task needs a planning agent at
+all, write a plan contract that is reviewable before any code is written, and handle the
+moment a plan meets reality without either abandoning it or following it off a cliff.
+
+## Why It Matters
+
+You ask for a feature. The agent starts editing the third file before you have seen what it
+intends, and twenty minutes later you are reading a large diff trying to reconstruct a
+decision that was made in the first thirty seconds. The code is fine. The approach is wrong.
+Rejecting it costs everything after that first minute.
+
+A plan is the cheapest artifact to reject. It is also the only point where you can redirect
+the work without paying for it twice.
+
+## Mental Model
+
+Planning is delegation of the *how*.
+
+When you say "organise a team offsite", you have defined the what — the objective and its
+constraints — and left the how open. The agent's job is to chart a course: understand the
+initial state, understand the goal state, and discover a sequence of actions connecting them.
+The plan does not exist in advance; it is created in response to the request.
+
+That framing contains the decision this lesson turns on. If the how is already known, there is
+nothing to discover, and asking an agent to plan is asking it to reinvent a solved sequence
+non-deterministically.
+
+<Diagram id="plan-or-workflow" caption="One question decides it. Discovery buys adaptability at the cost of predictability; a fixed workflow buys predictability by removing the agent's freedom to choose." />
+
+## How It Works
+
+### The question that decides it
+
+**Does the how need to be discovered, or is it already known?**
+
+If it is known — a release procedure, an onboarding checklist, a migration you have run
+eleven times — constrain the agent to a fixed workflow. You are deliberately limiting its
+autonomy to remove uncertainty, and the reliability you gain is the point.
+
+If it must be discovered — an unfamiliar bug, a design with real alternatives, a task whose
+shape depends on what the code turns out to look like — a plan is the right artifact, and its
+value is that you see the approach before the work.
+
+Getting this backwards is expensive in both directions. A planning agent on a known procedure
+produces a plausible variant of a process that was already correct. A fixed workflow on a
+novel problem executes confidently past the point where it should have stopped and thought.
+
+### What belongs in a plan
+
+A plan you cannot reject cheaply is not doing its job. Four things make one reviewable:
+
+- **The goal, restated.** In the agent's words, not yours — this is where you catch a
+  misunderstanding for the price of one sentence.
+- **The current state, as found.** Which files, which behaviour, what the tests currently do.
+  A plan that does not describe the starting point was written from assumption.
+- **The steps, with their order and dependencies.** Enough to see the approach, not so much
+  that it is the diff in prose.
+- **The verification.** The exact command or observation that will say whether it worked.
+
+And one thing that must be explicit: **what the plan is not doing.** Scope stated negatively
+is what stops a plan quietly growing during execution.
+
+### Adaptation is the point, and the risk
+
+An initial plan is a starting point, not a script. When the venue is unavailable, a capable
+agent registers the constraint, re-evaluates, and proposes an alternative rather than failing.
+The same is true when a file turns out not to look the way step 2 assumed.
+
+The failure mode is silent adaptation. If the agent re-plans without telling you, you approved
+one approach and received another, and the plan has become theatre. The rule that keeps this
+honest: **deviations are surfaced, not absorbed.** Any step that cannot be executed as written
+stops and reports, with the constraint that broke it and the proposed alternative.
+
+### The planning family
+
+| Variant | Shape | Use when | Cost |
+|---|---|---|---|
+| **Fixed workflow** | you wrote the steps; the agent executes them | the how is known and repeatable | no adaptability — it breaks on the unanticipated |
+| **Plan then execute** | agent plans, you approve, agent executes | the how must be discovered and the work is worth reviewing | one review cycle before any code |
+| **Replanning** | plan, execute, re-plan on deviation | long tasks in environments that change under you | each re-plan is a new approval, or an unreviewed change |
+| **Hierarchical** | a plan of plans; steps expand as they are reached | large work where late detail is unknowable early | the top-level plan can hide an enormous subtree |
+
+Most repository work wants plan-then-execute, with replanning triggered by an explicit
+deviation report rather than by the agent's own judgement that a better route exists.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+Plan mode makes the separation structural: the agent can read and investigate, and cannot
+edit, until you approve.
+
+~~~bash
+cd your-project
+claude
+~~~
+
+Press `Shift+Tab` to enter plan mode, then state the goal and the constraints:
+
+~~~
+The importer retries permanent validation errors forever. Plan a fix.
+
+Constraints: do not change retry counts or queue configuration; keep the
+public ImportFailed event shape unchanged.
+
+In the plan, tell me: the goal in your words, what you found in the code,
+the steps with their order, the exact command that verifies it, and what
+you are deliberately not touching.
+~~~
+
+For work you will run more than once, write the plan contract into a skill so you stop
+retyping the shape:
+
+~~~bash
+mkdir -p .claude/skills/plan
+$EDITOR .claude/skills/plan/SKILL.md
+~~~
+
+~~~
+Produce a plan before any edit. The plan has five parts and no more:
+
+1. Goal, restated in your own words.
+2. Current state as found — files, behaviour, what the tests do now.
+3. Steps, ordered, with dependencies marked. Approach, not diff.
+4. Verification: the exact command, and what its passing output looks like.
+5. Out of scope: what you are deliberately not touching.
+
+Then stop. Do not edit anything until I approve.
+
+During execution: if a step cannot be done as written, stop and report the
+constraint that broke it and the alternative you propose. Do not adapt
+silently — I approved an approach, not an outcome.
+~~~
+
+For anything larger than a session, put the plan on disk so it survives one:
+
+~~~
+Write the approved plan to docs/plans/import-retry.md, with a checkbox per
+step, and tick them as you go.
+~~~
+
+  </Track>
+  <Track platform="codex">
+
+Codex has no separate plan mode, so the gate is procedural — stated in `AGENTS.md` and
+enforced by you stopping at it.
+
+~~~bash
+cd your-project
+$EDITOR AGENTS.md
+~~~
+
+~~~
+## Planning
+
+If the how is already documented — a runbook, a checklist, a procedure in
+docs/ — follow it. Do not invent a variant.
+
+Otherwise, produce a plan before any edit:
+
+1. Goal, restated in your own words.
+2. Current state as found — files, behaviour, what the tests do now.
+3. Steps, ordered, with dependencies marked.
+4. Verification: the exact command and its expected output.
+5. Out of scope: what you are deliberately not touching.
+
+Then stop and wait for approval.
+
+If a step cannot be executed as written, stop and report the constraint and
+your proposed alternative. Never adapt silently.
+~~~
+
+Then run it, and make the stop explicit in the prompt as well, since a standing rule is easier
+to slide past than a mode that will not let you type:
+
+~~~bash
+codex
+~~~
+
+~~~
+The importer retries permanent validation errors forever. Follow the
+planning section of AGENTS.md. Constraints: do not change retry counts or
+queue configuration; keep the ImportFailed event shape unchanged. Produce
+the plan and stop — do not edit any file.
+~~~
+
+Write the approved plan to `docs/plans/` before execution starts. Codex sessions are cheap to
+lose, and a plan that only exists in a transcript has to be re-derived and re-approved.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+A plan is a review artifact, and its security value is that it is reviewed *before* capability
+is exercised. Two things undermine that.
+
+**Silent replanning.** If the agent revises the approach mid-execution without surfacing it,
+your approval covered an approach that is no longer being run. Require deviation reports, and
+treat "I found a better way" during execution as a stop, not a courtesy note.
+
+**Plans built from untrusted input.** A plan derived from a ticket body, an issue comment, or
+a file someone else wrote is a plan whose steps were partly chosen by whoever wrote that text.
+Read the plan for steps you did not ask for — a step that adds a dependency, touches
+credentials, or reaches outside the stated scope is the payload, and it is far easier to spot
+in a five-step plan than in a large diff.
+
+The gate belongs on the plan *and* on the destructive steps inside it. Approving a plan is not
+approving every action it might later imply.
+</SecurityNote>
+
+## Practical Example
+
+Two tasks, opposite answers.
+
+**"Cut the release."** Your team has a release runbook: tag, build, canary, watch the error
+rate for ten minutes, promote. The how is known. Asking an agent to plan this produces a
+slightly different release process every time, and the variance is pure downside. The correct
+instruction is *follow `docs/release.md` exactly; stop and report at any step that does not
+match*.
+
+**"The importer retries permanent errors forever."** The how is not known — it depends on how
+errors are classified, where the retry decision lives, and whether the fix belongs in the
+worker or the error type. This wants a plan. What comes back:
+
+~~~
+Goal: stop permanent validation errors from being retried.
+
+Current state: worker.ts calls scheduleRetry for every caught error.
+PermanentImportError exists in errors.ts but nothing checks for it. The
+test "does not retry permanent errors" exists and is currently failing.
+
+Steps:
+1. Classify in worker.ts before scheduleRetry; route permanent errors to
+   the dead-letter path.
+2. Add the missing assertion for the dead-letter path to the existing test.
+
+Verification: npx vitest tests/imports/worker.test.ts — the two tests pass.
+
+Out of scope: retry counts, queue configuration, the ImportFailed shape.
+~~~
+
+That is four sentences long and it is enough to approve or redirect. Notice the third line: a
+failing test already existed, which is the kind of thing a plan surfaces and a diff buries.
+
+## Common Failure Mode
+
+**What people do wrong:** they ask for a plan on everything, including work with a documented
+procedure.
+
+**Why it fails:** planning is a discovery mechanism, and there is nothing to discover in a
+solved process. What you get is a plausible variant, produced non-deterministically, that
+diverges from the runbook in ways nobody intended — and because it arrives as a plan, it looks
+considered. Meanwhile the review that mattered, the one for the genuinely novel work, gets
+less attention because plans have become routine noise.
+
+**How to avoid it:** ask the one question first. Documented and repeatable means follow the
+document, and the agent's job is to stop when reality does not match it. Reserve planning for
+work where the sequence genuinely has to be discovered, and it will get the attention it
+deserves.
+
+## Practice
+
+**Setup:** take two upcoming tasks — one you have done before, one you have not.
+
+**Task:**
+
+1. For each, answer the question: is the how known or does it need discovering? Write the
+   answer down before doing anything.
+2. For the known one, point the agent at the existing procedure and require it to stop at any
+   step that does not match reality.
+3. For the unknown one, get a plan with all five parts, including what is deliberately out of
+   scope.
+4. Reject the first plan on one specific ground and get a second. Note how much cheaper that
+   was than rejecting a diff.
+5. During execution, force a deviation — change a file the plan assumed — and confirm the
+   agent stops and reports rather than adapting silently.
+6. Put the approved plan on disk and finish the work from it in a fresh session.
+
+**Success criteria:** the known task followed the existing procedure without a new plan; the
+unknown task's plan named its out-of-scope explicitly; the forced deviation produced a stop
+and a proposal, not a quiet adaptation.
+
+**Stretch goal:** find a plan you approved recently and check the diff against it. Anything in
+the diff that is not in the plan is either scope creep or a deviation that was never reported.
+
+## Verification
+
+1. What single question decides whether to use a planning agent?
+   *Does the how need to be discovered, or is it already known? Known means a fixed workflow.*
+
+2. Why is a plan cheaper to reject than a diff?
+   *It is produced before any work, so rejecting it costs one review cycle rather than the
+   implementation that followed the wrong approach.*
+
+3. Your agent finds a better approach at step 3 and takes it. What is wrong?
+   *You approved an approach and a different one ran. Deviations must be surfaced as a stop
+   with a proposed alternative, not absorbed.*
+
+4. Which part of a plan most often prevents scope creep?
+   *The out-of-scope section. Stated negatively, it is what a growing diff can be checked
+   against.*
+
+5. When is hierarchical planning the wrong choice?
+   *When the top-level plan is short enough to look approvable while hiding a large subtree
+   that nobody reviewed. Detail deferred is detail unreviewed.*
+
+## Key Takeaway
+
+Planning delegates the how, so it earns its cost only when the how is genuinely unknown — for
+a documented procedure, constrain the agent to the document and let it stop where reality
+diverges. When you do plan, make the plan reviewable: the goal restated, the state as found,
+ordered steps, the verification command, and an explicit out-of-scope. Adaptation is the
+pattern's strength and its risk, so require deviations to be surfaced as a stop rather than
+absorbed silently — otherwise you approved one approach and received another, and the plan was
+only ever theatre.
+
+## Your Reusable Asset
+
+<ReusableAsset type="template">
+
+**Plan Contract**
+
+Copy into `docs/plans/<task>.md`. If a section is empty, the plan is not ready to approve.
+
+~~~markdown
+# Plan: <task>
+
+## Decision
+The how is: known (follow `<runbook path>` — no plan needed) / to be discovered.
+
+## Goal
+<the objective, restated by the agent in its own words>
+
+## Current state, as found
+- Files: <paths and what they currently do>
+- Behaviour: <what happens now>
+- Tests: <what exists, what passes, what fails today>
+
+## Steps
+1. <approach, not diff> — depends on: —
+2. <...> — depends on: 1
+
+## Verification
+Command: `<exact command>`
+Passing looks like: <the output that means it worked>
+
+## Out of scope
+- <what is deliberately not being touched, and why>
+
+## Deviation log
+| Step | Constraint that broke it | Proposed alternative | Approved? |
+|---|---|---|---|
+~~~
+
+**Rules of the contract**
+
+- [ ] The plan is produced before any edit, and execution waits for approval.
+- [ ] The current state was read, not assumed.
+- [ ] Verification is a command, not "check that it works".
+- [ ] Out of scope is stated, so the diff can be checked against it.
+- [ ] Any step that cannot run as written stops and reports. No silent adaptation.
+- [ ] The plan lives on disk if the work outlives one session.
+- [ ] Destructive steps inside an approved plan still need their own gate.
+
+</ReusableAsset>

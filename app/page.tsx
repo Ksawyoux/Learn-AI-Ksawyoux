@@ -26,6 +26,12 @@ const PATH_COPY: Record<
     blurb:
       "Configure a workspace an agent can work inside repeatedly — and safely enough to leave running.",
   },
+  "agentic-system-design": {
+    label: "Agentic System Design",
+    level: "Level 3",
+    blurb:
+      "Compose the patterns into systems: chain, route, parallelise, and critique work an agent does on your behalf.",
+  },
 }
 
 export default function Home() {
@@ -118,7 +124,7 @@ export default function Home() {
       <section className="paths" aria-labelledby="paths-heading">
         <div className="paths-head">
           <h2 className="section-title" id="paths-heading">
-            Three paths, in order
+            Four paths, in order
           </h2>
           <p className="section-lede">
             Prerequisites are advisory. Nothing is locked, and you can start wherever you

@@ -43,3 +43,6 @@ blob-report/
 # committing one records a gitlink with no .gitmodules URL, which fails
 # any CI clone that initialises submodules.
 .claude/worktrees/
+
+# Local design-hook cache
+.impeccable/hook.cache.json

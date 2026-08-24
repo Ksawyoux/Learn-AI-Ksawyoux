@@ -1,0 +1,151 @@
+{
+  "id": "rag-pipeline",
+  "title": "Indexing runs once, retrieval runs every question",
+  "description": "A retrieval system is two pipelines that meet at a store, and confusing them is the commonest design error. The indexing pipeline runs ahead of time and rarely: documents are loaded, split into chunks, embedded into vectors, and written to a store alongside their text and their metadata. Every decision made here - especially the chunk boundary - is frozen into the store and can only be changed by reindexing. The retrieval pipeline runs on every question: the question is embedded, the store is searched by vector similarity and by lexical match, the two ranked lists are fused, a metadata filter drops what is stale or out of scope, and the survivors are placed into the model's context with their citations before it answers. The model never searches. It reads what retrieval chose, which is why a retrieval failure and a generation failure look identical from the outside and must be measured apart.",
+  "viewBox": [
+    0,
+    0,
+    640,
+    384
+  ],
+  "bands": [
+    {
+      "label": "INDEXING - RUNS ONCE, FREEZES YOUR CHOICES",
+      "y": 16
+    },
+    {
+      "label": "THE STORE - VECTOR + TEXT + METADATA PER CHUNK",
+      "y": 140
+    },
+    {
+      "label": "RETRIEVAL - RUNS ON EVERY SINGLE QUESTION",
+      "y": 226
+    }
+  ],
+  "nodes": [
+    {
+      "id": "load",
+      "x": 20,
+      "y": 34,
+      "w": 140,
+      "h": 56,
+      "title": "Load",
+      "sub": "the source docs",
+      "tone": "default"
+    },
+    {
+      "id": "chunk",
+      "x": 176,
+      "y": 34,
+      "w": 148,
+      "h": 56,
+      "title": "Chunk",
+      "sub": "the frozen choice",
+      "tone": "accent"
+    },
+    {
+      "id": "embed",
+      "x": 340,
+      "y": 34,
+      "w": 140,
+      "h": 56,
+      "title": "Embed",
+      "sub": "text to vector",
+      "tone": "default"
+    },
+    {
+      "id": "write",
+      "x": 496,
+      "y": 34,
+      "w": 132,
+      "h": 56,
+      "title": "Write",
+      "sub": "one row each",
+      "tone": "default"
+    },
+    {
+      "id": "store",
+      "x": 20,
+      "y": 158,
+      "w": 608,
+      "h": 50,
+      "title": "One row per chunk",
+      "sub": "vector, the text, source, section, owner, verified-at",
+      "tone": "default"
+    },
+    {
+      "id": "query",
+      "x": 20,
+      "y": 244,
+      "w": 190,
+      "h": 58,
+      "title": "Embed the question",
+      "sub": "the indexing model",
+      "tone": "default"
+    },
+    {
+      "id": "search",
+      "x": 226,
+      "y": 244,
+      "w": 196,
+      "h": 58,
+      "title": "Search both ways",
+      "sub": "vector + lexical, fused",
+      "tone": "default"
+    },
+    {
+      "id": "filter",
+      "x": 438,
+      "y": 244,
+      "w": 190,
+      "h": 58,
+      "title": "Filter on metadata",
+      "sub": "drop stale, drop foreign",
+      "tone": "default"
+    },
+    {
+      "id": "answer",
+      "x": 20,
+      "y": 322,
+      "w": 608,
+      "h": 46,
+      "title": "Into the context, with citations",
+      "sub": "the model never searches, it reads what retrieval chose",
+      "tone": "sunken"
+    }
+  ],
+  "edges": [
+    {
+      "d": "M160 62 H 176",
+      "tone": "default"
+    },
+    {
+      "d": "M324 62 H 340",
+      "tone": "default"
+    },
+    {
+      "d": "M480 62 H 496",
+      "tone": "default"
+    },
+    {
+      "d": "M562 90 V 158",
+      "tone": "default"
+    },
+    {
+      "d": "M115 208 V 244",
+      "tone": "dashed"
+    },
+    {
+      "d": "M210 273 H 226",
+      "tone": "default"
+    },
+    {
+      "d": "M422 273 H 438",
+      "tone": "default"
+    },
+    {
+      "d": "M533 302 V 322",
+      "tone": "default"
+    }
+  ]
+}

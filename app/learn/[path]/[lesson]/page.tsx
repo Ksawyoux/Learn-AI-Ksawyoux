@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation"
 import { MDXRemote } from "next-mdx-remote/rsc"
 import { ModuleRail, type NavPath } from "@/components/layout/ModuleRail"
-import { mdxComponents, slugify } from "@/components/mdx"
+import { createMdxComponents, slugify } from "@/components/mdx"
 import { mdxOptions } from "@/lib/content/mdx-options"
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/Icon"
 import { analyzeBody } from "@/lib/content/body"
@@ -12,6 +12,7 @@ const PATH_LABELS: Record<LessonPath, string> = {
   orientation: "Orientation",
   "ai-user": "AI User",
   "ai-operator": "AI Operator",
+  "agentic-system-design": "Agentic System Design",
 }
 
 export function generateStaticParams() {
@@ -97,7 +98,7 @@ export default async function LessonPage({
           <div className="prose">
             <MDXRemote
               source={lesson.body}
-              components={mdxComponents}
+              components={createMdxComponents(lesson.reusableAssetSource)}
               options={mdxOptions}
             />
           </div>

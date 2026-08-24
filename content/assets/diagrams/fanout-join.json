@@ -1,0 +1,141 @@
+{
+  "id": "fanout-join",
+  "title": "The same five tasks, run as a line and as a fan-out",
+  "description": "The upper band runs five tasks in sequence — four reads and a synthesis — so wall-clock is the sum of all five. The lower band runs the four reads concurrently into a barrier, then synthesises, so wall-clock is the slowest single branch plus the synthesis. Two of the parallel branches are joined by a dashed marker showing they write the same path, which means they must be isolated in separate worktrees or serialised. The join is marked as the only place that commits, and as the place that must report a branch that failed rather than synthesising over the gap.",
+  "viewBox": [0, 0, 640, 376],
+  "bands": [
+    { "label": "SEQUENTIAL — WALL-CLOCK IS THE SUM", "y": 16 },
+    { "label": "FAN-OUT — WALL-CLOCK IS THE SLOWEST BRANCH", "y": 116 }
+  ],
+  "nodes": [
+    {
+      "id": "seq-a",
+      "x": 12,
+      "y": 34,
+      "w": 118,
+      "h": 44,
+      "title": "read A",
+      "sub": "4s",
+      "tone": "sunken"
+    },
+    {
+      "id": "seq-b",
+      "x": 138,
+      "y": 34,
+      "w": 118,
+      "h": 44,
+      "title": "read B",
+      "sub": "4s",
+      "tone": "sunken"
+    },
+    {
+      "id": "seq-c",
+      "x": 264,
+      "y": 34,
+      "w": 118,
+      "h": 44,
+      "title": "write C",
+      "sub": "6s",
+      "tone": "sunken"
+    },
+    {
+      "id": "seq-d",
+      "x": 390,
+      "y": 34,
+      "w": 118,
+      "h": 44,
+      "title": "write D",
+      "sub": "6s",
+      "tone": "sunken"
+    },
+    {
+      "id": "seq-join",
+      "x": 516,
+      "y": 34,
+      "w": 112,
+      "h": 44,
+      "title": "synthesise",
+      "sub": "3s · total 23s",
+      "tone": "default"
+    },
+    {
+      "id": "par-a",
+      "x": 12,
+      "y": 134,
+      "w": 210,
+      "h": 40,
+      "title": "b1 · read A",
+      "sub": "reader — no isolation needed",
+      "tone": "default"
+    },
+    {
+      "id": "par-b",
+      "x": 12,
+      "y": 182,
+      "w": 210,
+      "h": 40,
+      "title": "b2 · read B",
+      "sub": "reader — no isolation needed",
+      "tone": "default"
+    },
+    {
+      "id": "par-c",
+      "x": 12,
+      "y": 230,
+      "w": 210,
+      "h": 40,
+      "title": "b3 · write C",
+      "sub": "writer — own worktree",
+      "tone": "default"
+    },
+    {
+      "id": "par-d",
+      "x": 12,
+      "y": 278,
+      "w": 210,
+      "h": 40,
+      "title": "b4 · write D",
+      "sub": "writer — own worktree",
+      "tone": "default"
+    },
+    {
+      "id": "join",
+      "x": 320,
+      "y": 182,
+      "w": 308,
+      "h": 88,
+      "title": "Join",
+      "sub": "reports failed branches by id · commits once",
+      "tone": "accent"
+    },
+    {
+      "id": "clock",
+      "x": 320,
+      "y": 288,
+      "w": 308,
+      "h": 40,
+      "title": "total 9s",
+      "sub": "slowest branch, then the synthesis",
+      "tone": "sunken"
+    },
+    {
+      "id": "collision",
+      "x": 12,
+      "y": 326,
+      "w": 210,
+      "h": 44,
+      "title": "b3 and b4 write the same path",
+      "sub": "isolate, or serialise",
+      "tone": "accent"
+    }
+  ],
+  "edges": [
+    { "d": "M130 56 H 138 M256 56 H 264 M382 56 H 390 M508 56 H 516", "tone": "default" },
+    {
+      "d": "M222 154 H 280 M222 202 H 280 M222 250 H 280 M222 298 H 280 M280 154 V 298 M280 226 H 320",
+      "tone": "default"
+    },
+    { "d": "M474 270 V 288", "tone": "default" },
+    { "d": "M117 270 V 278 M117 318 V 326", "tone": "dashed" }
+  ]
+}

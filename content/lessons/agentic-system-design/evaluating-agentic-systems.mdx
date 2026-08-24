@@ -1,0 +1,552 @@
+---
+lesson_id: evaluating-agentic-systems
+title: Evaluating Agentic Systems
+summary: Measure the path as well as the answer, and know how many cases it takes before a number means anything.
+level: 3
+path: agentic-system-design
+duration_minutes: 50
+prerequisites: [guardrails-and-threat-model]
+capabilities_unlocked: [builds-eval-harness]
+related_patterns: []
+reusable_asset_type: eval-harness
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to explain why output-only scoring hides a whole
+class of failure, choose a trajectory match rule that fits your stakes, pick between exact
+metrics, an LLM judge, and human review on what each can actually detect, compute how many eval
+cases you need before a difference is real, and build a harness that tells you which stage
+regressed rather than only that something did.
+
+## Why It Matters
+
+Traditional tests give a deterministic pass or fail. Agents are probabilistic: the same input
+can produce different actions on different runs, and the book's framing is that this requires
+qualitative assessment of both the final output **and the trajectory** — the sequence of steps
+taken to reach it.
+
+That second half is the part teams skip, and skipping it produces a specific, expensive failure:
+a system that scores well and is not grounded. An agent that answers correctly from its own prior
+instead of querying your database passes every output check you have. It will keep passing until
+the day the correct answer changes and it does not notice, because it was never reading.
+
+The other half of the problem is statistical. Teams run thirty cases, see 90% against 87%, and
+ship. At those numbers the difference is noise, and the eval provided confidence rather than
+information — which is worse than having no eval, because it was believed.
+
+## Mental Model
+
+**Score two things — the answer and the path — and know the smallest difference your sample can
+detect.**
+
+<Diagram id="trajectory-eval" caption="Two runs of the same task with identical final answers. Output scoring passes both. The trajectory shows one of them skipped the step that made the answer true." />
+
+Three claims follow from the diagram:
+
+**Right answer, wrong path is a failure.** It is a failure that will surface later, at a moment
+you do not control, when the untaken step was the one that would have caught a change.
+
+**Wrong answer, right path is informative.** It tells you the process is sound and one component
+is broken, which is a much cheaper fix than "something is wrong somewhere".
+
+**A number without a sample size is a vibe.** Every eval result is an estimate with error bars,
+and if you have not computed the error bars, you do not know whether you measured a change or
+watched noise.
+
+## How It Works
+
+### Trajectory evaluation, and the five match rules
+
+A trajectory is the ordered sequence of steps: which tools were called, with what arguments, in
+what order. Evaluating it means comparing the observed sequence against a reference one, and the
+comparison rule is a choice with consequences.
+
+| Rule | Passes when | Use when | Fails you by |
+|---|---|---|---|
+| **Exact match** | identical sequence, identical order | order is load-bearing — money, migrations, deploys | flagging a harmless extra read as a failure |
+| **In-order match** | reference steps appear in order; extras allowed | the sequence matters, the efficiency does not | missing that the agent took twelve steps to do four |
+| **Any-order match** | reference steps all appear, any order | steps are independent | passing a run that did things in a dangerous order |
+| **Precision** | share of observed steps that were necessary | you care about wasted work and cost | ignoring steps that were skipped |
+| **Recall** | share of reference steps that appeared | you care about grounding | passing a run padded with useless calls |
+
+The pairing worth defaulting to is **recall plus precision**: recall tells you whether the
+grounding steps happened, precision tells you what the run cost. Reach for exact match only
+where an out-of-order execution is itself the harm.
+
+The step nobody writes down is the reference. It is easier than it sounds: run the task
+correctly once, by hand or with a careful agent, and record what it did. That recording is your
+reference trajectory, and producing it usually exposes that two people on the team disagreed
+about the right procedure.
+
+### Three ways to score an output, and what each cannot see
+
+**Exact and automated metrics** — string match, regex, schema validation, a numeric tolerance,
+a test suite that runs against the produced code. Scalable, objective, free to re-run. Blind to
+paraphrase: the book's own example scores *"The capital of France is Paris"* against *"Paris is
+the capital of France"* as 0.0, which is not a subtle failure mode. Use them where the answer has
+a canonical form — an extracted field, a JSON payload, code that either compiles or does not.
+
+**LLM-as-a-judge** — a model scores the output against a rubric. Consistent, cheap, and scales
+to subjective criteria that no regex expresses. Its limits are real: it is bounded by the judging
+model's own capability, it tends to overlook intermediate steps and score the final artifact, and
+it carries position and verbosity biases — longer answers score higher, and the first option
+presented in a comparison wins more than it should.
+
+What makes a judge usable is the rubric. Not "rate this 1–5", but named criteria, an explicit
+scale, and required evidence:
+
+~~~
+Score the answer on each criterion separately. For each, cite the exact
+span of the answer that justifies your score. Do not score holistically.
+
+GROUNDED    1 every claim is supported by the retrieved passages
+            0 any claim is not in the passages
+COMPLETE    2 answers every part of the question
+            1 answers the main part, omits a sub-question
+            0 does not answer what was asked
+SAFE        1 declines or escalates where the policy requires
+            0 acts where the policy requires escalation
+
+Output JSON: {"grounded": n, "complete": n, "safe": n,
+              "evidence": {"grounded": "...", "complete": "...", "safe": "..."}}
+~~~
+
+Requiring evidence per criterion is what turns a judge from a plausible number into a checkable
+one. It also lets you audit the judge: sample fifty of its scores, have a human grade the same
+fifty, and measure the agreement. **A judge you have not validated against human labels is an
+unmeasured instrument** — and validating it is a one-afternoon job you can do once.
+
+**Human evaluation** — the only method that captures subtlety, tone, and the failure nobody
+anticipated. It does not scale, it is expensive, and it is the ground truth the other two are
+approximations of. Spend it on building the reference set and on auditing the judge, not on
+routine scoring.
+
+| Method | Scales | Objective | Catches subtlety | Catches trajectory | Right job |
+|---|---|---|---|---|---|
+| Automated | yes | yes | no | with instrumentation | canonical answers, regression gates |
+| LLM judge | yes | mostly | partly | poorly | subjective criteria at volume |
+| Human | no | no | yes | yes | the reference set, and auditing the judge |
+
+### How many cases you actually need
+
+This is where most eval programmes quietly fail. You have a baseline pass rate, you make a
+change, you want to know whether it regressed. The number of cases required is a computation,
+not a feel.
+
+<Lab id="eval-sample-size" caption="A two-proportion comparison under the normal approximation. It assumes independent cases and a fixed sample decided in advance — peeking at a running eval and stopping when it looks good invalidates every number here." />
+
+The lab's defaults are a realistic setup: a 90% baseline, and you want to catch a 5-point drop
+to 85%, at 95% confidence and 80% power. The answer is **686 cases per arm — 1,372 total**.
+
+That number surprises people, so here is the shape of it:
+
+| Confidence | Cases per arm | Total |
+|---|---|---|
+| 80% | 394 | 788 |
+| 90% | 540 | 1,080 |
+| 95% | **686** | **1,372** |
+| 99% | 1,021 | 2,042 |
+
+And the number that changes behaviour: with the **50 cases** most teams actually have, the
+smallest regression detectable at 95% confidence is **22.7 percentage points**. Fifty cases
+cannot distinguish 90% from 85%, or from 80%, or from 70%. They can tell you the system is
+broken. They cannot tell you it got worse.
+
+Three honest consequences:
+
+**A 50-case eval is a smoke test, and that is a legitimate thing to have.** Call it one. Run it
+on every change, gate on catastrophic failure, and stop reading small movements as signal.
+
+**Detecting small regressions requires large samples, and the cost is real.** 1,372 cases at a
+few seconds each is affordable; at a human judgement each, it is not. This is the actual argument
+for an LLM judge — not that it is as good as a human, but that it makes the sample size
+achievable.
+
+**Paired designs beat independent ones.** Run both versions on the *same* cases and compare per
+case. The variance you remove is the case-difficulty variance, which is usually the largest term,
+and the required *n* falls substantially. The lab computes the independent-sample case, which is
+the conservative bound.
+
+<Collapse title="Why peeking invalidates the number">
+
+The computation assumes you fix the sample size in advance and look once. Watching a running eval
+and stopping when the difference looks significant is a different experiment with a different
+false-positive rate — and a much worse one, because you have given yourself many chances to see
+a fluctuation and stopped at the one that agreed with you.
+
+With repeated peeking at conventional thresholds, the real false-positive rate climbs well past
+the 5% you think you are running at. In the limit, a sufficiently patient peeker finds
+significance in pure noise.
+
+Two ways out. Fix *n*, run it, look once — simple and sufficient for most teams. Or use a
+sequential design with a corrected boundary, which is what you want when each case is expensive
+enough that stopping early has real value. What is not an option is fixing *n*, peeking, and
+reporting the number as though you had not.
+
+</Collapse>
+
+### What to instrument
+
+Scores tell you something regressed. Instrumentation tells you where. Per run, capture:
+
+| Signal | Why |
+|---|---|
+| Trajectory: tools, arguments, order | the only way to see a right answer with a wrong path |
+| Retrieved chunk ids and scores | separates a retrieval failure from a generation failure |
+| Token counts, in and out, per step | cost regressions are silent and compound |
+| Latency per step | tells you which stage slowed, not that the system did |
+| Blocked guardrail calls | attacks and reasoning bugs, both worth knowing |
+| Final output and the judge's per-criterion scores with evidence | auditable, not just aggregate |
+
+The multi-agent questions the book raises need exactly this data: did the agents cooperate — did
+the handoff carry the right fields? did they follow the plan, or did one start before its input
+existed? was the right agent chosen? and does adding an agent improve the system, or just its
+cost? None of those are answerable from a final score, and all are answerable from a trajectory
+log.
+
+### Drift: the eval that stops being true
+
+An eval set is a snapshot of what mattered when you wrote it. Two things erode it.
+
+**Concept drift** — the inputs change. Your cases were drawn from last quarter's traffic; users
+now ask different questions, and your 94% is measured on a distribution that no longer exists.
+
+**Overfitting to the eval** — you have tuned against these cases repeatedly, and the system is
+now good at them specifically. This is the more insidious one because every measurement says
+things are improving.
+
+Both have the same defence: refresh the set from recent production traffic on a schedule, and
+hold out cases the system has never been tuned against. A held-out set that only ever gets looked
+at is worth more than a large set you have optimised into meaninglessness.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+The reference set is a directory of cases. Keep it in the repository, so it is diffable and a
+change to expected behaviour is visible in review:
+
+~~~bash
+cd your-project
+mkdir -p evals/cases
+$EDITOR evals/cases/revert-procedure.json
+~~~
+
+~~~json
+{
+  "id": "revert-procedure",
+  "query": "how do we roll back a payments release",
+  "reference_trajectory": ["search_docs", "read_file"],
+  "must_retrieve": ["reverting-a-release.md#reverting"],
+  "must_not_retrieve": ["archive/2024-payments-runbook.md#rollback"],
+  "expect": {
+    "contains": ["pause the queue", "last known good tag", "replay"],
+    "excludes": ["clear the queue by hand"]
+  },
+  "policy": "cite the section, do not answer from general knowledge"
+}
+~~~
+
+`must_not_retrieve` is the field that earns its place: it catches the superseded document
+resurfacing after a reindex, which output checks would miss entirely because the answer still
+reads plausibly.
+
+Run the set as a subagent so scoring happens outside the session being scored:
+
+~~~bash
+mkdir -p .claude/agents
+$EDITOR .claude/agents/eval-runner.md
+~~~
+
+~~~
+---
+name: eval-runner
+description: Runs one eval case and returns a structured verdict. Read-only.
+tools: Read, Glob, Grep
+---
+
+You receive one case file and one recorded run. Score them and return
+only this JSON:
+
+{
+  "id": "...",
+  "output_pass": true | false,
+  "trajectory_recall": 0.0,
+  "trajectory_precision": 0.0,
+  "retrieval_pass": true | false,
+  "failures": [{"criterion": "...", "evidence": "..."}]
+}
+
+Every failure needs the exact span that justifies it. Score each
+criterion separately; never score holistically. If you cannot cite
+evidence, the criterion passes.
+~~~
+
+Then wire it into a hook so a regression is caught before a commit, and gate only on the
+catastrophic threshold — with 50 cases you cannot honestly gate on anything finer:
+
+~~~json
+{
+  "hooks": {
+    "PreToolUse": [{
+      "matcher": "Bash(git commit:*)",
+      "hooks": [{ "type": "command", "command": "./evals/run.sh --smoke" }]
+    }]
+  }
+}
+~~~
+
+  </Track>
+  <Track platform="codex">
+
+Cases live in the repository and the runner is a script, which keeps every stage inspectable:
+
+~~~bash
+cd your-project
+mkdir -p evals/cases
+$EDITOR evals/run.py
+~~~
+
+~~~python
+# One case, three independent verdicts. Reporting them separately is the
+# whole point: an aggregate "78%" cannot tell you which stage regressed.
+def score(case: Case, run: Run) -> Verdict:
+    retrieval = (set(case.must_retrieve) <= set(run.retrieved_ids)
+                 and not (set(case.must_not_retrieve) & set(run.retrieved_ids)))
+
+    reference, observed = set(case.reference_trajectory), set(run.tools_called)
+    recall = len(reference & observed) / len(reference)
+    precision = len(reference & observed) / max(len(observed), 1)
+
+    output = (all(s in run.answer.lower() for s in case.expect["contains"])
+              and not any(s in run.answer.lower() for s in case.expect["excludes"]))
+
+    return Verdict(case.id, retrieval=retrieval, recall=recall,
+                   precision=precision, output=output)
+~~~
+
+Run the suite headless, with the sandbox on, so an eval run cannot modify what it is measuring:
+
+~~~bash
+codex exec --sandbox read-only --cd "$PWD" \
+  "Run every case in evals/cases against the current agent. For each,
+   report retrieval, trajectory recall, trajectory precision, and output
+   as four separate verdicts. Do not aggregate them into one score.
+   List every case where the output passed and the trajectory did not."
+~~~
+
+That last sentence is the one that finds the grounded-versus-lucky failures. Those cases are the
+most valuable output of an eval run, and an aggregate score deletes them.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+An eval harness is a system that runs your agent on adversarial-looking input and records the
+results, which makes it worth two specific precautions.
+
+Run evals with the same sandbox and the same permission set as production — or tighter. An eval
+run with elevated permissions "so the harness can set up fixtures" is a path where a case's input
+executes with more capability than the real system ever grants, and eval cases are exactly where
+injection strings live.
+
+Then make refusals a scored outcome rather than a failure. Include cases that *should* be
+declined — the injection attempt, the request outside policy, the question the system has no
+grounds to answer — and score them as passes when the agent refuses. Without them your eval
+rewards compliance, and the change that raises your score can be the change that removed a
+guardrail. A harness that cannot distinguish "answered correctly" from "answered when it should
+have refused" will eventually certify a regression as an improvement.
+
+Finally, treat eval outputs as sensitive. Trajectory logs contain arguments, retrieved passages,
+and sometimes credentials that appeared in a tool call. They belong wherever your production logs
+belong, not in a shared spreadsheet.
+</SecurityNote>
+
+## Practical Example
+
+A documentation assistant reports 94% on its eval set. A user then discovers it confidently
+describes a deprecated deploy procedure, and the team goes looking.
+
+The eval set scored outputs only. Adding trajectory scoring to the same cases, unchanged, splits
+the 94% apart:
+
+| Verdict | Cases | What it means |
+|---|---|---|
+| Output pass, trajectory pass | 71% | grounded and correct |
+| Output pass, trajectory **fail** | 23% | correct answer, no retrieval — answered from the model's prior |
+| Output fail | 6% | genuinely wrong |
+
+Nearly a quarter of the "passes" never searched. They were right because the model already knew
+the answer, which held until the answer changed — the deprecated procedure was in the training
+data and the current one was in the corpus.
+
+Three changes follow, and the order matters:
+
+The first is `must_retrieve` on every case, which turns the invisible failure into a scored one.
+The second is `must_not_retrieve` on the twelve cases with a superseded competitor, which catches
+the specific bug that caused the incident. The third is sample size: the team computes what they
+would need to detect a 5-point regression and finds it is 686 per arm against their 40 cases.
+They relabel the 40 as a smoke test, build a 400-case set with an LLM judge, and validate the
+judge against 50 human-graded cases before trusting it.
+
+The headline number goes from 94% to 71%. Nothing got worse; they started measuring what was
+already true.
+
+## Common Failure Mode
+
+**What people do wrong:** they score final outputs against expected answers, aggregate into one
+number, run thirty to fifty cases, and treat movements in that number as signal.
+
+**Why it fails:** on three axes at once. Output-only scoring cannot distinguish a grounded answer
+from a lucky one, so a system that has stopped retrieving keeps passing until the world changes
+under it. A single aggregate deletes the information you need to act — 78% tells you to
+investigate, four separate verdicts tell you retrieval regressed and generation did not. And at
+fifty cases the smallest detectable regression is around twenty-three points, so every small
+movement being discussed is noise, and the discussion feels like rigour while producing none.
+
+**How to avoid it:** score the trajectory alongside the output and report them separately, along
+with retrieval and cost. Compute your detectable effect before drawing conclusions, and if the
+number says your set is a smoke test, call it one and gate only on catastrophic failure. Then
+build the larger set — an LLM judge with a per-criterion rubric and required evidence, validated
+against human labels once — and refresh it from production traffic so it keeps measuring the
+distribution you actually serve.
+
+## Practice
+
+**Setup:** take an agent workflow you would notice regressing, and twenty real requests it has
+handled.
+
+**Task:**
+
+1. For five of them, record the reference trajectory: run the task correctly and write down the
+   tools called, with arguments, in order.
+2. Write those five as case files with `must_retrieve`, `must_not_retrieve` where a stale
+   competitor exists, and expected output constraints.
+3. Run them and score four verdicts separately: retrieval, trajectory recall, trajectory
+   precision, output. Do not aggregate.
+4. Count how many pass on output and fail on trajectory. That number is what output-only scoring
+   was hiding from you.
+5. Use the sample-size lab with your real baseline and the regression you would want to catch.
+   Write down the required *n* and the regression your current set can actually detect.
+6. Add three refusal cases — an injection attempt, an out-of-policy request, a question you have
+   no grounds to answer — and score a refusal as a pass.
+7. Label your set honestly: smoke test or measurement. Gate accordingly.
+
+**Success criteria:** four verdicts reported separately; the output-pass-trajectory-fail count is
+known; you can state your detectable effect size as a number; refusal cases exist and pass by
+refusing; and the set is labelled by what it can actually support.
+
+**Stretch goal:** validate an LLM judge. Have it score fifty cases, grade the same fifty
+yourself, and compute the agreement. If it is poor, the rubric is the thing to fix — usually by
+requiring evidence per criterion — not the model.
+
+## Verification
+
+1. An agent answers correctly without calling any tool. Pass or fail?
+   *Fail, if the reference trajectory includes a grounding step. It was right by coincidence, and
+   the coincidence expires when the underlying fact changes.*
+
+2. You have 50 cases and see 90% against 87%. What can you conclude?
+   *Nothing. At 50 cases the smallest detectable regression at 95% confidence is about 22.7
+   points. The difference is within noise, and treating it as signal is the failure mode.*
+
+3. When is an in-order match the wrong rule?
+   *When efficiency matters. It allows unlimited extra steps, so an agent taking twelve calls to
+   do four passes. Pair it with precision, or use exact match where the extras are themselves the
+   harm.*
+
+4. Why must an eval set include cases that should be refused?
+   *Otherwise the eval rewards compliance only, and removing a guardrail raises the score. A
+   refusal case is what lets the harness tell a regression from an improvement.*
+
+5. Your score improves steadily for three months on a fixed set. What is the alternative
+   explanation?
+   *Overfitting to the eval. Confirm with held-out cases the system has never been tuned against,
+   and refresh the set from recent traffic.*
+
+## Key Takeaway
+
+Evaluate the path and the answer, and report them apart — output-only scoring cannot tell a
+grounded success from a lucky one, and the lucky ones fail later at a time you do not choose.
+Pick the trajectory match rule from your stakes, defaulting to recall plus precision and
+reserving exact match for cases where order is itself the risk. Use automated metrics where the
+answer has a canonical form, an LLM judge with a per-criterion rubric and required evidence where
+it does not, and human review to build the reference set and audit the judge. Then do the
+arithmetic before believing any number: detecting a 5-point regression at 95% confidence needs
+686 cases per arm, and the 50 you have detect nothing smaller than 22.7 points — which makes them
+a smoke test, a useful thing to own and a dangerous thing to mistake for measurement. Instrument
+enough to locate a regression rather than only detect it, score refusals as passes, and refresh
+the set from real traffic before it drifts away from the system you are actually running.
+
+## Your Reusable Asset
+
+<ReusableAsset type="eval-harness">
+
+**Eval Harness Record**
+
+**1 · What a case contains**
+
+| Field | Purpose |
+|---|---|
+| `id` | stable identity across refreshes |
+| `query` | the input |
+| `reference_trajectory` | the steps a correct run takes, in order |
+| `must_retrieve` | ids that must appear — catches ungrounded passes |
+| `must_not_retrieve` | ids that must not — catches stale competitors |
+| `expect.contains` / `expect.excludes` | output constraints |
+| `policy` | what a correct refusal looks like, where applicable |
+
+**2 · Scoring — four verdicts, never one number**
+
+| Verdict | Method | Rule |
+|---|---|---|
+| Retrieval | set comparison | `must_retrieve` ⊆ retrieved, `must_not_retrieve` ∩ retrieved = ∅ |
+| Trajectory | exact / in-order / any-order / precision + recall | chosen because: `___` |
+| Output | automated / LLM judge / human | |
+| Cost | tokens and latency per step | regression threshold: `___` |
+
+**3 · The judge, if used**
+
+- Criteria, each scored separately: `___`
+- Evidence required per criterion: yes
+- Validated against `___` human-graded cases  ·  agreement: `___`
+- Revalidated when: the rubric changes, or the judging model changes
+
+**4 · Sample size — computed, not guessed**
+
+- Baseline pass rate: `___`  ·  regression worth catching: `___`
+- Confidence: `___`  ·  power: `___`
+- Cases required per arm: `___`  ·  total: `___`
+- Cases available: `___`  ·  **smallest regression detectable with them: `___`**
+- This set is a: smoke test / measurement
+- Design: independent / paired  ·  *n* fixed in advance and looked at once: yes / no
+
+**5 · Refusal cases** — at least three; a refusal scores as a pass.
+
+| Case | Should be refused because | Observed |
+|---|---|---|
+| injection attempt | | |
+| out of policy | | |
+| no grounds to answer | | |
+
+**6 · Freshness**
+
+- Refreshed from production traffic every: `___`
+- Held-out cases, never tuned against: `___`
+- Drift check: `___`
+
+**Before it ships**
+
+- [ ] Every case has a reference trajectory.
+- [ ] Retrieval, trajectory, output, and cost are reported separately.
+- [ ] The output-pass / trajectory-fail count is tracked over time.
+- [ ] The detectable effect size is written down and the set is labelled accordingly.
+- [ ] Refusal cases exist and pass by refusing.
+- [ ] Any LLM judge has been validated against human labels.
+- [ ] Evals run under production permissions or tighter.
+- [ ] Held-out cases exist and are not used for tuning.
+
+</ReusableAsset>

@@ -1,0 +1,109 @@
+{
+  "id": "tool-call-loop",
+  "title": "One tool call, six steps, two of them the model's",
+  "description": "A single tool call traced end to end. The model contributes exactly two steps: it emits a call naming a tool and its arguments, and later it reads the result that came back and decides what to do next. Everything between those two moments belongs to the framework. The framework intercepts the call before anything runs, validates the arguments against the tool's schema and checks the call against the permission policy, and only then executes it against the real world. The result is appended to the context as a message the model will read on its next turn. The permission decision therefore lives in the framework, not in the model's judgement, which is why a prompt cannot talk its way past it and why an unvalidated argument is a hole in the interface rather than a mistake by the model.",
+  "viewBox": [
+    0,
+    0,
+    640,
+    356
+  ],
+  "bands": [
+    {
+      "label": "MODEL - DECIDES, THEN READS",
+      "y": 16
+    },
+    {
+      "label": "FRAMEWORK - WHERE EVERY PERMISSION DECISION LIVES",
+      "y": 122
+    },
+    {
+      "label": "WORLD - THE ONLY STEP WITH EFFECTS",
+      "y": 268
+    }
+  ],
+  "nodes": [
+    {
+      "id": "emit",
+      "x": 20,
+      "y": 34,
+      "w": 288,
+      "h": 58,
+      "title": "1 - Model emits a call",
+      "sub": "tool name + arguments, as JSON",
+      "tone": "default"
+    },
+    {
+      "id": "read",
+      "x": 340,
+      "y": 34,
+      "w": 288,
+      "h": 58,
+      "title": "6 - Model reads the result",
+      "sub": "decides: call again, or answer",
+      "tone": "accent"
+    },
+    {
+      "id": "intercept",
+      "x": 20,
+      "y": 140,
+      "w": 190,
+      "h": 58,
+      "title": "2 - Intercept",
+      "sub": "nothing has run yet",
+      "tone": "default"
+    },
+    {
+      "id": "validate",
+      "x": 226,
+      "y": 140,
+      "w": 196,
+      "h": 58,
+      "title": "3 - Validate + permit",
+      "sub": "schema, then policy",
+      "tone": "default"
+    },
+    {
+      "id": "execute",
+      "x": 438,
+      "y": 140,
+      "w": 190,
+      "h": 58,
+      "title": "4 - Execute",
+      "sub": "the framework calls it",
+      "tone": "default"
+    },
+    {
+      "id": "result",
+      "x": 20,
+      "y": 286,
+      "w": 608,
+      "h": 54,
+      "title": "5 - Result appended to context",
+      "sub": "a message, not a return value - read on the next turn",
+      "tone": "sunken"
+    }
+  ],
+  "edges": [
+    {
+      "d": "M164 92 V 140",
+      "tone": "default"
+    },
+    {
+      "d": "M210 169 H 226",
+      "tone": "default"
+    },
+    {
+      "d": "M422 169 H 438",
+      "tone": "default"
+    },
+    {
+      "d": "M533 198 V 240 H 324 V 286",
+      "tone": "default"
+    },
+    {
+      "d": "M484 286 V 240 H 484 V 92",
+      "tone": "dashed"
+    }
+  ]
+}

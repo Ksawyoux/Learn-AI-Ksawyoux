@@ -28,6 +28,12 @@ describe("buildRegistry", () => {
     const registry = buildRegistry(VALID)
     expect(registry.lessons["valid-lesson"]).toBeDefined()
     expect(registry.patterns["valid-pattern"]).toBeDefined()
+    expect(registry.diagrams["fixture-diagram"]?.description).toBe(
+      "A diagram used to verify registry exposure.",
+    )
+    expect(registry.lessons["valid-lesson"]?.reusableAssetSource).toBe(
+      '<ReusableAsset type="template">A starter instruction file.</ReusableAsset>',
+    )
   })
 
   it("builds a search index covering lessons and patterns", () => {

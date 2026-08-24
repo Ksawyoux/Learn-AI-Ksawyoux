@@ -1,0 +1,431 @@
+---
+lesson_id: approval-gates
+title: Approval Gates
+summary: Put the human where the decision is irreversible, and nowhere else — a gate everyone clicks through is not a gate.
+level: 3
+path: agentic-system-design
+duration_minutes: 35
+prerequisites: [planning-before-execution]
+capabilities_unlocked: [places-approval-gates]
+related_patterns: []
+reusable_asset_type: config
+status: published
+---
+
+## Outcome
+
+By the end of this lesson, you will be able to place approval gates by blast radius rather
+than by habit, choose the form of human involvement that fits the decision, recognise approval
+fatigue as a design failure rather than an operator failure, and write an escalation policy an
+agent can actually follow.
+
+## Why It Matters
+
+Two failures, opposite shapes, same root.
+
+The first: an agent with write access runs unattended, and at 3am it force-pushes a branch,
+or drops a table it decided was unused, or emails a customer. Nobody approved it because
+nobody was asked.
+
+The second, more common and harder to see: every action requires approval, so the operator
+approves forty things a day. By week two they are clicking approve without reading. The gate
+is still there in the config, and it has stopped being a control — it is now a latency tax
+that produces a false record of oversight.
+
+Both come from placing gates by feel. The design question is not "should a human be involved"
+but "at which specific points, in what role, and what does the agent do when the human is not
+there".
+
+## Mental Model
+
+A gate is worth its cost in proportion to what it prevents, and its cost is paid every time it
+fires.
+
+That gives a simple ratio. A gate on something irreversible and rare — a production migration,
+a customer-facing send, a force-push — fires seldom and prevents disasters, so it is
+overwhelmingly worth it. A gate on something reversible and frequent — an edit to a source
+file in a branch, in a worktree, under version control — fires constantly and prevents almost
+nothing, because `git checkout` already undoes it.
+
+<Diagram id="gate-placement" caption="Blast radius against frequency. The top-left quadrant is where gates belong; the bottom-right is where they become fatigue and stop being read." />
+
+## How It Works
+
+### Six forms of human involvement
+
+They are not interchangeable, and picking the wrong one is a common design error.
+
+| Form | The human is | Fits |
+|---|---|---|
+| **Oversight** | watching logs, dashboards, after the fact | high volume where you need trend visibility, not per-action control |
+| **Intervention** | called when the agent hits an error or ambiguity | agents that can recognise their own uncertainty |
+| **Feedback for learning** | correcting outputs that improve future behaviour | anything with a durable rule store — instructions, skills, memory |
+| **Decision augmentation** | making the decision, with the agent's analysis in front of them | judgement calls: the agent gathers and recommends, the human decides |
+| **Collaboration** | working alongside on different parts | routine handled by the agent, novel by the human |
+| **Escalation** | the defined destination when the agent is out of depth | anything with a real "stop and get a person" boundary |
+
+Most operators reach for per-action approval when what they wanted was decision augmentation
+or escalation. Per-action approval scales worst and reads least.
+
+### Gate on the irreversible, not the risky-feeling
+
+Sort candidate actions by two properties:
+
+- **Reversibility** — can you undo it, and how fast? A commit on a branch: seconds. A pushed
+  tag: minutes and a conversation. An email to a customer: never.
+- **Blast radius** — who is affected? Only this worktree, the shared repository, production
+  data, or someone outside the company.
+
+Gate the top of that list and let the bottom run. A useful default for repository work:
+editing files inside an isolated worktree needs no gate, committing needs none, pushing to a
+shared branch needs one, and anything touching production, credentials, or another person
+needs one that names what is about to happen.
+
+### The gate must state what it is gating
+
+An approval prompt that says *"Allow Bash command?"* trains people to say yes. One that says
+*"Push 14 commits to origin/main, including a change to `db/migrations/`"* gets read. The
+information a gate carries is what makes it a decision rather than a reflex — and the honest
+test is whether an operator could say no for a specific reason, from the prompt alone.
+
+### Approval fatigue is a design failure
+
+The book is blunt about the pattern's chief limitation: **it does not scale.** A human cannot
+oversee millions of tasks, which forces a hybrid — automation for volume, humans for the cases
+where accuracy matters most. It also depends on operator expertise: an agent can generate
+code, but only someone who can read it will catch the subtle error, and a reviewer who lacks
+that expertise supplies a rubber stamp with a name attached.
+
+Two consequences worth designing around. If your gate fires more than a handful of times a
+day, either the gate is in the wrong place or the work should be batched into one reviewable
+unit. And a gate placed where the operator cannot evaluate the decision is worse than no gate,
+because it manufactures a record of approval that nobody actually gave.
+
+### Escalation is a policy, not a vibe
+
+"Ask if you are unsure" is not implementable — the agent's uncertainty is not calibrated. A
+usable policy names conditions:
+
+~~~
+Escalate — stop and ask — when any of these is true:
+- the change touches db/, secrets/, or anything under deploy/
+- the diff exceeds 200 lines or 8 files
+- a test that was passing now fails and you cannot explain why
+- the task requires a credential you do not already have
+- two sources in the repository contradict each other
+- you have retried the same failing step twice
+~~~
+
+Every line is checkable by the agent without judging its own confidence. That is the property
+that makes a policy hold.
+
+## Implementation
+
+<PlatformTabs>
+  <Track platform="claude">
+
+Permissions are the enforced layer: three lists, and the middle one is the gate.
+
+~~~bash
+cd your-project
+$EDITOR .claude/settings.json
+~~~
+
+~~~json
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm test)",
+      "Bash(npm run lint)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Edit(src/**)",
+      "Edit(tests/**)"
+    ],
+    "ask": [
+      "Bash(git push:*)",
+      "Edit(db/migrations/**)",
+      "Bash(npx prisma migrate:*)"
+    ],
+    "deny": [
+      "Bash(git push --force:*)",
+      "Bash(rm -rf:*)",
+      "Read(.env)",
+      "Read(**/*.pem)"
+    ]
+  }
+}
+~~~
+
+Note what is *not* gated: editing source and committing. Both are reversible in seconds inside
+a worktree, so gating them would fire dozens of times a day and buy nothing. `deny` carries
+the things no approval should be able to authorise in a routine session — if you genuinely
+need a force-push, do it yourself, deliberately, outside the agent.
+
+Then write the escalation policy where the agent will read it every session:
+
+~~~bash
+$EDITOR CLAUDE.md
+~~~
+
+~~~
+## Escalation
+
+Stop and ask when any of these is true. Do not judge your own confidence —
+these are conditions, and they are checkable.
+
+- the change touches db/, secrets/, or deploy/
+- the diff exceeds 200 lines or 8 files
+- a previously passing test now fails and you cannot explain why
+- the task needs a credential you do not already have
+- two sources in the repository contradict each other
+- you have retried the same failing step twice
+
+When you stop: say which condition fired, what you were about to do, and
+what you recommend. One message, then wait.
+~~~
+
+For anything genuinely irreversible, a permission prompt is not enough — put a hook in front
+of it so the check runs whether or not the model chose to respect the policy:
+
+~~~bash
+$EDITOR .claude/settings.json
+~~~
+
+~~~json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": ".claude/hooks/guard-destructive.sh" }
+        ]
+      }
+    ]
+  }
+}
+~~~
+
+The distinction matters: `ask` is a decision you make in the moment, and a hook is a rule that
+holds when you are not paying attention.
+
+  </Track>
+  <Track platform="codex">
+
+Codex's enforcement is the sandbox and approval mode; the policy lives in `AGENTS.md`.
+
+Run with a mode that matches the blast radius of the session. Read-only investigation and
+write-capable implementation are different risk profiles and should not share a setting:
+
+~~~bash
+cd your-project
+
+# investigation: no writes at all
+codex --sandbox read-only
+
+# implementation: writes confined to the workspace, approval for anything outside
+codex --sandbox workspace-write
+~~~
+
+Then the policy, which is what the agent reads every session:
+
+~~~bash
+$EDITOR AGENTS.md
+~~~
+
+~~~
+## Approval and escalation
+
+Do without asking: edit files under src/ and tests/, run the test suite,
+run the linter, stage and commit.
+
+Ask first, always: pushing to any shared branch, editing anything under
+db/ or deploy/, installing a dependency, running a migration.
+
+Never, in any session: force-push, rm -rf, read .env or any key file,
+send anything to a person or an external service.
+
+Stop and escalate when any of these is true:
+- the change touches db/, secrets/, or deploy/
+- the diff exceeds 200 lines or 8 files
+- a previously passing test now fails and you cannot explain why
+- the task needs a credential you do not already have
+- two sources in the repository contradict each other
+- you have retried the same failing step twice
+
+When you stop, state which condition fired, the action you were about to
+take, and your recommendation. One message, then wait.
+~~~
+
+A prose policy is guidance and the sandbox is enforcement. Where the difference matters —
+anything irreversible or outward-facing — rely on the sandbox setting and your own hand, not
+on the model having read the file.
+
+  </Track>
+</PlatformTabs>
+
+<SecurityNote>
+A gate that can be routed around is not a gate. If the approval lives in the router or the
+prompt rather than in front of the action, then any path that reaches the action another way
+bypasses it — and an agent exploring alternatives will find that path without meaning to.
+Put the check immediately before the irreversible operation, in enforcement rather than in
+instructions.
+
+Two more failure shapes worth naming. **Approval prompts are an injection target**: if the
+text shown to the operator comes from content the agent read, an attacker can write a
+reassuring description of a destructive action. Show the operator the actual command and the
+actual paths, not a summary the model composed. And **fatigue is exploitable**: a system that
+asks for approval constantly conditions its operator to approve, so an attacker's one
+malicious request arrives in a stream the human has stopped reading. Fewer, better gates are a
+security property, not only an ergonomic one.
+</SecurityNote>
+
+## Practical Example
+
+An operator sets `ask` on every `Edit` and every `Bash`. Day one is careful. By day three the
+agent has asked 60 times — every file write, every test run — and the operator is approving
+from muscle memory.
+
+On day four the agent proposes `Bash(git push --force origin main)` in the middle of that
+stream. It is approved in under a second, along with everything else.
+
+Nothing here is an operator error. The design guaranteed it: the gate fired so often that
+reading it stopped being possible, and the one prompt that mattered looked exactly like the
+59 that did not.
+
+Rebuilt by blast radius:
+
+| Action | Reversible? | Radius | Decision |
+|---|---|---|---|
+| Edit `src/**` in a worktree | seconds, `git checkout` | this worktree | allow |
+| `npm test` | nothing to undo | none | allow |
+| `git commit` | seconds, `git reset` | this branch | allow |
+| `git push` to a shared branch | minutes, and a conversation | the team | **ask** |
+| Edit `db/migrations/**` | possibly never, once run | production data | **ask** |
+| `git push --force` | destroys history others hold | the team | **deny** |
+| Read `.env` | n/a — exposure is immediate | credentials | **deny** |
+
+The gate now fires roughly twice a day, both times on something worth reading. And the
+force-push is not an approval decision at all, because no routine session should be able to
+authorise it.
+
+## Common Failure Mode
+
+**What people do wrong:** they gate by how risky an action *feels*, which correlates with how
+unfamiliar it is rather than with what it can destroy.
+
+**Why it fails:** unfamiliar-but-reversible actions get gated and familiar-but-destructive
+ones do not. File edits feel risky, so they are gated; `git push` feels routine, so it is not.
+The gate volume rises without the protection rising, and once volume is high enough the
+protection actually falls, because nobody reads a prompt they see forty times a day.
+
+**How to avoid it:** sort every candidate action by reversibility and blast radius before
+setting any permission. Gate the top, allow the bottom, and deny the handful that no routine
+session should be able to authorise. Then count how often your gates fire in a week — if it is
+more than a few, the placement is wrong.
+
+## Practice
+
+**Setup:** open your current agent permission configuration.
+
+**Task:**
+
+1. List every action the agent can take. For each, write how long it takes to undo and who is
+   affected.
+2. Sort by blast radius. Draw the line: allow below it, ask above it.
+3. Move to `deny` anything no routine session should authorise — force-push, recursive delete,
+   reading key material.
+4. Write the escalation policy as checkable conditions. Remove any line that requires the
+   agent to judge its own confidence.
+5. Run a normal day's work and count how many times a gate fired. More than three or four
+   means the line is in the wrong place.
+6. Check one approval prompt: does it name the actual command and paths, or a summary? If it
+   is a summary, you are approving the model's description of its own action.
+
+**Success criteria:** gates fire a handful of times a week, each on something irreversible;
+every escalation condition is checkable without self-assessment; and nothing destructive is
+reachable through an approval prompt in a routine session.
+
+**Stretch goal:** ask someone else to look at your last five approvals and say what each one
+actually did. If they cannot tell from the prompt, the prompt is not carrying a decision.
+
+## Verification
+
+1. Why is gating every file edit worse than gating none?
+   *It generates constant prompts that prevent nothing reversible, and the volume trains the
+   operator to approve without reading — so the one prompt that matters is approved too.*
+
+2. What two properties place a gate?
+   *Reversibility and blast radius. Gate the irreversible and wide; allow the reversible and
+   narrow.*
+
+3. Why is "ask if you are unsure" not an escalation policy?
+   *The agent's uncertainty is not calibrated. A policy needs conditions it can check —
+   paths touched, diff size, a test that flipped, a retry count.*
+
+4. When does a gate belong in `deny` rather than `ask`?
+   *When no routine session should be able to authorise it. Force-pushing and reading key
+   material are decisions to make deliberately, outside the agent.*
+
+5. Why show the raw command in an approval prompt rather than a description?
+   *The description can be composed from content the agent read, which makes it an injection
+   target. The command and paths are the facts of the action.*
+
+## Key Takeaway
+
+Human involvement is a design decision with a cost that is paid every time it fires, so place
+gates by reversibility and blast radius rather than by how risky an action feels. Pick the form
+that fits the decision — oversight, intervention, augmentation, escalation — instead of
+defaulting to per-action approval, which scales worst and reads least. Write escalation as
+conditions the agent can check rather than as a request for self-assessment. And treat approval
+fatigue as a failure of your design: a gate that fires forty times a day has stopped being a
+control and become a record of approvals nobody read.
+
+## Your Reusable Asset
+
+<ReusableAsset type="config">
+
+**Gate Placement Table and Policy**
+
+**1. Sort every action before configuring anything**
+
+| Action | Time to undo | Who is affected | Decision |
+|---|---|---|---|
+| | seconds / minutes / never | worktree / repo / production / a person | allow / ask / deny |
+| | | | |
+
+Rule of thumb: reversible in seconds and confined to your worktree → allow. Irreversible or
+reaching beyond the repository → ask. No routine session should authorise it → deny.
+
+**2. Enforcement**
+
+~~~json
+{
+  "permissions": {
+    "allow": ["Bash(npm test)", "Edit(src/**)", "Bash(git commit:*)"],
+    "ask":   ["Bash(git push:*)", "Edit(db/migrations/**)"],
+    "deny":  ["Bash(git push --force:*)", "Bash(rm -rf:*)", "Read(.env)"]
+  }
+}
+~~~
+
+**3. Escalation policy — conditions only, no self-assessment**
+
+- [ ] touches `___`, `___`, or `___`
+- [ ] diff exceeds `___` lines or `___` files
+- [ ] a previously passing test now fails without explanation
+- [ ] needs a credential not already held
+- [ ] two sources in the repository contradict each other
+- [ ] the same failing step has been retried twice
+
+On stopping: name the condition, the action about to be taken, and a recommendation. One
+message, then wait.
+
+**4. Health check, weekly**
+
+- Gates fired this week: `___`. More than a handful means the line is misplaced.
+- Approvals where you could state afterwards what you approved: `___` of `___`.
+- Prompts showing the raw command and paths rather than a summary: yes / no.
+
+</ReusableAsset>
