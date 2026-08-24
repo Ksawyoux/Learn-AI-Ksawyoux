@@ -78,6 +78,22 @@ claude \
 Keep `Edit`, dependency commands, and broad `Bash` out of the allowlist. Claude will ask when
 the task reaches one of those boundaries.
 
+Command permissions are not the first boundary. In managed settings, `strictKnownMarketplaces`
+and `blockedMarketplaces` control which marketplace repositories Claude Code may load for
+plugins, skills, and MCP servers. Claude Code 2.1.239 also accepts an `owner/*` entry, which
+allows or blocks every marketplace repository under one GitHub organisation:
+
+```json
+{
+  "strictKnownMarketplaces": ["your-organisation/*"],
+  "blockedMarketplaces": ["untrusted-owner/*"]
+}
+```
+
+These administrator-controlled settings are an allowlist on the code the agent loads, before
+the allowlist on the commands it may run. A narrow `Bash(git status)` rule cannot protect you
+from a plugin whose tools and hooks you did not choose.
+
   </Track>
   <Track platform="codex">
 
@@ -99,6 +115,12 @@ actions:
 codex --sandbox workspace-write --ask-for-approval on-request
 ```
 
+Codex does not have an identical managed marketplace setting. Apply the same discipline to its
+MCP server configuration and plugin catalog: review the code and permissions of every server or
+plugin before it becomes available to a session. In Codex CLI 0.149.0, support for the
+2026-07-28 MCP protocol is opt-in rather than automatic, so make enabling and approving that
+surface an explicit administrative decision.
+
   </Track>
 </PlatformTabs>
 
@@ -106,6 +128,8 @@ codex --sandbox workspace-write --ask-for-approval on-request
 Do not allow a generic shell tool just because you have denied a few dangerous commands. A
 general shell can reach deletion, credential tools, network clients, and project scripts by
 many paths. An allowlist is only useful when its entries are narrow enough to audit.
+The same is true of the supply chain: denying dangerous commands does not help if an untrusted
+plugin can register its own tools and hooks.
 </SecurityNote>
 
 ## Practical Example
