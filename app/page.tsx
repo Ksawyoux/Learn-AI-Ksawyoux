@@ -1,4 +1,5 @@
 import { TrackDemo } from "@/components/landing/TrackDemo"
+import { LevelQuiz } from "@/components/landing/LevelQuiz"
 import { ChevronRightIcon } from "@/components/ui/Icon"
 import { LogoMark } from "@/components/ui/Logo"
 import { getRegistry, lessonHref } from "@/lib/content/registry"
@@ -56,6 +57,10 @@ export default function Home() {
 
   const totalLessons = paths.reduce((sum, path) => sum + path.count, 0)
   const firstLesson = paths[0]?.href ?? "/learn"
+  const pathHrefs = Object.fromEntries(paths.map((path) => [path.id, path.href])) as Record<
+    LessonPath,
+    string
+  >
 
   return (
     <main className="home">
@@ -74,10 +79,7 @@ export default function Home() {
           </p>
 
           <div className="hero-actions">
-            <a className="button button-primary" href={firstLesson}>
-              Start with lesson one
-              <ChevronRightIcon size={16} />
-            </a>
+            <LevelQuiz pathHrefs={pathHrefs} />
             <a className="button button-quiet" href="/learn">
               See the curriculum
             </a>

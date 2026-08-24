@@ -57,23 +57,21 @@ export default function CurriculumPage() {
   return (
     <main className="curriculum">
       <header className="curriculum-head">
-        <h1 className="section-title">The curriculum</h1>
+        <h1 className="curriculum-title">The curriculum</h1>
         <p className="section-lede">
           {total} lessons in order, {totalHours} hours end to end. Prerequisites are
           advisory — nothing is locked, so start wherever you are honest about being.
         </p>
       </header>
 
-      {paths.map((path, index) => (
+      {paths.map((path) => (
         <CurriculumPath
           key={path.id}
           id={path.id}
-          number={index + 1}
           label={path.label}
           blurb={path.blurb}
           hours={path.hours}
           lessons={path.lessons}
-          open={index === 0}
         />
       ))}
     </main>

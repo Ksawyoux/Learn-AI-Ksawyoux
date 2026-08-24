@@ -33,7 +33,6 @@ describe("CurriculumPath", () => {
     render(
       <CurriculumPath
         id="orientation"
-        number={1}
         label="Orientation"
         blurb="Start with one real task."
         hours={1.8}
@@ -41,25 +40,27 @@ describe("CurriculumPath", () => {
           lesson("first-lesson", "First lesson", "Build one useful thing."),
           lesson("second-lesson", "Second lesson", "Make it repeatable."),
         ]}
-        open
       />,
     )
 
     expect(screen.getByText("Start with one real task.")).toBeDefined()
     expect(screen.getByRole("heading", { level: 2, name: "Orientation" })).toBeDefined()
-    expect(screen.getByText("2 lessons")).toBeDefined()
-    expect(screen.getByText("1.8h")).toBeDefined()
+    expect(document.querySelector(".curriculum-path-meta")?.textContent).toContain(
+      "2 lessons",
+    )
+    expect(document.querySelector(".curriculum-path-meta")?.textContent).toContain("1.8h")
     expect(
       screen.getByRole("link", { name: /First lesson/ }).getAttribute("href"),
     ).toBe("/learn/orientation/first-lesson")
-    expect(screen.getByText("Build one useful thing.")).toBeDefined()
+    expect(screen.getAllByText("Framework")).toHaveLength(2)
+    expect(screen.getAllByText("20 min")).toHaveLength(2)
+    expect(document.querySelector(".curriculum-path")).not.toBeNull()
   })
 
-  it("keeps paths collapsed when they are not the starting path", () => {
+  it("keeps every lesson visible without a disclosure interaction", () => {
     render(
       <CurriculumPath
         id="ai-user"
-        number={2}
         label="AI User"
         blurb="Drive the model deliberately."
         hours={3.1}
@@ -67,6 +68,7 @@ describe("CurriculumPath", () => {
       />,
     )
 
-    expect(document.querySelector("details")?.open).toBe(false)
+    expect(screen.getByRole("link", { name: /A lesson/ })).toBeDefined()
+    expect(document.querySelector("details")).toBeNull()
   })
 })
