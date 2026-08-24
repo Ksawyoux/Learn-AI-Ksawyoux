@@ -1,0 +1,35 @@
+# Response headers for the Cloudflare Workers asset handler.
+#
+# This has to live here rather than in next.config.ts: `output: "export"` writes
+# plain files and has no server, so Next's `headers()` is unsupported. Files in
+# public/ are copied verbatim into out/, which wrangler.jsonc points at, and the
+# asset handler reads _headers from the root of that directory.
+#
+# RFC 8288 allows one Link header to carry several comma-separated link-values.
+# The asset handler applies every matching rule and concatenates their values
+# into a single header, so a rule below must never repeat what /* already sets —
+# measured, not assumed: naming the icon in both places served it twice. Every
+# target is a relative reference resolved against the request URL, so nothing
+# here needs to know the deployed origin.
+#
+# Only IANA-registered relation types appear below, and only ones pointing at a
+# resource this site actually serves. Notably absent: `api-catalog` and
+# `service-doc`. This is a static reading surface with no API, so both would
+# advertise a 404, and an agent that follows a broken hint trusts the next one
+# less.
+
+/*
+  Link: </icon.svg>; rel="icon"; type="image/svg+xml"
+
+# Discovery documents are read cross-origin by registries and by agents running
+# in a browser, so they need CORS. They are public, unauthenticated, generated
+# artifacts — there is nothing here a same-origin policy protects.
+/.well-known/*
+  Access-Control-Allow-Origin: *
+
+# The homepage additionally states its own canonical form and points at the
+# curriculum index — the one page that enumerates everything else worth reading.
+# `canonical` is scoped to `/` on purpose: as a wildcard it would tell a crawler
+# all 41 pages collapse into the homepage.
+/
+  Link: </>; rel="canonical", </learn>; rel="index"
