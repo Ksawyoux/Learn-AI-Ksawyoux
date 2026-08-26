@@ -86,6 +86,12 @@ window. A long session that fans out to subagents no longer grows process memory
 restart it because stale conversation context costs attention, not because those old results
 remain in memory.
 
+Claude Code 2.1.243 adds `promptCacheTtl` and `subagentPromptCacheTtl` for API-key and
+cloud-provider users. You can keep a 1-hour prompt cache for the main conversation while
+subagents stay at 5 minutes, so a long session still within its cache TTL is cheaper to continue
+than one that has gone cold. That setting shifts the break-even point in your
+continue-versus-restart decision without replacing the need to discard stale context.
+
   </Track>
   <Track platform="codex">
 
