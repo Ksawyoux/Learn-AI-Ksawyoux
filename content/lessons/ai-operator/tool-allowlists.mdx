@@ -94,6 +94,14 @@ These administrator-controlled settings are an allowlist on the code the agent l
 the allowlist on the commands it may run. A narrow `Bash(git status)` rule cannot protect you
 from a plugin whose tools and hooks you did not choose.
 
+Claude Code 2.1.246 now warns at startup when a Bash allow rule puts a wildcard before the
+subcommand, such as `Bash(git * main)`. That form can also match options inserted before `main`,
+quietly broadening the permission; treat the warning as a reminder that wildcard placement needs
+the same care as avoiding `Bash(git *)`.
+
+Allowlist decisions also live in Auto mode. Its `/permissions` Auto mode tab lets you view and
+edit the auto-mode classifier rules directly, so review those rules alongside tool permissions.
+
   </Track>
   <Track platform="codex">
 
