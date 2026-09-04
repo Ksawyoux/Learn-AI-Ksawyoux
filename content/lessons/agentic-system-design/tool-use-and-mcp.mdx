@@ -226,6 +226,14 @@ Prose rules in `AGENTS.md` are guidance the model follows; a settings-level allo
 enforcement. Where the difference matters — anything destructive or outward-facing — put the
 restriction where it is enforced, not where it is read.
 
+Codex CLI 0.151.0 (29 August 2026) adds another enforcement point at step 5, observation:
+extensions can inspect or replace an MCP tool's result before it reaches the model. You can
+move the untrusted-input rule from something you ask the model to respect in `AGENTS.md` prose
+to something an extension filters or rejects in code, just as a settings-level allowlist
+enforces the call itself rather than documenting it. Claude Code has no equivalent as of this
+writing: its `PostToolUse` hook only observes a result after the tool has run and cannot modify
+or replace it, so on that track the same rule still lives in review discipline, not enforcement.
+
   </Track>
 </PlatformTabs>
 
