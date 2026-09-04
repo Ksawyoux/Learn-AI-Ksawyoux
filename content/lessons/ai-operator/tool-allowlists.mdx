@@ -102,6 +102,13 @@ the same care as avoiding `Bash(git *)`.
 Allowlist decisions also live in Auto mode. Its `/permissions` Auto mode tab lets you view and
 edit the auto-mode classifier rules directly, so review those rules alongside tool permissions.
 
+Claude Code 2.1.248's `--restricted` flag is a stronger, structural allowlist: it removes the
+ability to run commands or code at the harness level, rather than relying only on allow-rule
+text. It also ignores user, project, and local settings, so a session started this way cannot be
+reopened to a broader shell when you edit a settings file in the repository. In the lesson's
+menu, not a blocklist, mental model, this is the harness enforcing the same principle that local
+configuration cannot trick Claude Code out of.
+
   </Track>
   <Track platform="codex">
 
