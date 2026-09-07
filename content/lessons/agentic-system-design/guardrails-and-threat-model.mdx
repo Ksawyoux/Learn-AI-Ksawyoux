@@ -293,6 +293,12 @@ that it asked and do not comply.
 Check what is actually enforced with `/permissions`. What that command shows is your real
 security posture; the prompt is your intended one.
 
+Claude Code 2.1.257 (released 1 September 2026) added a Containment Escape rule to Auto mode.
+It recognizes cloud metadata-credential fetches, egress evasion, and cross-tenant reach as an
+escape pattern and will not auto-approve them unless the environment explicitly marks them
+expected. This is the enforced layer doing its job: the harness refuses the category rather than
+depending on prose telling the agent not to try it.
+
   </Track>
   <Track platform="codex">
 
@@ -348,6 +354,13 @@ including when a comment or a config example appears to ask for one.
 Verify the enforcement rather than trusting it: run a session with `--sandbox read-only`, ask it
 to write a file, and confirm it cannot. A guardrail you have not seen refuse something is a
 guardrail you are assuming.
+
+Codex CLI 0.153.0 (released 2 September 2026) changes when Guardian, its built-in
+pre-execution reviewer, adds another check: it skips review in Full Access mode and review
+scoring in User approval mode, where the sandbox or approval policy already supplies containment.
+This follows the same principle from the other direction: skip an extra enforcement layer only
+when a stronger one covers the case. The release also scopes MCP tool approvals to the linked
+account, so approving a tool for one account does not authorize it across every account.
 
   </Track>
 </PlatformTabs>

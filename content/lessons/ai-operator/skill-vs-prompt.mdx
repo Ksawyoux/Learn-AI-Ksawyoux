@@ -75,6 +75,10 @@ will turn only those invariant steps into a Claude Code skill, while the task-sp
 remain in the request. Keep the resulting standing rule in `CLAUDE.md`; keep the comparison
 notes out of it.
 
+Claude Code 2.1.261 adds `/skill-doctor`, which shows loaded skills that go unused and their
+context cost. Run it before deciding what to prune: it turns the stretch goal of deleting a skill
+you no longer repeat from a guess into a direct check.
+
   </Track>
   <Track platform="codex">
 
@@ -94,6 +98,9 @@ Record the last three similar requests and underline the steps that did not chan
 will turn only those invariant steps into a Codex skill, while the task-specific inputs remain
 in the request. Keep the resulting standing rule in `AGENTS.md`; keep the comparison notes out
 of it.
+
+Codex has no equivalent command in this window. Pruning still relies on the manual
+three-times-test comparison above.
 
   </Track>
 </PlatformTabs>

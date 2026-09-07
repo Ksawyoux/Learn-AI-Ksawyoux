@@ -109,6 +109,12 @@ reopened to a broader shell when you edit a settings file in the repository. In 
 menu, not a blocklist, mental model, this is the harness enforcing the same principle that local
 configuration cannot trick Claude Code out of.
 
+Claude Code 2.1.259 adds `--permission-prompts none` for unattended headless hosts. A scheduled
+session has nobody to answer a permission prompt, so an action outside the allowlist fails closed
+instead of hanging or silently blocking while the active permission mode, including Auto mode,
+keeps deciding everything else normally. This makes the allowlist's "everything else requires
+asking" boundary safe to run unattended: asking now means denied instead of waiting forever.
+
   </Track>
   <Track platform="codex">
 
