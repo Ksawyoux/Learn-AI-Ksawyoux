@@ -299,6 +299,20 @@ escape pattern and will not auto-approve them unless the environment explicitly 
 expected. This is the enforced layer doing its job: the harness refuses the category rather than
 depending on prose telling the agent not to try it.
 
+Claude Code 2.1.271 (released 14 September 2026) adds per-command `allowed_domains` to
+Bash, PowerShell, and Monitor when auto mode runs with sandboxing: the hosts a command
+actually needs are reviewed alongside it and opened for that command alone, and every
+other host is refused. This is the URL-allowlist idea from the argument-validation section
+above, moved into the harness itself — the network boundary lives with the command call
+rather than in a broad allowlist you maintain by hand.
+
+Claude Code 2.1.273 (released 15 September 2026) closes two gaps in Auto mode's Bash
+enforcement: a subshell could previously hide a dangerous `rm` from the permission checker
+in bypass mode, and commands the checker could not fully analyze skipped the prompt
+required by `permissions.blockReadsOutsideWorkingDirectories` entirely. Both are the same
+lesson as the Containment Escape rule above — an enforced boundary is only as good as the
+analysis behind it, and a parser gap is a bypass whether or not anyone calls it one.
+
   </Track>
   <Track platform="codex">
 
