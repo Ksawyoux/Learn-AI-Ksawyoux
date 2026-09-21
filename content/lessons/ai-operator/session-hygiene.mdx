@@ -101,19 +101,10 @@ Claude Code 2.1.251 adds a prompt-cache line to `/cost`, making the cache-TTL tr
 instead of assumed. Check the hit ratio and warm or cold state before deciding to continue a
 session or restart it, rather than guessing whether the session is still within its cache window.
 
-Claude Code 2.1.273 (released 15 September 2026) fixes the context meter and auto-compact
-counting advisor-tool turns at roughly twice their real context size, which had made
-auto-compact fire at about half the real window. A session that leaned on an advisor tool
-no longer restarts sooner than the task actually requires — the continue-versus-restart
-call above can now trust the meter it is reading.
-
-Claude Code 2.1.274 (released 17 September 2026) fixes two ways a compaction could lose
-state on resume: an active `/goal` no longer disappears when you `--continue` or
-`--resume` a session that had compacted, and a hook-driven session that overflows again
-after a reactive compaction now compacts again instead of failing outright with "Prompt is
-too long". Both keep a resumed session picking up the same task rather than silently
-reverting to a blanker one — which is exactly the failure this lesson's handoff practice
-exists to catch when the harness does not.
+Claude Code 2.1.267 and 2.1.269 fix several actions that used to invalidate the prompt cache
+outside TTL expiry: model switches, resuming after an interruption, and mid-session tool-list
+changes from reconnecting MCP connectors or forked background workers. The TTL settings above
+now hold in more of the working-session cases you actually hit, not just the idle-timeout case.
 
   </Track>
   <Track platform="codex">
