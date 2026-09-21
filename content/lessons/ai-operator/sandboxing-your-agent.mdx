@@ -97,6 +97,10 @@ cd ../your-project-codex
 codex --sandbox workspace-write --ask-for-approval on-request
 ```
 
+Codex 0.154.0 adds experimental native worktree support through `--worktree` and `/worktree`,
+so you can create an isolated checkout for a new or forked session without setting it up
+separately first.
+
 The sandbox limits ordinary writes to the current workspace; it does not replace the separate
 checkout or approval policy.
 

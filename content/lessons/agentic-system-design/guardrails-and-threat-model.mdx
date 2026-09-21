@@ -299,6 +299,11 @@ escape pattern and will not auto-approve them unless the environment explicitly 
 expected. This is the enforced layer doing its job: the harness refuses the category rather than
 depending on prose telling the agent not to try it.
 
+Claude Code 2.1.268 (released 10 September 2026) makes that refusal more actionable without
+weakening it: the denial now names the specific rule that blocked the action and tells Claude to
+try a safer method and finish unrelated work before stopping to ask you. The boundary is still
+enforced rather than prose; the richer message helps the agent work within it.
+
   </Track>
   <Track platform="codex">
 

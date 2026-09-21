@@ -101,6 +101,11 @@ Claude Code 2.1.251 adds a prompt-cache line to `/cost`, making the cache-TTL tr
 instead of assumed. Check the hit ratio and warm or cold state before deciding to continue a
 session or restart it, rather than guessing whether the session is still within its cache window.
 
+Claude Code 2.1.267 and 2.1.269 fix several actions that used to invalidate the prompt cache
+outside TTL expiry: model switches, resuming after an interruption, and mid-session tool-list
+changes from reconnecting MCP connectors or forked background workers. The TTL settings above
+now hold in more of the working-session cases you actually hit, not just the idle-timeout case.
+
   </Track>
   <Track platform="codex">
 
