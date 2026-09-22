@@ -70,8 +70,13 @@ no web editor; authoring is a developer workflow.
 - Launch scope is Paths 0–3 (orientation, AI User, AI Operator, Agentic System Design):
   38 lessons shipped and 12 patterns planned, each in both platform tracks. Path 3 is
   complete at twelve lessons.
-- No user accounts. Progress is stored in the browser under `learn-ai:progress:v1`;
-  platform selection under `learn-ai:platform:v1`. No PII is collected.
+- No user accounts. Progress is stored in the browser under `learn-ai:progress:v2`
+  (older `v1` data is migrated on read); platform selection under `learn-ai:platform:v1`;
+  the learner's robot companion under `learn-ai:robot:v1`. No PII is collected.
+- The robot companion is cosmetic. It earns a new form and three parts when every lesson in a
+  path is marked explored; it never gates content, and its "abilities" describe what the
+  learner has studied, not anything the robot can do. Practice and demonstration evidence are
+  shown as unavailable until exercises and assessments exist.
 - Statically generated. Next.js 15 App Router, React 19, Tailwind v4, TypeScript
   strict. No backend service at present.
 - Prerequisites are advisory. Nothing is locked; all content stays reachable.

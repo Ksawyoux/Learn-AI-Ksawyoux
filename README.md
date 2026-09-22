@@ -18,7 +18,13 @@ the design system, and [`docs/curriculum.md`](docs/curriculum.md) for the full l
 38 lessons across Paths 0–3 (Orientation, AI User, AI Operator, Agentic System Design).
 The pattern library (`content/patterns/`) is scaffolded but empty, so every lesson
 currently declares `related_patterns: []`. There are no user accounts and no backend
-service; progress lives in the browser under `learn-ai:progress:v1`.
+service; progress lives in the browser under `learn-ai:progress:v2`.
+
+`/robot` is a personal robot companion: learners name it, choose its shape and colours, and
+earn a new form plus three parts for every path whose lessons they have all marked explored.
+It is saved in the browser under `learn-ai:robot:v1` and never locks a lesson. Its catalog,
+reward rules, and profile validation live in `lib/robot/`; adding a part means an entry in
+`lib/robot/catalog.ts` and its art in `components/robot/RobotAvatar.tsx`, in its region's slot.
 
 ## Stack
 
@@ -64,6 +70,7 @@ content/
   assets/diagrams/ Diagram definitions referenced by lessons, as JSON
 lib/
   content/         Registry, schema, loader, prerequisite graph, markdown emitters
+  robot/           Robot companion catalog, reward rules, and saved-profile validation
   mcp-protocol.ts  Shared MCP types and constants
   site.ts          Canonical origin for the sitemap and robots.txt
 scripts/
