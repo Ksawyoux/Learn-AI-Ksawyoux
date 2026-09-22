@@ -252,6 +252,25 @@ colour change. The whole system neutralizes under `prefers-reduced-motion`.
 - Every foreground/background pair verified against WCAG 2.2 AA, ratios recorded in source
 - Icons authored in-house on one 20×20 grid at 1.5 stroke, round caps and joins
 
+## Curriculum Adventure Map
+
+The curriculum index treats the four paths as illustrated regions: Basecamp,
+Observatory, Workshop, and Systems Citadel. Each region uses a small line illustration,
+a winding mission trail, and one adjacent mission briefing. The visual metaphor makes
+the journey memorable while the interface keeps every lesson open and preserves the
+product's practical tone.
+
+The map follows the same two state tiers as the rest of the product. A solid neutral
+fill marks the mission the learner selected; the warm accent marks visited and explored
+locations. An equivalent list view exposes the same canonical lesson links. At the
+primary 700–900px working width, the mission briefing moves below the map and region
+controls form a two-column grid, so the experience never depends on horizontal panning.
+
+Progress stays local to the browser. Opening a lesson records a visit, and the learner
+can mark or undo an explored milestone from that lesson. The map restores the selected
+view and mission, recommends the last unfinished lesson when no map position exists,
+and never locks content behind progress.
+
 ## Colors
 
 A near-monochrome Apple-grey system carrying exactly one chromatic voice: a burnt orange

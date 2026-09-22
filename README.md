@@ -18,7 +18,9 @@ the design system, and [`docs/curriculum.md`](docs/curriculum.md) for the full l
 38 lessons across Paths 0–3 (Orientation, AI User, AI Operator, Agentic System Design).
 The pattern library (`content/patterns/`) is scaffolded but empty, so every lesson
 currently declares `related_patterns: []`. There are no user accounts and no backend
-service; progress lives in the browser under `learn-ai:progress:v1`.
+service. The curriculum is presented as a four-region adventure map, and lesson visits,
+explored milestones, and the learner's last map position live in the browser under
+`learn-ai:progress:v2`. Existing `v1` completion records migrate automatically.
 
 ## Stack
 
