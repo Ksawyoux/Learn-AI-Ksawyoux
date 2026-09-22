@@ -72,6 +72,12 @@ no web editor; authoring is a developer workflow.
   complete at twelve lessons.
 - No user accounts. Progress is stored in the browser under `learn-ai:progress:v1`;
   platform selection under `learn-ai:platform:v1`. No PII is collected.
+- Each path ends with a chapter mission. The browser mission records one of three evidence
+  states, kept distinct everywhere: **Independent pass** (no hints or solution on that
+  scenario), **Guided completion**, and **Project completed (self-reported)** for the optional
+  project brief, which the site cannot inspect. Missions are saved under
+  `learn-ai:missions:v1` and never gate lessons. Their cosmetic rewards are stored as
+  entitlements with the mission record until robot customization can claim them.
 - Statically generated. Next.js 15 App Router, React 19, Tailwind v4, TypeScript
   strict. No backend service at present.
 - Prerequisites are advisory. Nothing is locked; all content stays reachable.
