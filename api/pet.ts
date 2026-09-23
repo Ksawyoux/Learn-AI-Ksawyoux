@@ -1,4 +1,4 @@
-import { handlePetChat } from "../worker/pet"
+import { handlePetChat } from "../worker/pet.js"
 
 /** Vercel serves this function at /api/pet alongside the static Next export. */
 export default {
