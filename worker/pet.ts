@@ -53,9 +53,9 @@ function parseInput(value: unknown): PetInput | null {
   return input as PetInput
 }
 
-function withinRateLimit(request: Request): boolean {
+function withinRateLimit(request: Request, clientIp?: string): boolean {
   const now = Date.now()
-  const ip = request.headers.get("CF-Connecting-IP") ?? "unknown"
+  const ip = clientIp || request.headers.get("CF-Connecting-IP") || "unknown"
   const entry = requests.get(ip)
   if (!entry || now >= entry.resetAt) {
     requests.set(ip, { count: 1, resetAt: now + WINDOW_MS })
@@ -87,6 +87,7 @@ export async function handlePetChat(
   request: Request,
   env: { GEMINI_API_KEY?: string },
   fetcher: typeof fetch = fetch,
+  clientIp?: string,
 ): Promise<Response> {
   if (request.method !== "POST") return json({ error: "Use POST to talk to your robot." }, 405)
   if (request.headers.get("Origin") !== new URL(request.url).origin) {
@@ -111,7 +112,7 @@ export async function handlePetChat(
     return json({ error: "That message could not be read." }, 400)
   }
   if (!input) return json({ error: "That message is not valid." }, 400)
-  if (!withinRateLimit(request)) {
+  if (!withinRateLimit(request, clientIp)) {
     return json({ error: "Please wait a minute before asking again." }, 429)
   }
 

@@ -57,11 +57,13 @@ npm run dev          # http://localhost:3000
 production build locally, serve the `out/` directory statically, or run
 `npx wrangler dev` to exercise the Worker's endpoints too.
 
-Pet chat needs a `GEMINI_API_KEY` Worker secret. For local testing, place it in an ignored
-`.dev.vars` file and run `npm run build` followed by `npx wrangler dev`. The plain Next.js
-dev server serves the interface but cannot answer `/api/pet` because this project exports
-static pages. For deployment, set the secret in Cloudflare (`wrangler secret put
-GEMINI_API_KEY`) before deploying the Worker. Never use a `NEXT_PUBLIC_` variable for it.
+Pet chat needs a server-side `GEMINI_API_KEY` secret. Cloudflare uses the Worker binding;
+Netlify deploy previews use `netlify/functions/pet.ts` at the same `/api/pet` path. Set the
+secret in each platform whose deployment should answer chat. For local Cloudflare testing,
+place it in an ignored `.dev.vars` file and run `npm run build` followed by
+`npx wrangler dev`. The plain Next.js dev server serves the interface but cannot answer
+`/api/pet` because this project exports static pages. For Cloudflare deployment, use
+`wrangler secret put GEMINI_API_KEY`. Never use a `NEXT_PUBLIC_` variable for the key.
 
 `npm run validate:content` is the fast feedback loop while authoring. It exits non-zero
 with the offending file and field when a lesson breaks its contract, and the same
