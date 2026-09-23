@@ -62,14 +62,21 @@ export function RobotSetup({
   return (
     <section className="robot-setup" aria-labelledby="robot-setup-title">
       <div className="robot-setup-stage">
-        <RobotAvatar
-          size={200}
-          animate={animate}
-          name={look.name.trim() || initial.name}
-          appearance={look.appearance}
-          stage={look.equippedStage}
-          upgrades={look.equippedUpgrades}
-        />
+        <div className="robot-setup-stage-art">
+          <RobotAvatar
+            size={200}
+            animate={animate}
+            name={look.name.trim() || initial.name}
+            appearance={look.appearance}
+            stage={look.equippedStage}
+            upgrades={look.equippedUpgrades}
+          />
+        </div>
+        <div className="robot-setup-stage-caption">
+          <span className="robot-stage-eyebrow">Live preview</span>
+          <strong>{look.name.trim() || initial.name}</strong>
+          <span>Prototype form</span>
+        </div>
       </div>
 
       <form
@@ -83,6 +90,13 @@ export function RobotSetup({
           onSave(look)
         }}
       >
+        <ol className="robot-setup-progress" aria-label="Setup progress">
+          {STEPS.map((label, index) => (
+            <li key={label} data-complete={index < step || undefined} aria-current={index === step ? "step" : undefined}>
+              {label}
+            </li>
+          ))}
+        </ol>
         <h2 id="robot-setup-title" className="robot-setup-title" tabIndex={-1} ref={headingRef}>
           {step === 0 && "Name your robot"}
           {step === 1 && "Pick a shape"}
@@ -150,9 +164,6 @@ export function RobotSetup({
           <Link href="/learn" className="robot-skip">
             Skip for now
           </Link>
-          <p className="robot-step-count">
-            Step {step + 1} of {STEPS.length}
-          </p>
         </div>
       </form>
     </section>

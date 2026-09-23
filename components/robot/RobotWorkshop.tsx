@@ -214,6 +214,7 @@ function Workshop({
           />
         </div>
         <div className="robot-stage-meta">
+          <p className="robot-stage-eyebrow">Live preview</p>
           <p className="robot-stage-name">{shown.name.trim() || saved.name}</p>
           <p className="robot-stage-form">
             {ROBOT_STAGES.find((stage) => stage.id === shown.equippedStage)?.label} form

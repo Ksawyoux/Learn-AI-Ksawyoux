@@ -15,8 +15,8 @@ export default function RobotPage() {
       <header className="curriculum-head">
         <h1 className="curriculum-title">Your robot</h1>
         <p className="section-lede">
-          A companion that grows as you explore. Finish a region and it earns a new form and three
-          parts to choose from. It is saved in this browser and never locks a lesson.
+          Make a companion your own. Explore every lesson in a region to earn a new form and three
+          parts. Your robot stays in this browser, and every lesson stays open.
         </p>
       </header>
 
