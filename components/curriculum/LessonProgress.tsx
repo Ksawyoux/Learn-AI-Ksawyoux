@@ -27,6 +27,17 @@ export function LessonProgress({ lessonId, asset }: { lessonId: string; asset?: 
   useEffect(() => {
     updateProgress((current) => recordLessonVisit(current, lessonId))
   }, [lessonId, updateProgress])
+import { useEffect } from "react"
+import { CheckIcon } from "@/components/ui/Icon"
+import { markLessonExplored, recordLessonVisit, unmarkLessonExplored } from "@/lib/progress"
+import { useLearningProgress } from "./useLearningProgress"
+
+export function LessonProgress({ lessonId }: { lessonId: string }) {
+  const { progress, update, canPersist } = useLearningProgress()
+
+  useEffect(() => {
+    update((current) => recordLessonVisit(current, lessonId))
+  }, [lessonId, update])
 
   if (!progress) {
     return <div className="lesson-progress-control" aria-hidden="true" />
@@ -83,6 +94,7 @@ export function LessonProgress({ lessonId, asset }: { lessonId: string; asset?: 
   } else {
     copy = "Mark this lesson when you have read and practiced it."
   }
+  const explored = Boolean(progress.lessons[lessonId]?.exploredAt)
 
   return (
     <section className="lesson-progress-control" aria-label="Lesson progress">
@@ -90,6 +102,8 @@ export function LessonProgress({ lessonId, asset }: { lessonId: string; asset?: 
         <p className="lesson-progress-label">Adventure progress</p>
         <p className="lesson-progress-copy" role="status" aria-live="polite">
           {copy}
+        <p className="lesson-progress-copy">
+          {explored ? "Explored" : "Mark this lesson when you have read and practiced it."}
         </p>
       </div>
       {explored ? (
@@ -97,6 +111,7 @@ export function LessonProgress({ lessonId, asset }: { lessonId: string; asset?: 
           className="lesson-progress-done"
           type="button"
           onClick={() => updateProgress((current) => unmarkLessonExplored(current, lessonId))}
+          onClick={() => update((current) => unmarkLessonExplored(current, lessonId))}
           aria-label="Undo explored milestone"
         >
           <CheckIcon size={16} />
@@ -107,6 +122,7 @@ export function LessonProgress({ lessonId, asset }: { lessonId: string; asset?: 
           className="button button-primary"
           type="button"
           onClick={() => updateProgress((current) => markLessonExplored(current, lessonId))}
+          onClick={() => update((current) => markLessonExplored(current, lessonId))}
         >
           Mark as explored
         </button>
@@ -114,6 +130,7 @@ export function LessonProgress({ lessonId, asset }: { lessonId: string; asset?: 
       {!canPersist ? (
         <p className="lesson-progress-warning" role="status">
           Progress and your inventory work for this visit but cannot be saved in this browser.
+          Progress is available for this visit but cannot be saved in this browser.
         </p>
       ) : null}
     </section>
