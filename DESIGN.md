@@ -340,6 +340,14 @@ its ratio in the comment or it does not ship.
 component needs comes through a custom property, which is what makes the dark theme a
 pure token swap with no component-level overrides.
 
+**The Companion Exception.** The learner's robot is an object they own, not interface, so its
+six palettes (Ember, Cobalt, Moss, Orchid, Solar, Graphite) are the one place other hues appear.
+They live as data in `lib/robot/catalog.ts`, never as tokens, and only inside the robot's own
+SVG and the option previews that show it. Every control, label, and state around the robot
+still follows the One Hue Rule. The robot keeps its colours in dark theme: outlines are Ink
+`#1d1d1f` and the face is a terminal-dark screen, and `tests/robot/catalog.test.ts` holds every
+body, shade, and signal pair to the 3:1 graphical-object floor.
+
 ## Typography
 
 **Display / Body Font:** the platform system face — `-apple-system, BlinkMacSystemFont,
@@ -558,6 +566,33 @@ Selection, caret, scrollbar thumb, focus ring, link underline colour and offset,
 numerals are all themed from the palette. Scrollbars are 11px with a pilled thumb inset by a
 3px transparent border and a transparent track.
 
+### Robot Companion
+
+A layered inline SVG on one 120×120 grid (`components/robot/RobotAvatar.tsx`), rendered at
+26px in the header, 56px in option previews, and up to 220px in the workshop portrait.
+
+- **Fixed geometry.** Every chassis draws its head around the same 44×22 face screen at
+  (38, 35), so any face fits any chassis. Antennas root at (60, 30).
+- **One slot per region.** Orientation parts sit on the chest, AI User parts on the head,
+  AI Operator parts at the side, Agentic System Design parts above the right shoulder. The
+  three parts in a region share a slot and are mutually exclusive, so any mix of earned
+  upgrades composes without collisions. Form details (foot lights, side sensors, shoulder
+  plates, orbit ring) use places no slot draws in.
+- **Outlines** are 2 units of Ink with round joins, matching the icon set's hand at scale.
+- **The workbench mat.** The portrait sits on a 16px hairline dot grid over sunken paper,
+  the only texture in the product, used only where the robot is built.
+- **Selection** in the workshop's option cards takes the black tier as a 2px ink ring plus a
+  check glyph. Earnable-but-unowned items use a dashed hairline, and their requirement is
+  written out: state is never carried by colour alone.
+- **Header entry** is a 30px icon-button with the robot drawn decoratively inside; an 8px
+  accent dot marks unacknowledged rewards and the link's label says so in words.
+- **Reading pet** is a fixed bottom-corner robot with no enclosing button surface. Selecting
+  text in the main reading surface requests a short explanation after selection settles;
+  the latest reply appears in a small speech bubble above the robot. No transcript is shown.
+  A follow-up action reveals a compact input in the bubble, with a disclosure that selected
+  text and questions go to Google Gemini. The pet does not replace the workshop or imply
+  that studying was practiced or demonstrated.
+
 ### Named Rules
 
 **The One Authored Moment Rule.** The tab-switch is the only element on the page that animates
@@ -566,6 +601,9 @@ scrim's 180ms fade) or changes colour in 140–200ms. All movement shares one cu
 `cubic-bezier(0.22, 1, 0.36, 1)`. *(The direction contract stated "exactly one motion moment";
 the build ships the drawer entrance as well. The build is the record: one curve, one expressive
 moment, functional motion allowed on the same curve.)*
+The robot companion carries the second authored moment, scoped to the robot itself: a blink,
+a cursor, or a slow signal pulse on the face, on the same curve. The learner can switch it
+off in the workshop, the header rendering never animates, and reduced motion clamps it.
 
 **The Reduced-Motion Rule.** A global `prefers-reduced-motion` block clamps every animation and
 transition to 0.01ms and drops smooth scrolling. Nothing in this system depends on motion to be

@@ -74,6 +74,11 @@ Claude Code reads it automatically at session start. To have Claude draft a firs
 pass from what is already in the repository, run `/init` — then edit what it
 produces, because a generated file is a starting point and not an answer.
 
+Claude Code 2.1.277 (released 18 September 2026) also falls back to reading
+`AGENTS.md` when the project has no `CLAUDE.md`; `CLAUDE.md` takes priority as
+soon as it exists. If you created `CLAUDE.md` here, nothing changes, while a
+Codex-first repository can still give Claude a useful starting point.
+
 Verify it loaded by starting a session and asking:
 
 ```
