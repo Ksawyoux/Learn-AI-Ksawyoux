@@ -104,7 +104,7 @@ export default async function LessonPage({
             </div>
           </header>
 
-          <LessonProgress lessonId={lessonId} />
+          <LessonProgress lessonId={lessonId} asset={entry} />
 
           <div className="prose">
             <MDXRemote

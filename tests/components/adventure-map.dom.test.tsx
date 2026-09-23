@@ -48,7 +48,10 @@ const paths: AdventurePath[] = [
   },
 ]
 
-beforeEach(() => window.localStorage.clear())
+beforeEach(() => {
+  window.localStorage.clear()
+  window.history.replaceState(null, "", window.location.pathname)
+})
 afterEach(cleanup)
 
 describe("AdventureMap", () => {

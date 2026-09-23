@@ -38,9 +38,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
    */
   const inventory = getInventoryCatalog(registry).map((item) => inventoryDetailHref(item.lessonId))
 
-  const routes = ["/", "/learn", "/patterns", ...lessons, "/inventory", ...inventory]
   const missions = ["/missions", ...MISSIONS.map(missionHref)]
-  const routes = ["/", "/learn", "/patterns", ...lessons, ...missions]
+  const routes = [
+    "/",
+    "/learn",
+    "/patterns",
+    ...lessons,
+    "/inventory",
+    ...inventory,
+    ...missions,
+  ]
 
   return routes.map((path) => ({ url: absoluteUrl(path) }))
 }
