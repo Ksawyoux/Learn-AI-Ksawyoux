@@ -5,6 +5,7 @@ import { CurriculumPath } from "@/components/curriculum/CurriculumPath"
 import { getRegistry, lessonHref } from "@/lib/content/registry"
 import {
   LESSON_PATHS,
+  type LessonPath,
   type ReusableAssetType,
 } from "@/lib/content/types"
 
@@ -12,6 +13,46 @@ export const metadata = {
   title: "Adventure Map — Learn It",
   description:
     "Explore four regions of practical agentic AI lessons, with a trail that stays in your browser.",
+}
+
+const ASSET_LABELS: Record<ReusableAssetType, string> = {
+  template: "Template",
+  config: "Config",
+  skill: "Skill",
+  snippet: "Snippet",
+  diagram: "Diagram",
+  checklist: "Checklist",
+  rubric: "Rubric",
+  framework: "Framework",
+  architecture: "Architecture",
+  "threat-model": "Threat model",
+  "eval-harness": "Eval harness",
+  "decision-record": "Decision record",
+const PATH_COPY: Record<LessonPath, { label: string; worldName: string; blurb: string }> = {
+  orientation: {
+    label: "Orientation",
+    worldName: "Basecamp",
+    blurb:
+      "Get an agent running against a real project and ship one change you actually reviewed.",
+  },
+  "ai-user": {
+    label: "AI User",
+    worldName: "Observatory",
+    blurb:
+      "Understand what the model is doing well enough to drive it deliberately instead of hopefully.",
+  },
+  "ai-operator": {
+    label: "AI Operator",
+    worldName: "Workshop",
+    blurb:
+      "Configure a workspace an agent can work inside repeatedly, and safely enough to leave running.",
+  },
+  "agentic-system-design": {
+    label: "Agentic System Design",
+    worldName: "Systems Citadel",
+    blurb:
+      "Compose the patterns into systems: chain, route, parallelise, and critique work an agent does on your behalf.",
+  },
 }
 
 const ASSET_LABELS: Record<ReusableAssetType, string> = {
