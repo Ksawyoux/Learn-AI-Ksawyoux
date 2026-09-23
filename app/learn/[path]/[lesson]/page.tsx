@@ -6,6 +6,7 @@ import { ModuleRail, type NavPath } from "@/components/layout/ModuleRail"
 import { createMdxComponents } from "@/components/mdx"
 import { mdxOptions } from "@/lib/content/mdx-options"
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/Icon"
+import { LessonProgress } from "@/components/curriculum/LessonProgress"
 import { analyzeBody } from "@/lib/content/body"
 import { getRegistry, lessonHref } from "@/lib/content/registry"
 import { LESSON_PATHS, type LessonPath } from "@/lib/content/types"
@@ -98,6 +99,8 @@ export default async function LessonPage({
               ) : null}
             </div>
           </header>
+
+          <LessonProgress lessonId={lessonId} />
 
           <div className="prose">
             <MDXRemote

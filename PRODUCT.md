@@ -70,16 +70,20 @@ no web editor; authoring is a developer workflow.
 - Launch scope is Paths 0–3 (orientation, AI User, AI Operator, Agentic System Design):
   38 lessons shipped and 12 patterns planned, each in both platform tracks. Path 3 is
   complete at twelve lessons.
-- No user accounts. Progress is stored in the browser under `learn-ai:progress:v1`;
-  platform selection under `learn-ai:platform:v1`. No PII is collected.
-- Each path ends with a chapter mission. The browser mission records one of three evidence
-  states, kept distinct everywhere: **Independent pass** (no hints or solution on that
-  scenario), **Guided completion**, and **Project completed (self-reported)** for the optional
-  project brief, which the site cannot inspect. Missions are saved under
-  `learn-ai:missions:v1` and never gate lessons. Their cosmetic rewards are stored as
-  entitlements with the mission record until robot customization can claim them.
+- No user accounts. Progress is stored in the browser under `learn-ai:progress:v2`
+  (older `v1` data is migrated on read); platform selection under `learn-ai:platform:v1`;
+  the learner's robot companion under `learn-ai:robot:v1`. Chat is held only in the open tab.
+- The robot earns a new form and three parts when every lesson in a path is marked explored;
+  it never gates content. Its "abilities" describe what the learner has studied, not what the
+  robot can do. Practice and demonstration evidence remain unavailable until exercises and
+  assessments exist.
+- The robot sits at the bottom of the page and explains selected course text in simple terms.
+  Its latest reply appears in a speech bubble; learners can ask follow-up questions there.
+  The selected text and questions are sent to Google Gemini through a server endpoint; the
+  site does not store chat or expose the API key. The companion cannot run tasks or read a
+  learner's files.
 - Statically generated. Next.js 15 App Router, React 19, Tailwind v4, TypeScript
-  strict. No backend service at present.
+  strict. A Cloudflare Worker handles markdown negotiation, MCP, and pet chat.
 - Prerequisites are advisory. Nothing is locked; all content stays reachable.
 - Accessibility target: **WCAG 2.2 AA.** Binding on contrast, visible focus, full
   keyboard operation, and respecting reduced-motion preferences.

@@ -2,10 +2,13 @@ import Link from "next/link"
 import { SiteNav } from "@/components/layout/SiteNav"
 import { SiteSearch, type SearchEntry } from "@/components/layout/SiteSearch"
 import { ThemeToggle } from "@/components/layout/ThemeToggle"
+import { RobotHeaderLink } from "@/components/robot/RobotHeaderLink"
 import { LogoMark } from "@/components/ui/Logo"
 import { getRegistry, lessonHref } from "@/lib/content/registry"
 import { TOOLKIT, TOOLKIT_CATEGORY_LABELS } from "@/lib/toolkit"
 import { LESSON_PATHS, type LessonPath } from "@/lib/content/types"
+import { buildRobotCourse } from "@/lib/robot/course"
+import { requirementsFromCourse } from "@/lib/robot/rules"
 
 const PATH_LABELS: Record<LessonPath, string> = {
   orientation: "Orientation",
@@ -65,6 +68,7 @@ export function SiteHeader() {
 
         <div className="site-header-actions">
           <SiteSearch index={buildIndex()} />
+          <RobotHeaderLink requirements={requirementsFromCourse(buildRobotCourse())} />
           <ThemeToggle />
         </div>
       </div>
