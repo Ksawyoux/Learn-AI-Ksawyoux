@@ -271,6 +271,27 @@ can mark or undo an explored milestone from that lesson. The map restores the se
 view and mission, recommends the last unfinished lesson when no map position exists,
 and never locks content behind progress.
 
+## Personal Inventory
+
+`/inventory` is an organized equipment case, not a card grid: one hairline panel of dense
+rows, because the job is finding an artifact and using it. Each row carries a 36px icon
+well, the asset's title as the one link (its hit area stretched over the row), a 13px
+muted meta line (type · source lesson · region), and a right-aligned state column. The
+icon well is the only place a row borrows the reusable asset's signature (accent hairline
+on warm tint); uncollected and retired rows drop to a sunken, muted well.
+
+Each of the twelve asset types has its own authored glyph on the 20×20 grid at 1.5
+stroke (`components/inventory/AssetTypeIcon.tsx`). The type label is always printed
+beside it, so the glyph helps recognition and never carries meaning alone.
+
+Filters (search, type, region, sort) sit in a row above the list at the 700–900px
+primary width and become a sticky 240px column from 1100px. They are written to the URL,
+so Back to inventory, reload, and a shared link restore them. "New" and "Updated since
+your last visit" are small accent-tint flags, deliberately unlike a score: collection is
+a record that a milestone happened, never an assessment. The item page reuses the lesson
+title and meta roles and the reusable asset panel, with the export filename in the
+header strip where the lesson shows "Yours to keep".
+
 ## Colors
 
 A near-monochrome Apple-grey system carrying exactly one chromatic voice: a burnt orange
@@ -531,6 +552,7 @@ font, no glyph character standing in for an icon, no third-party set mixed into 
 - **Reusable asset** (signature): 14px radius, accent-hairline border, accent-tint header strip
   carrying the authored asset icon, a 13px/600 label, and a right-aligned "Yours to keep" at 75%
   opacity. Body on raised surface at 24px padding. This is the one component that borders in accent.
+  Once collected, "Yours to keep" becomes a full-opacity "In your inventory" link with a check.
 - **Security note:** hairline border, sunken fill, 10px radius, 16px padding, a 26px icon cell
   and an uppercase 11px label naming the concern, body at 15px/1.6.
 - **Step card (prev/next):** hairline border, 10px radius, muted at rest; hover strengthens the

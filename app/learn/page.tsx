@@ -1,4 +1,5 @@
 import { AdventureMap, type AdventurePath } from "@/components/curriculum/AdventureMap"
+import { REGIONS as PATH_COPY } from "@/lib/content/labels"
 import Link from "next/link"
 import { CurriculumPath } from "@/components/curriculum/CurriculumPath"
 import { getRegistry, lessonHref } from "@/lib/content/registry"
@@ -14,6 +15,19 @@ export const metadata = {
     "Explore four regions of practical agentic AI lessons, with a trail that stays in your browser.",
 }
 
+const ASSET_LABELS: Record<ReusableAssetType, string> = {
+  template: "Template",
+  config: "Config",
+  skill: "Skill",
+  snippet: "Snippet",
+  diagram: "Diagram",
+  checklist: "Checklist",
+  rubric: "Rubric",
+  framework: "Framework",
+  architecture: "Architecture",
+  "threat-model": "Threat model",
+  "eval-harness": "Eval harness",
+  "decision-record": "Decision record",
 const PATH_COPY: Record<LessonPath, { label: string; worldName: string; blurb: string }> = {
   orientation: {
     label: "Orientation",

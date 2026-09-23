@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next"
 import { getRegistry, lessonHref } from "@/lib/content/registry"
+import { getInventoryCatalog, inventoryDetailHref } from "@/lib/inventory/catalog"
 import { LESSON_PATHS } from "@/lib/content/types"
 import { absoluteUrl } from "@/lib/site"
 import { MISSIONS, missionHref } from "@/lib/missions/catalog"
@@ -35,6 +36,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
    * whole toolkit on one page — so `/patterns` appears once rather than once
    * per entry. Listing `patternHref` values here would submit 404s.
    */
+  const inventory = getInventoryCatalog(registry).map((item) => inventoryDetailHref(item.lessonId))
+
+  const routes = ["/", "/learn", "/patterns", ...lessons, "/inventory", ...inventory]
   const missions = ["/missions", ...MISSIONS.map(missionHref)]
   const routes = ["/", "/learn", "/patterns", ...lessons, ...missions]
 

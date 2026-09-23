@@ -9,6 +9,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/Icon"
 import { LessonProgress } from "@/components/curriculum/LessonProgress"
 import { analyzeBody } from "@/lib/content/body"
 import { getRegistry, lessonHref } from "@/lib/content/registry"
+import { getInventoryCatalog, toEntry } from "@/lib/inventory/catalog"
 import { LESSON_PATHS, type LessonPath } from "@/lib/content/types"
 import { missionForCapstone, missionHref } from "@/lib/missions/catalog"
 
@@ -58,6 +59,9 @@ export default async function LessonPage({
     }),
   }))
 
+  const asset = getInventoryCatalog(registry).find((item) => item.lessonId === lessonId)
+  const entry = asset ? toEntry(asset) : undefined
+
   const sections = analyzeBody(lesson.body).headings
   const chapterMission = missionForCapstone(lessonId)
   const position = registry.pathOrder[lesson.frontmatter.path].indexOf(lessonId)
@@ -105,7 +109,9 @@ export default async function LessonPage({
           <div className="prose">
             <MDXRemote
               source={lesson.body}
-              components={createMdxComponents(lesson.reusableAssetSource)}
+              components={createMdxComponents(
+                asset ? { source: asset.markdown, filename: asset.filename, entry } : undefined,
+              )}
               options={mdxOptions}
             />
           </div>
