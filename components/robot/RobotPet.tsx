@@ -12,8 +12,6 @@ type Message = {
   id: number
   role: "user" | "assistant"
   text: string
-  quote?: string
-  explained?: boolean
 }
 
 const STARTER = createRobotProfile()
@@ -37,7 +35,8 @@ export function RobotPet() {
   const pathname = usePathname()
   const { profile } = useRobotProfile()
   const robot: RobotProfile = profile ?? STARTER
-  const [open, setOpen] = useState(false)
+  const [speechVisible, setSpeechVisible] = useState(false)
+  const [followupOpen, setFollowupOpen] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState("")
   const [pending, setPending] = useState(false)
@@ -49,7 +48,6 @@ export function RobotPet() {
   const activeSelectionRef = useRef("")
   const requestRef = useRef<AbortController | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const listRef = useRef<HTMLDivElement>(null)
   const nextId = useRef(0)
 
   profileRef.current = robot
@@ -66,12 +64,13 @@ export function RobotPet() {
     pendingRef.current = true
     setPending(true)
     setError("")
-    setOpen(true)
+    setSpeechVisible(true)
+    setFollowupOpen(false)
     const history = messagesRef.current.slice(-8).map(({ role, text }) => ({
       role,
       content: text.slice(0, 600),
     }))
-    append({ role: "user", text: selection ? "Explain this selection" : trimmed, quote: selection || undefined })
+    append({ role: "user", text: selection ? "Explain this selection" : trimmed })
 
     const controller = new AbortController()
     requestRef.current = controller
@@ -92,7 +91,7 @@ export function RobotPet() {
       if (!response.ok || !result.reply) {
         throw new Error(result.error || "Pet chat isn't available on this preview.")
       }
-      append({ role: "assistant", text: result.reply, explained: Boolean(selection) })
+      append({ role: "assistant", text: result.reply })
     } catch (cause) {
       if (!controller.signal.aborted) {
         setError(cause instanceof Error ? cause.message : "I couldn't answer just now.")
@@ -133,12 +132,11 @@ export function RobotPet() {
   }, [pathname])
 
   useEffect(() => {
-    listRef.current?.scrollTo?.({ top: listRef.current.scrollHeight })
-  }, [messages, pending, open])
-
-  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false)
+      if (event.key === "Escape") {
+        setSpeechVisible(false)
+        setFollowupOpen(false)
+      }
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
@@ -154,63 +152,62 @@ export function RobotPet() {
     void ask(question)
   }
 
-  const toggle = () => {
-    setOpen((current) => !current)
-    if (!open) requestAnimationFrame(() => inputRef.current?.focus())
+  const toggleSpeech = () => {
+    const next = !speechVisible
+    setSpeechVisible(next)
+    if (next && messagesRef.current.length === 0) {
+      setFollowupOpen(true)
+      requestAnimationFrame(() => inputRef.current?.focus())
+    }
+  }
+
+  const latestReply = [...messages].reverse().find((message) => message.role === "assistant")
+
+  const showFollowup = () => {
+    setFollowupOpen(true)
+    requestAnimationFrame(() => inputRef.current?.focus())
   }
 
   return (
     <aside id="robot-pet" className="robot-pet" aria-label={`${robot.name}, your learning companion`}>
-      {open ? (
-        <div id="robot-pet-panel" className="robot-pet-panel" role="region" aria-label={`Chat with ${robot.name}`}>
-          <div className="robot-pet-head">
-            <div className="robot-pet-head-avatar">
-              <RobotAvatar decorative size={40} name={robot.name} appearance={robot.appearance}
-                stage={robot.equippedStage} upgrades={robot.equippedUpgrades} animate={robot.preferences.animate} />
-            </div>
-            <div className="robot-pet-identity">
-              <strong>{robot.name}</strong>
-              <span>Your learning companion</span>
-            </div>
-            <button type="button" className="robot-pet-close" aria-label="Close robot chat" onClick={() => setOpen(false)}>
-              <CloseIcon size={18} />
-            </button>
-          </div>
-
-          <div className="robot-pet-messages" ref={listRef} role="log" aria-live="polite" aria-relevant="additions text">
-            {messages.length === 0 ? (
-              <div className="robot-pet-welcome">
-                <p>Hi, I&apos;m {robot.name}. Highlight a sentence and I&apos;ll explain it simply.</p>
-                <p>You can ask me about what you&apos;re learning, too.</p>
-              </div>
-            ) : null}
-            {messages.map((message) => (
-              <div key={message.id} className={`robot-pet-message robot-pet-message-${message.role}`}>
-                {message.quote ? <blockquote>{message.quote}</blockquote> : null}
-                <p>{message.text}</p>
-                {message.explained ? <span className="robot-pet-followup">Want more explanation? Keep chatting below.</span> : null}
-              </div>
-            ))}
-            {pending ? <p className="robot-pet-thinking">{robot.name} is thinking…</p> : null}
+      {speechVisible ? (
+        <section id="robot-pet-speech" className="robot-pet-speech" aria-label={`${robot.name} says`}>
+          <button type="button" className="robot-pet-speech-close" aria-label="Dismiss pet message"
+            onClick={() => setSpeechVisible(false)}>
+            <CloseIcon size={16} />
+          </button>
+          <div className="robot-pet-speech-text" role="log" aria-live="polite" aria-relevant="text">
+            {pending ? <p role="status">{robot.name} is thinking…</p> : null}
             {error ? <p className="robot-pet-error" role="alert">{error}</p> : null}
+            {!pending && !error && latestReply ? <p key={latestReply.id}>{latestReply.text}</p> : null}
+            {!pending && !error && !latestReply ? (
+              <p>Hi, I&apos;m {robot.name}. Highlight a sentence and I&apos;ll explain it simply.</p>
+            ) : null}
           </div>
-
-          <form className="robot-pet-form" onSubmit={submit}>
-            <label className="sr-only" htmlFor="robot-pet-question">Ask {robot.name} a question</label>
-            <input id="robot-pet-question" ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)}
-              maxLength={400} placeholder="Ask a follow-up…" disabled={pending} />
-            <button type="submit" disabled={pending || !draft.trim()}>Send</button>
-          </form>
-          <div className="robot-pet-foot">
+          {!pending && !error && latestReply && !followupOpen ? (
+            <button type="button" className="robot-pet-followup-action" onClick={showFollowup}>
+              Want more? Ask a follow-up
+            </button>
+          ) : null}
+          {followupOpen ? (
+            <form className="robot-pet-form" onSubmit={submit}>
+              <label className="sr-only" htmlFor="robot-pet-question">Ask {robot.name} a question</label>
+              <input id="robot-pet-question" ref={inputRef} value={draft}
+                onChange={(event) => setDraft(event.target.value)} maxLength={400}
+                placeholder="Ask a follow-up…" disabled={pending} />
+              <button type="submit" disabled={pending || !draft.trim()}>Send</button>
+            </form>
+          ) : null}
+          <div className="robot-pet-speech-foot">
             <span>Selected text and questions go to Google Gemini. Chat stays in this tab.</span>
-            <Link href="/robot" onClick={() => setOpen(false)}>Customize</Link>
+            <Link href="/robot" onClick={() => setSpeechVisible(false)}>Customize</Link>
           </div>
-        </div>
+        </section>
       ) : null}
 
-      <button type="button" className="robot-pet-trigger" onClick={toggle}
-        aria-label={`${open ? "Close" : "Talk to"} ${robot.name}`} aria-expanded={open} aria-controls="robot-pet-panel">
-        <RobotAvatar decorative size={88} name={robot.name} appearance={robot.appearance}
+      <button type="button" className="robot-pet-trigger" onClick={toggleSpeech}
+        aria-label={`${speechVisible ? "Hide" : "Talk to"} ${robot.name}`} aria-expanded={speechVisible} aria-controls="robot-pet-speech">
+        <RobotAvatar decorative size={112} name={robot.name} appearance={robot.appearance}
           stage={robot.equippedStage} upgrades={robot.equippedUpgrades} animate={robot.preferences.animate} />
       </button>
     </aside>

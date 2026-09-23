@@ -567,11 +567,12 @@ A layered inline SVG on one 120×120 grid (`components/robot/RobotAvatar.tsx`), 
   written out: state is never carried by colour alone.
 - **Header entry** is a 30px icon-button with the robot drawn decoratively inside; an 8px
   accent dot marks unacknowledged rewards and the link's label says so in words.
-- **Reading pet** is a fixed bottom-corner robot button. Selecting text in the main reading
-  surface opens its chat and requests a short explanation after selection settles. The
-  transcript and follow-up field live in a hairline panel above the pet, with a visible
-  disclosure that selected text and questions go to Google Gemini. The chat does not
-  replace the workshop or imply that studying was practiced or demonstrated.
+- **Reading pet** is a fixed bottom-corner robot with no enclosing button surface. Selecting
+  text in the main reading surface requests a short explanation after selection settles;
+  the latest reply appears in a small speech bubble above the robot. No transcript is shown.
+  A follow-up action reveals a compact input in the bubble, with a disclosure that selected
+  text and questions go to Google Gemini. The pet does not replace the workshop or imply
+  that studying was practiced or demonstrated.
 
 ### Named Rules
 

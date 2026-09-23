@@ -1,100 +1,95 @@
-/* The companion is present while reading, but never takes room from the lesson. */
+/* The pet sits on the reading surface; only its words need a surface of their own. */
 .robot-pet {
   position: fixed;
   right: max(var(--space-4), env(safe-area-inset-right));
   bottom: max(var(--space-4), env(safe-area-inset-bottom));
   z-index: 45;
-  display: grid;
-  justify-items: end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   gap: var(--space-2);
   max-width: calc(100vw - var(--space-8));
   font-family: var(--font-sans);
 }
 
 .robot-pet-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 98px;
-  height: 98px;
-  padding: 3px;
-  border: 1px solid var(--border-strong);
-  border-radius: 50%;
-  background: var(--surface-raised);
+  display: grid;
+  width: 112px;
+  height: 112px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--text);
   font: inherit;
   cursor: pointer;
-  transition: border-color 140ms ease, background-color 140ms ease;
-}
-
-.robot-pet-trigger:hover,
-.robot-pet-trigger[aria-expanded="true"] {
-  border-color: var(--active);
-  background: var(--surface-sunken);
+  -webkit-tap-highlight-color: transparent;
 }
 
 .robot-pet-trigger .robot-avatar {
-  flex: none;
-  width: 88px;
-  height: 88px;
+  display: block;
+  width: 112px;
+  height: 112px;
 }
 
-.robot-pet-panel {
-  display: flex;
-  flex-direction: column;
-  width: min(380px, calc(100vw - var(--space-8)));
-  height: min(520px, calc(100dvh - 112px));
-  min-height: 260px;
-  overflow: hidden;
+.robot-pet-trigger:focus-visible,
+.robot-pet-speech button:focus-visible,
+.robot-pet-form input:focus-visible,
+.robot-pet-form button:focus-visible,
+.robot-pet-speech a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.robot-pet-speech {
+  position: relative;
+  width: min(320px, calc(100vw - var(--space-8)));
+  padding: var(--space-4) var(--space-4) var(--space-3);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   background: var(--surface-raised);
   color: var(--text);
+  overscroll-behavior: contain;
 }
 
-.robot-pet-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--border);
+.robot-pet-speech::after {
+  position: absolute;
+  right: 52px;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  border-right: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+  background: var(--surface-raised);
+  content: "";
 }
 
-.robot-pet-head-avatar {
+.robot-pet-speech-text {
+  max-height: min(280px, 40dvh);
+  overflow-y: auto;
+  padding-right: var(--space-4);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  overscroll-behavior: contain;
+}
+
+.robot-pet-speech-text p {
+  margin: 0;
+}
+
+.robot-pet-speech-close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 1;
   display: grid;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  place-items: center;
-  border-radius: var(--radius-sm);
-  background: var(--surface-sunken);
-}
-
-.robot-pet-identity {
-  display: grid;
-  min-width: 0;
-  line-height: 1.35;
-}
-
-.robot-pet-identity strong {
-  overflow: hidden;
-  font-size: 15px;
-  font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.robot-pet-identity span {
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
-.robot-pet-close {
-  display: grid;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  padding: 0;
   place-items: center;
   border: 0;
   border-radius: var(--radius-sm);
@@ -103,111 +98,51 @@
   cursor: pointer;
 }
 
-.robot-pet-close:hover {
+.robot-pet-speech-close:hover {
   background: var(--surface-sunken);
   color: var(--text);
-}
-
-.robot-pet-messages {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-height: 0;
-  overflow-y: auto;
-  padding: var(--space-4);
-  overscroll-behavior: contain;
-}
-
-.robot-pet-welcome {
-  align-self: flex-start;
-  max-width: 31ch;
-  color: var(--text);
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-.robot-pet-welcome p,
-.robot-pet-message p {
-  margin: 0;
-}
-
-.robot-pet-welcome p + p {
-  margin-top: var(--space-2);
-  color: var(--text-muted);
-}
-
-.robot-pet-message {
-  display: grid;
-  gap: var(--space-2);
-  max-width: 92%;
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  font-size: 14px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
-.robot-pet-message-user {
-  align-self: flex-end;
-  background: var(--active);
-  color: var(--active-text);
-}
-
-.robot-pet-message-assistant {
-  align-self: flex-start;
-  background: var(--surface-sunken);
-  color: var(--text);
-}
-
-.robot-pet-message blockquote {
-  display: -webkit-box;
-  margin: 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  opacity: 0.8;
-  font-size: 12px;
-  font-style: italic;
-}
-
-.robot-pet-followup {
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
-.robot-pet-thinking,
-.robot-pet-error {
-  align-self: flex-start;
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 13px;
-  line-height: 1.4;
 }
 
 .robot-pet-error {
   color: var(--accent);
 }
 
+.robot-pet-followup-action {
+  margin-top: var(--space-3);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.robot-pet-followup-action:hover,
+.robot-pet-speech a:hover {
+  text-decoration: underline;
+}
+
 .robot-pet-form {
   display: flex;
   gap: var(--space-2);
-  padding: var(--space-3);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--border);
 }
 
 .robot-pet-form input {
   flex: 1;
   min-width: 0;
-  height: 40px;
+  height: 38px;
   padding: 0 var(--space-3);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .robot-pet-form button {
@@ -227,34 +162,37 @@
   opacity: 0.5;
 }
 
-.robot-pet-foot {
+.robot-pet-speech-foot {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-3);
-  padding: 0 var(--space-3) var(--space-3);
+  gap: var(--space-2);
+  margin-top: var(--space-3);
   color: var(--text-muted);
   font-size: 11px;
   line-height: 1.35;
 }
 
-.robot-pet-foot a {
+.robot-pet-speech-foot a {
   flex: none;
   color: var(--accent);
   font-weight: 600;
   text-decoration: none;
 }
 
-.robot-pet-foot a:hover {
-  text-decoration: underline;
-}
-
 @media (max-width: 640px) {
-  .robot-pet-panel {
-    height: min(500px, calc(100dvh - 116px));
+  .robot-pet {
+    right: max(var(--space-3), env(safe-area-inset-right));
+    bottom: max(var(--space-3), env(safe-area-inset-bottom));
   }
 
-  .robot-pet-trigger {
-    padding-right: var(--space-3);
+  .robot-pet-trigger,
+  .robot-pet-trigger .robot-avatar {
+    width: 96px;
+    height: 96px;
+  }
+
+  .robot-pet-speech {
+    width: min(300px, calc(100vw - var(--space-6)));
   }
 }

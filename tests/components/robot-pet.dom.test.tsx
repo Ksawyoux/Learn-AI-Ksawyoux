@@ -46,9 +46,9 @@ describe("floating robot pet", () => {
     expect(fetcher).toHaveBeenCalledTimes(1)
     const body = JSON.parse(String(fetcher.mock.calls[0][1]?.body))
     expect(body.selection).toBe("The agent can call a tool to inspect the project.")
-    expect(screen.getByRole("region", { name: "Chat with Byte" })).toBeTruthy()
+    expect(screen.getByRole("region", { name: "Byte says" })).toBeTruthy()
     expect(screen.getByText(/A tool call lets the agent/)).toBeTruthy()
-    expect(screen.getByText(/Want more explanation/)).toBeTruthy()
+    expect(screen.getByText(/Want more\? Ask a follow-up/)).toBeTruthy()
 
     fireEvent(document, new Event("selectionchange"))
     await act(async () => {

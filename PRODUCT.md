@@ -78,9 +78,10 @@ no web editor; authoring is a developer workflow.
   robot can do. Practice and demonstration evidence remain unavailable until exercises and
   assessments exist.
 - The robot sits at the bottom of the page and explains selected course text in simple terms.
-  Learners can ask follow-up questions. The selected text and questions are sent to Google
-  Gemini through the Cloudflare Worker; the site does not store chat or expose the API key.
-  The companion cannot run tasks or read a learner's files.
+  Its latest reply appears in a speech bubble; learners can ask follow-up questions there.
+  The selected text and questions are sent to Google Gemini through a server endpoint; the
+  site does not store chat or expose the API key. The companion cannot run tasks or read a
+  learner's files.
 - Statically generated. Next.js 15 App Router, React 19, Tailwind v4, TypeScript
   strict. A Cloudflare Worker handles markdown negotiation, MCP, and pet chat.
 - Prerequisites are advisory. Nothing is locked; all content stays reachable.
