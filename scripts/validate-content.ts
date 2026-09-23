@@ -1,12 +1,18 @@
 import { join } from "node:path"
 import { buildRegistry, ContentValidationError } from "../lib/content/registry"
+import { MISSIONS } from "../lib/missions/catalog"
+import { validateMissions } from "../lib/missions/validate"
 
 function main(): void {
   try {
     const registry = buildRegistry(join(process.cwd(), "content"))
     const lessons = Object.keys(registry.lessons).length
     const patterns = Object.keys(registry.patterns).length
-    console.log(`Content OK — ${lessons} lesson(s), ${patterns} pattern(s).`)
+    const missionIssues = validateMissions(MISSIONS, registry)
+    if (missionIssues.length > 0) throw new ContentValidationError(missionIssues)
+    console.log(
+      `Content OK — ${lessons} lesson(s), ${patterns} pattern(s), ${MISSIONS.length} mission(s).`,
+    )
   } catch (error) {
     if (error instanceof ContentValidationError) {
       console.error(error.message)

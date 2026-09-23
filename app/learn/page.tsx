@@ -1,4 +1,6 @@
 import { AdventureMap, type AdventurePath } from "@/components/curriculum/AdventureMap"
+import Link from "next/link"
+import { CurriculumPath } from "@/components/curriculum/CurriculumPath"
 import { getRegistry, lessonHref } from "@/lib/content/registry"
 import {
   LESSON_PATHS,
@@ -90,6 +92,28 @@ export default function CurriculumPage() {
   return (
     <main className="adventure-page">
       <AdventureMap paths={paths} />
+    <main className="curriculum">
+      <header className="curriculum-head">
+        <h1 className="curriculum-title">The curriculum</h1>
+        <p className="section-lede">
+          {total} lessons in order, {totalHours} hours end to end. Prerequisites are
+          advisory — nothing is locked, so start wherever you are honest about being.
+        </p>
+        <p className="curriculum-missions-link">
+          Each path ends with a <Link href="/missions">chapter mission</Link> that puts its lessons to work together.
+        </p>
+      </header>
+
+      {paths.map((path) => (
+        <CurriculumPath
+          key={path.id}
+          id={path.id}
+          label={path.label}
+          blurb={path.blurb}
+          hours={path.hours}
+          lessons={path.lessons}
+        />
+      ))}
     </main>
   )
 }

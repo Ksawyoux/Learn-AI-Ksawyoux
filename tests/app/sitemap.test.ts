@@ -4,6 +4,7 @@ import { ROBOTS_RULES, renderRobotsTxt } from "@/lib/robots"
 import { getRegistry, lessonHref } from "@/lib/content/registry"
 import { LESSON_PATHS } from "@/lib/content/types"
 import { SITE_ORIGIN } from "@/lib/site"
+import { MISSIONS, missionHref } from "@/lib/missions/catalog"
 
 /*
  * Both of these run at module scope on purpose. `getRegistry` cold-parses every
@@ -16,7 +17,7 @@ const registry = getRegistry()
 const urls = sitemap().map((entry) => entry.url)
 
 describe("sitemap.xml", () => {
-  it("lists every published lesson exactly once, plus the three index routes", () => {
+  it("lists every published lesson and mission exactly once, plus the index routes", () => {
     const expected = [
       "/",
       "/learn",
@@ -24,6 +25,8 @@ describe("sitemap.xml", () => {
       ...LESSON_PATHS.flatMap((path) =>
         registry.pathOrder[path].map((id) => lessonHref(registry.lessons[id])),
       ),
+      "/missions",
+      ...MISSIONS.map(missionHref),
     ].map((path) => `${SITE_ORIGIN}${path}`)
 
     expect(urls).toEqual(expected)

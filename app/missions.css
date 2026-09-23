@@ -1,0 +1,954 @@
+/* ---------------------------------------------------------------------------
+   Ksawyoux — chapter missions.
+
+   An Operate surface: the learner reads evidence and makes decisions, so the
+   evidence and the controls sit side by side at wide widths and stack at the
+   700–900px working width, with the step list always one glance away. Tokens
+   only. Evidence that is code, output, or configuration takes Terminal Ink,
+   the same as every code block on the site.
+--------------------------------------------------------------------------- */
+
+.missions-page .curriculum-head,
+.mission-page .curriculum-head {
+  margin-bottom: var(--space-12);
+}
+
+.mission-page .crumbs {
+  margin: 0 0 var(--space-3);
+}
+
+.curriculum-missions-link {
+  margin: var(--space-4) 0 0;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.curriculum-missions-link a,
+.mission-prep a,
+.mission-link {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+/* Index --------------------------------------------------------------------- */
+
+.mission-index {
+  display: grid;
+  max-width: 900px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mission-row {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-6) 0;
+  border-top: 1px solid var(--border);
+}
+
+.mission-row:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.mission-row-title {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 650;
+  line-height: 1.28;
+  letter-spacing: -0.021em;
+}
+
+.mission-row-title a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.mission-row-title a:hover {
+  color: var(--accent);
+}
+
+.mission-row-title svg {
+  color: var(--text-muted);
+}
+
+.mission-row-summary {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--text);
+  font-size: 17px;
+}
+
+.mission-row-meta,
+.mission-row-status {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.mission-row-status {
+  color: var(--text);
+  font-weight: 550;
+}
+
+/* Briefing ------------------------------------------------------------------ */
+
+.mission-briefing {
+  display: grid;
+  gap: var(--space-8);
+  max-width: 1120px;
+  margin-bottom: var(--space-12);
+}
+
+.mission-section-title {
+  margin: 0 0 var(--space-2);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.42;
+  letter-spacing: -0.015em;
+}
+
+.mission-muted {
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.mission-criteria-list,
+.mission-prep {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-6);
+  font-size: 15px;
+}
+
+/* Client shell -------------------------------------------------------------- */
+
+.mission-client {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 1120px;
+}
+
+.mission-loading {
+  min-height: 320px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-sunken);
+}
+
+.mission-notice {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  color: var(--text);
+  font-size: 15px;
+}
+
+.mission-conflict {
+  display: grid;
+  gap: var(--space-3);
+  border: 1px solid var(--border-strong);
+}
+
+.mission-conflict p {
+  margin: 0;
+}
+
+.mission-formats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  background: var(--control-fill);
+}
+
+.mission-format {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--control-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.mission-format:hover {
+  color: var(--text);
+}
+
+/* Selection tier: the chosen format fills black (The Two Tiers Rule). */
+.mission-format[aria-selected="true"] {
+  background: var(--active);
+  color: var(--active-text);
+}
+
+.mission-format-label {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.mission-format-meta {
+  font-size: 12px;
+}
+
+.mission-panel {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.mission-start {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  max-width: 68ch;
+}
+
+.mission-start p {
+  margin: 0;
+}
+
+.mission-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.mission-scenario {
+  max-width: 76ch;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.mission-scenario p {
+  margin: 0;
+}
+
+.mission-scenario-title {
+  margin-bottom: var(--space-1) !important;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Runner -------------------------------------------------------------------- */
+
+.mission-runner {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.mission-steps ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mission-step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+
+.mission-step:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+/* Location tier: the step you are on takes the warm tint. */
+.mission-step[aria-current="step"] {
+  border-color: var(--accent-border);
+  background: var(--accent-surface);
+  color: var(--accent);
+}
+
+.mission-step-mark {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 99px;
+  background: var(--surface-sunken);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mission-stage {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.mission-stage-head {
+  max-width: 68ch;
+}
+
+.mission-stage-title {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 650;
+  line-height: 1.28;
+  letter-spacing: -0.021em;
+}
+
+.mission-stage-title:focus {
+  outline: none;
+}
+
+.mission-stage-intro {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: 17px;
+}
+
+.mission-workspace {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.mission-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mission-page .button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.mission-page .button:disabled:active {
+  transform: none;
+}
+
+.mission-button-small {
+  height: 32px;
+  padding-inline: var(--space-3);
+  font-size: 13px;
+}
+
+.mission-link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Evidence ------------------------------------------------------------------ */
+
+.mission-evidence {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.mission-evidence-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.mission-evidence-tab {
+  padding: 4px var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+
+.mission-evidence-tab:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.mission-evidence-tab[aria-selected="true"] {
+  border-color: var(--active);
+  background: var(--active);
+  color: var(--active-text);
+}
+
+.mission-evidence-doc {
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+.mission-evidence-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-3);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.mission-evidence-meta {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.mission-evidence-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+/*
+ * Evidence wraps: in a half-width column a horizontal scroll hides the end of
+ * the line that often carries the point. Diffs keep their columns, because a
+ * wrapped hunk misreads as two changes.
+ */
+.mission-evidence-code {
+  margin: 0;
+  padding: var(--space-4);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: var(--radius-md);
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.mission-evidence-code[data-kind="diff"],
+.mission-starter-file .mission-evidence-code {
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+/* Decisions ----------------------------------------------------------------- */
+
+.mission-decisions {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.mission-decision {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mission-decision:disabled {
+  opacity: 0.7;
+}
+
+.mission-decision-prompt {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.mission-choices {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.mission-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: 15px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.mission-choice:hover {
+  border-color: var(--border-strong);
+}
+
+.mission-choice:has(input:checked) {
+  border-color: var(--active);
+  box-shadow: inset 0 0 0 1px var(--active);
+}
+
+.mission-choice input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  accent-color: var(--active);
+}
+
+.mission-classify {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.mission-classify-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 220px);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.mission-classify-label {
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.mission-classify-detail {
+  display: block;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.mission-select {
+  width: 100%;
+  height: 36px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+
+.mission-hints {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.mission-hint {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  font-size: 15px;
+}
+
+.mission-hint-label {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mission-hint-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  font-size: 15px;
+}
+
+.mission-hint-confirm p {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.mission-review {
+  display: grid;
+  max-width: 68ch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.mission-review li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+}
+
+.mission-review-state {
+  color: var(--text-muted);
+}
+
+/* Results ------------------------------------------------------------------- */
+
+.mission-results {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.mission-results-head {
+  max-width: 68ch;
+}
+
+.mission-reward {
+  max-width: 68ch;
+  padding: var(--space-4);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-lg);
+  background: var(--accent-surface);
+  animation: mission-arrive 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mission-reward-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.mission-reward-copy {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.mission-criteria {
+  display: grid;
+  max-width: 76ch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.mission-criterion {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.mission-criterion-mark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: 99px;
+  color: var(--text-muted);
+}
+
+.mission-criterion[data-met] .mission-criterion-mark {
+  border-color: var(--active);
+  background: var(--active);
+  color: var(--active-text);
+}
+
+.mission-criterion-body {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.mission-criterion-label {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.mission-criterion-state {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mission-criterion-feedback {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.mission-criterion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-size: 15px;
+}
+
+.mission-solution {
+  max-width: 76ch;
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
+}
+
+.mission-solution ol {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding-left: var(--space-6);
+}
+
+.mission-solution p {
+  margin: 0;
+}
+
+.mission-solution-prompt {
+  font-weight: 600;
+}
+
+.mission-solution-answer {
+  margin-top: var(--space-1) !important;
+  font-size: 15px;
+}
+
+.mission-solution-why {
+  margin-top: var(--space-1) !important;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+/* Project ------------------------------------------------------------------- */
+
+.mission-project {
+  display: grid;
+  gap: var(--space-8);
+  align-items: start;
+}
+
+/* min-width: 0 keeps a long starter-file line scrolling inside its block instead of widening the column. */
+.mission-project-brief {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+  max-width: 68ch;
+}
+
+.mission-project-brief section p,
+.mission-project-brief ul,
+.mission-project-brief ol {
+  margin: 0 0 var(--space-2);
+  font-size: 15px;
+}
+
+.mission-project-brief ul,
+.mission-project-brief ol {
+  display: grid;
+  gap: var(--space-1);
+  padding-left: var(--space-6);
+}
+
+.mission-notes {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.mission-notes dt {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mission-notes dd {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.mission-starter {
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.mission-starter summary {
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mission-starter p {
+  margin: var(--space-3) 0;
+  font-size: 15px;
+}
+
+.mission-starter-file {
+  min-width: 0;
+  margin: 0 0 var(--space-3);
+}
+
+.mission-starter-file figcaption {
+  margin-bottom: var(--space-1);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.mission-rubric {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-sunken);
+}
+
+.mission-rubric .mission-section-title {
+  margin: 0;
+}
+
+.mission-rubric-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mission-rubric-label {
+  display: block;
+  font-weight: 600;
+}
+
+.mission-rubric-detail {
+  display: block;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.mission-confirm {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.mission-confirm .mission-muted {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* Lesson link --------------------------------------------------------------- */
+
+.lesson-mission {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-12);
+  padding: var(--space-4);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-md);
+  background: var(--accent-surface);
+  text-decoration: none;
+  transition: border-color 160ms ease;
+}
+
+.lesson-mission:hover {
+  border-color: var(--accent);
+}
+
+.lesson-mission svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.lesson-mission-copy {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@keyframes mission-arrive {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Layout -------------------------------------------------------------------- */
+
+@media (min-width: 1000px) {
+  .mission-briefing {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--space-12);
+  }
+
+  .mission-workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  .mission-evidence {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-4));
+    max-height: calc(100vh - var(--header-height) - var(--space-8));
+    overflow-y: auto;
+  }
+
+  .mission-project {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: var(--space-12);
+  }
+
+  .mission-rubric {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-4));
+  }
+}
+
+@media (max-width: 640px) {
+  .curriculum.missions-page,
+  .curriculum.mission-page {
+    padding: var(--space-8) var(--space-4);
+  }
+
+  .mission-formats {
+    grid-template-columns: 1fr;
+  }
+
+  .mission-classify-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+}

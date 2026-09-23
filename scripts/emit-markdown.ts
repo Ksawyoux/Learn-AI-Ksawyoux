@@ -23,6 +23,8 @@ import {
   patternsToMarkdown,
 } from "../lib/content/markdown-index"
 import { LESSON_PATHS } from "../lib/content/types"
+import { MISSIONS, missionHref } from "../lib/missions/catalog"
+import { missionToMarkdown, missionsIndexMarkdown } from "../lib/missions/markdown"
 
 const OUT = join(process.cwd(), "out")
 
@@ -41,6 +43,14 @@ function main(): void {
         return { route: lessonHref(lesson), markdown: lessonToMarkdown(lesson) }
       }),
     ),
+    { route: "/missions", markdown: missionsIndexMarkdown(MISSIONS) },
+    ...MISSIONS.map((mission) => ({
+      route: missionHref(mission),
+      markdown: missionToMarkdown(
+        mission,
+        (id) => registry.lessons[id]?.frontmatter.title ?? id,
+      ),
+    })),
   ]
 
   const manifest: MarkdownManifest = {}
