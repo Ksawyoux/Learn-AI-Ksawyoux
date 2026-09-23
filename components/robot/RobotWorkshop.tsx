@@ -508,8 +508,8 @@ function Workshop({
             aria-labelledby="robot-tab-abilities"
           >
             <p className="robot-panel-copy">
-              Abilities record what you have studied. They are not features of the robot: it does
-              not run tasks, read your files, or remember anything outside this browser.
+              Abilities record what you have studied. Chat explanations do not count as practice
+              or assessment. Your robot cannot run tasks or read your files.
             </p>
             <ul className="robot-ability-list">
               {evidence.map((entry) => (

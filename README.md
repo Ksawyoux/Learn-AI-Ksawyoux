@@ -17,14 +17,16 @@ the design system, and [`docs/curriculum.md`](docs/curriculum.md) for the full l
 
 38 lessons across Paths 0–3 (Orientation, AI User, AI Operator, Agentic System Design).
 The pattern library (`content/patterns/`) is scaffolded but empty, so every lesson
-currently declares `related_patterns: []`. There are no user accounts and no backend
-service; progress lives in the browser under `learn-ai:progress:v2`.
+currently declares `related_patterns: []`. There are no user accounts; progress lives
+in the browser under `learn-ai:progress:v2`.
 
 `/robot` is a personal robot companion: learners name it, choose its shape and colours, and
 earn a new form plus three parts for every path whose lessons they have all marked explored.
-It is saved in the browser under `learn-ai:robot:v1` and never locks a lesson. Its catalog,
-reward rules, and profile validation live in `lib/robot/`; adding a part means an entry in
-`lib/robot/catalog.ts` and its art in `components/robot/RobotAvatar.tsx`, in its region's slot.
+It is saved in the browser under `learn-ai:robot:v1` and never locks a lesson. The robot also
+stays at the bottom of each page. Selecting course text asks it for a simple explanation;
+follow-up questions stay in the current tab. The selected text and questions are sent to
+Google Gemini through the Worker, with no API key in the browser. Its catalog, reward rules,
+and profile validation live in `lib/robot/`.
 
 ## Stack
 
@@ -32,7 +34,7 @@ reward rules, and profile validation live in `lib/robot/`; adding a part means a
 - **React 19**, **Tailwind v4**, **TypeScript** in strict mode.
 - **MDX** content compiled through `next-mdx-remote`, validated with **Zod**.
 - **Vitest** + Testing Library (jsdom) for unit and DOM tests.
-- **Cloudflare Workers** for content negotiation in front of the static assets.
+- **Cloudflare Workers** for content negotiation, MCP, and Gemini-backed pet chat.
 
 ## Getting started
 
@@ -53,7 +55,13 @@ npm run dev          # http://localhost:3000
 
 `next start` is not usable here — it is incompatible with `output: "export"`. To serve a
 production build locally, serve the `out/` directory statically, or run
-`npx wrangler dev` to exercise the Worker's content negotiation too.
+`npx wrangler dev` to exercise the Worker's endpoints too.
+
+Pet chat needs a `GEMINI_API_KEY` Worker secret. For local testing, place it in an ignored
+`.dev.vars` file and run `npm run build` followed by `npx wrangler dev`. The plain Next.js
+dev server serves the interface but cannot answer `/api/pet` because this project exports
+static pages. For deployment, set the secret in Cloudflare (`wrangler secret put
+GEMINI_API_KEY`) before deploying the Worker. Never use a `NEXT_PUBLIC_` variable for it.
 
 `npm run validate:content` is the fast feedback loop while authoring. It exits non-zero
 with the offending file and field when a lesson breaks its contract, and the same
@@ -109,19 +117,18 @@ is locked, and all content stays reachable.
 
 ## The markdown twins and MCP
 
-The site is otherwise pure static assets. The Worker exists for one reason: a request
-carrying `Accept: text/markdown` gets the markdown twin that `scripts/emit-markdown.ts`
-wrote at build time, while browsers keep getting HTML. A manifest generated alongside
-the twins maps each pathname to its file and a token estimate, so the Worker needs no
-knowledge of the content tree.
+The site is a static export with a Worker for dynamic endpoints. A request carrying
+`Accept: text/markdown` gets the markdown twin that `scripts/emit-markdown.ts` wrote
+at build time, while browsers keep getting HTML. A manifest maps each pathname to its
+file and token estimate, so the Worker needs no knowledge of the content tree.
 
 The same build exposes the curriculum over MCP at `/mcp` (protocol version
 `2025-06-18`, server name `learn-it`), so an agent can read the lessons directly rather
 than scraping the pages.
 
-`run_worker_first` in `wrangler.jsonc` lists only the page routes. Hashed bundles under
-`/_next/`, the icon, `robots.txt`, and `sitemap.xml` stay on free asset serving instead
-of paying for a Worker invocation to answer a header they never carry.
+`run_worker_first` in `wrangler.jsonc` lists page routes plus `/mcp` and `/api/pet`.
+Hashed bundles under `/_next/`, the icon, `robots.txt`, and `sitemap.xml` stay on direct
+asset serving.
 
 ## Building and deploying
 

@@ -1,0 +1,265 @@
+/* The companion is present while reading, but never takes room from the lesson. */
+.robot-pet {
+  position: fixed;
+  right: max(var(--space-4), env(safe-area-inset-right));
+  bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  z-index: 45;
+  display: grid;
+  justify-items: end;
+  gap: var(--space-2);
+  max-width: calc(100vw - var(--space-8));
+  font-family: var(--font-sans);
+}
+
+.robot-pet-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 58px;
+  padding: 2px var(--space-4) 2px 2px;
+  border: 1px solid var(--border-strong);
+  border-radius: 99px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.robot-pet-trigger:hover,
+.robot-pet-trigger[aria-expanded="true"] {
+  border-color: var(--active);
+  background: var(--surface-sunken);
+}
+
+.robot-pet-trigger .robot-avatar {
+  flex: none;
+  width: 54px;
+  height: 54px;
+}
+
+.robot-pet-trigger-label {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.robot-pet-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - var(--space-8)));
+  height: min(520px, calc(100dvh - 112px));
+  min-height: 260px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+.robot-pet-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.robot-pet-head-avatar {
+  display: grid;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+}
+
+.robot-pet-identity {
+  display: grid;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.robot-pet-identity strong {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.robot-pet-identity span {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.robot-pet-close {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.robot-pet-close:hover {
+  background: var(--surface-sunken);
+  color: var(--text);
+}
+
+.robot-pet-messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4);
+  overscroll-behavior: contain;
+}
+
+.robot-pet-welcome {
+  align-self: flex-start;
+  max-width: 31ch;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.robot-pet-welcome p,
+.robot-pet-message p {
+  margin: 0;
+}
+
+.robot-pet-welcome p + p {
+  margin-top: var(--space-2);
+  color: var(--text-muted);
+}
+
+.robot-pet-message {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 92%;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.robot-pet-message-user {
+  align-self: flex-end;
+  background: var(--active);
+  color: var(--active-text);
+}
+
+.robot-pet-message-assistant {
+  align-self: flex-start;
+  background: var(--surface-sunken);
+  color: var(--text);
+}
+
+.robot-pet-message blockquote {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  opacity: 0.8;
+  font-size: 12px;
+  font-style: italic;
+}
+
+.robot-pet-followup {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.robot-pet-thinking,
+.robot-pet-error {
+  align-self: flex-start;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.robot-pet-error {
+  color: var(--accent);
+}
+
+.robot-pet-form {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.robot-pet-form input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.robot-pet-form button {
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--active);
+  color: var(--active-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.robot-pet-form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.robot-pet-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--space-3) var(--space-3);
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.robot-pet-foot a {
+  flex: none;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.robot-pet-foot a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .robot-pet-panel {
+    height: min(500px, calc(100dvh - 116px));
+  }
+
+  .robot-pet-trigger {
+    padding-right: var(--space-3);
+  }
+}

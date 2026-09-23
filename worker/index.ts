@@ -1,23 +1,22 @@
 /**
  * Content negotiation in front of the static export.
  *
- * The site is otherwise pure static assets. This Worker exists for one reason:
- * to answer `Accept: text/markdown` with the markdown twin that
- * `scripts/emit-markdown.ts` wrote at build time, while every browser keeps
- * getting the HTML it asked for.
+ * The site is a static export. This Worker handles the endpoints that need a
+ * server: markdown negotiation, MCP, and the companion's Gemini request.
  *
- * `run_worker_first` in wrangler.jsonc lists only the page routes, so hashed
- * bundles, the icon, robots.txt and sitemap.xml still go straight from the
- * asset handler without paying for an invocation.
+ * `run_worker_first` in wrangler.jsonc limits invocations to page routes and
+ * these endpoints; hashed bundles still go straight from the asset handler.
  */
 
 import { MCP_ENDPOINT, type McpIndex } from "../lib/mcp-protocol"
 import { handleMcp } from "./mcp"
+import { handlePetChat } from "./pet"
 
 type AssetFetcher = { fetch(request: Request): Promise<Response> }
 
 interface Env {
   ASSETS: AssetFetcher
+  GEMINI_API_KEY?: string
 }
 
 type ManifestEntry = { file: string; tokens: number }
@@ -97,6 +96,10 @@ export default {
 
     if (url.pathname === MCP_ENDPOINT) {
       return handleMcp(request, await loadMcpIndex(env, url), env.ASSETS)
+    }
+
+    if (url.pathname === "/api/pet") {
+      return handlePetChat(request, env)
     }
 
     const negotiable =
