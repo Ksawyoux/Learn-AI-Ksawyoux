@@ -62,11 +62,23 @@ describe("reconcileInventory", () => {
   it("flags backfilled items for the summary but not the lesson collected live on this page", () => {
     let progress = markLessonExplored(createEmptyProgress(), A.lessonId, T1)
     progress = markLessonExplored(progress, B.lessonId, T2)
-    const { store } = reconcileInventory(createEmptyInventory(), progress, [A, B], B.lessonId)
+    const { store } = reconcileInventory(createEmptyInventory(), progress, [A, B], {
+      lessonId: B.lessonId,
+      since: T2,
+    })
 
     expect(store.items[A.id]?.pendingNotice).toBe(true)
     expect(store.items[B.id]?.pendingNotice).toBeUndefined()
     expect(Object.values(clearNotices(store).items).some((item) => item.pendingNotice)).toBe(false)
+  })
+
+  it("treats an older milestone found on its own lesson page as backfill", () => {
+    const progress = markLessonExplored(createEmptyProgress(), A.lessonId, T1)
+    const { store } = reconcileInventory(createEmptyInventory(), progress, [A], {
+      lessonId: A.lessonId,
+      since: T2,
+    })
+    expect(store.items[A.id]?.pendingNotice).toBe(true)
   })
 
   it("updates saved titles and types without creating a duplicate", () => {
@@ -140,6 +152,18 @@ describe("mergeInventories", () => {
 
     expect(Object.keys(merged.items).sort()).toEqual([A.id, B.id].sort())
     expect(merged.items[A.id]).toMatchObject({ collectedAt: T1, lastSeenRevision: "r" })
+  })
+
+  it("keeps the most recent view regardless of which tab holds it", () => {
+    const base = { lessonId: A.lessonId, title: "A", type: "checklist" }
+    const stale = { ...base, lastSeenRevision: "r1", seenAt: T1 }
+    const fresh = { ...base, lastSeenRevision: "r2", seenAt: T2 }
+
+    const staleTabWrites = mergeInventories({ version: 1, items: { [A.id]: fresh } }, { version: 1, items: { [A.id]: stale } })
+    expect(staleTabWrites.items[A.id]).toMatchObject({ lastSeenRevision: "r2", seenAt: T2 })
+
+    const freshTabWrites = mergeInventories({ version: 1, items: { [A.id]: stale } }, { version: 1, items: { [A.id]: fresh } })
+    expect(freshTabWrites.items[A.id]).toMatchObject({ lastSeenRevision: "r2", seenAt: T2 })
   })
 
   it("keeps a notice dismissed once any tab has shown it", () => {

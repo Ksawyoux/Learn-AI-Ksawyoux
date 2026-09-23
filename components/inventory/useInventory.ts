@@ -56,6 +56,8 @@ export function useInventory(entries: InventoryEntry[], live?: string) {
   const [canPersist, setCanPersist] = useState(true)
   const [added, setAdded] = useState<string[]>([])
   const inventoryRef = useRef<InventoryStore | null>(null)
+  /* A milestone set at or after this moment was set on this page. */
+  const [loadedAt] = useState(() => new Date().toISOString())
 
   useEffect(() => {
     const sync = () => {
@@ -88,11 +90,16 @@ export function useInventory(entries: InventoryEntry[], live?: string) {
   const { progress } = learning
   useEffect(() => {
     if (!progress || !inventory) return
-    const result = reconcileInventory(inventory, progress, entries, live)
+    const result = reconcileInventory(
+      inventory,
+      progress,
+      entries,
+      live ? { lessonId: live, since: loadedAt } : undefined,
+    )
     if (result.added.length === 0 && result.store === inventory) return
     update(() => result.store)
     if (result.added.length > 0) setAdded((current) => [...current, ...result.added])
-  }, [progress, inventory, entries, live, update])
+  }, [progress, inventory, entries, live, loadedAt, update])
 
   return {
     inventory,
@@ -101,6 +108,8 @@ export function useInventory(entries: InventoryEntry[], live?: string) {
     update,
     /** Items this page load added, in the order they were collected. */
     added,
+    /** When this page loaded; milestones set since then were set here. */
+    loadedAt,
     canPersist: canPersist && learning.canPersist,
   }
 }

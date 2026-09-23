@@ -19,7 +19,10 @@ const NO_ENTRIES: InventoryEntry[] = []
  */
 export function LessonProgress({ lessonId, asset }: { lessonId: string; asset?: InventoryEntry }) {
   const entries = useMemo(() => (asset ? [asset] : NO_ENTRIES), [asset])
-  const { progress, updateProgress, inventory, added, canPersist } = useInventory(entries, lessonId)
+  const { progress, updateProgress, inventory, added, loadedAt, canPersist } = useInventory(
+    entries,
+    lessonId,
+  )
 
   useEffect(() => {
     updateProgress((current) => recordLessonVisit(current, lessonId))
@@ -29,9 +32,22 @@ export function LessonProgress({ lessonId, asset }: { lessonId: string; asset?: 
     return <div className="lesson-progress-control" aria-hidden="true" />
   }
 
-  const explored = Boolean(progress.lessons[lessonId]?.exploredAt)
-  const owned = Boolean(asset && inventory?.items[asset.id])
-  const justAdded = Boolean(asset && added.includes(asset.id))
+  const exploredAt = progress.lessons[lessonId]?.exploredAt
+  const explored = Boolean(exploredAt)
+  const item = asset ? inventory?.items[asset.id] : undefined
+  const owned = Boolean(item)
+  /*
+   * "Added" only for the milestone that collected the item, set on this page.
+   * A re-explore after Undo, or an older milestone reconciled on a visit,
+   * says the item is already in the inventory instead.
+   */
+  const justAdded = Boolean(
+    asset &&
+      exploredAt &&
+      added.includes(asset.id) &&
+      item?.collectedAt === exploredAt &&
+      Date.parse(exploredAt) >= Date.parse(loadedAt),
+  )
   const itemHref = `/inventory/${lessonId}`
 
   let copy: ReactNode

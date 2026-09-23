@@ -16,6 +16,8 @@ export type CollectedItem = {
   collectedAt?: string
   /** Content revision the learner last opened. Absent until first opened. */
   lastSeenRevision?: string
+  /** When `lastSeenRevision` was recorded; decides which tab's value is newer. */
+  seenAt?: string
   /** Added by reconciliation and not yet summarised on the inventory page. */
   pendingNotice?: boolean
 }
@@ -45,6 +47,7 @@ function parseItem(id: string, value: unknown): CollectedItem | null {
   const item: CollectedItem = { lessonId, title, type }
   if (validDate(value.collectedAt)) item.collectedAt = value.collectedAt
   if (typeof value.lastSeenRevision === "string") item.lastSeenRevision = value.lastSeenRevision
+  if (validDate(value.seenAt)) item.seenAt = value.seenAt
   if (value.pendingNotice === true) item.pendingNotice = true
   return item
 }
@@ -93,14 +96,16 @@ function earliest(a?: string, b?: string): string | undefined {
  * place, because owning an asset records that the milestone happened, not
  * that the learner currently claims it.
  *
- * `live` names the lesson whose milestone the learner set on this page. Its
- * item is acknowledged there, so it is not repeated in the backfill summary.
+ * `live` names a lesson whose milestone may be set on this page. It counts
+ * as live only when its explored time is at or after `live.since` (the page
+ * load); that item is acknowledged on the lesson, so it is left out of the
+ * backfill summary. An older milestone is backfill wherever it is found.
  */
 export function reconcileInventory(
   store: InventoryStore,
   progress: LearningProgress,
   entries: InventoryEntry[],
-  live?: string,
+  live?: { lessonId: string; since: string },
 ): { store: InventoryStore; added: string[] } {
   const items = { ...store.items }
   const added: string[] = []
@@ -117,7 +122,9 @@ export function reconcileInventory(
         title: entry.title,
         type: entry.type,
         collectedAt: exploredAt,
-        ...(entry.lessonId === live ? {} : { pendingNotice: true }),
+        ...(live && entry.lessonId === live.lessonId && Date.parse(exploredAt) >= Date.parse(live.since)
+          ? {}
+          : { pendingNotice: true }),
       }
       added.push(entry.id)
       changed = true
@@ -138,11 +145,19 @@ export function reconcileInventory(
   return { store: changed ? { version: 1, items } : store, added }
 }
 
-export function markItemSeen(store: InventoryStore, id: string, revision: string): InventoryStore {
+export function markItemSeen(
+  store: InventoryStore,
+  id: string,
+  revision: string,
+  at = new Date().toISOString(),
+): InventoryStore {
   const item = store.items[id]
   if (!item || (item.lastSeenRevision === revision && !item.pendingNotice)) return store
   const { pendingNotice: _pending, ...rest } = item
-  return { ...store, items: { ...store.items, [id]: { ...rest, lastSeenRevision: revision } } }
+  return {
+    ...store,
+    items: { ...store.items, [id]: { ...rest, lastSeenRevision: revision, seenAt: at } },
+  }
 }
 
 export function clearNotices(store: InventoryStore): InventoryStore {
@@ -175,12 +190,26 @@ export function mergeInventories(saved: InventoryStore, mine: InventoryStore): I
     }
     const collectedAt = earliest(other.collectedAt, item.collectedAt)
     if (collectedAt) merged.collectedAt = collectedAt
-    const seen = item.lastSeenRevision ?? other.lastSeenRevision
-    if (seen) merged.lastSeenRevision = seen
+    /*
+     * The most recent view wins, whichever tab holds it. Preferring this
+     * tab's copy would let a tab left open overwrite a newer view from
+     * another tab and bring "Updated since your last visit" back.
+     */
+    const seen = newerSeen(item, other)
+    if (seen.lastSeenRevision) merged.lastSeenRevision = seen.lastSeenRevision
+    if (seen.seenAt) merged.seenAt = seen.seenAt
     if (item.pendingNotice && other.pendingNotice) merged.pendingNotice = true
     items[id] = merged
   }
   return { version: 1, items }
+}
+
+function newerSeen(a: CollectedItem, b: CollectedItem): CollectedItem {
+  if (!a.lastSeenRevision) return b
+  if (!b.lastSeenRevision) return a
+  const aTime = a.seenAt ? Date.parse(a.seenAt) : Number.NEGATIVE_INFINITY
+  const bTime = b.seenAt ? Date.parse(b.seenAt) : Number.NEGATIVE_INFINITY
+  return bTime > aTime ? b : a
 }
 
 export type ItemStatus = "new" | "updated" | "current"

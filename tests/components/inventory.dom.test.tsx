@@ -72,6 +72,27 @@ describe("lesson completion collects the asset", () => {
     }
   })
 
+  it("does not announce a second addition when the lesson is explored again after Undo", async () => {
+    render(<LessonProgress lessonId="first" asset={first} />)
+    fireEvent.click(await screen.findByRole("button", { name: "Mark as explored" }))
+    expect(await screen.findByText(/added to your inventory/)).toBeDefined()
+    fireEvent.click(screen.getByRole("button", { name: "Undo explored milestone" }))
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    fireEvent.click(await screen.findByRole("button", { name: "Mark as explored" }))
+
+    await screen.findByRole("button", { name: "Undo explored milestone" })
+    expect(screen.queryByText(/added to your inventory/)).toBeNull()
+    expect(screen.getByRole("link", { name: "in your inventory" })).toBeDefined()
+  })
+
+  it("treats an earlier milestone as backfill, not a new addition, on a plain visit", async () => {
+    seedProgress({ first: { exploredAt: "2026-09-01T10:00:00.000Z" } })
+    render(<LessonProgress lessonId="first" asset={first} />)
+    expect(await screen.findByRole("link", { name: "in your inventory" })).toBeDefined()
+    expect(screen.queryByText(/added to your inventory/)).toBeNull()
+    expect(saved().items[first.id]?.pendingNotice).toBe(true)
+  })
+
   it("does not collect anything from a visit alone", async () => {
     render(<LessonProgress lessonId="first" asset={first} />)
     await screen.findByRole("button", { name: "Mark as explored" })
