@@ -2,8 +2,8 @@
   "name": "learn-ai-ksawyoux",
   "compatibility_date": "2026-08-22",
 
-  // Content negotiation only — see worker/index.ts. Everything else is served
-  // straight from ./out by the asset handler.
+  // Static assets are served from ./out; the Worker handles page negotiation,
+  // MCP, and /api/pet. See worker/index.ts.
   "main": "./worker/index.ts",
 
   "assets": {
@@ -12,9 +12,8 @@
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash",
 
-    // The page routes, and only the page routes. Hashed bundles under /_next/,
-    // the icon, robots.txt and sitemap.xml stay on free asset serving rather
-    // than paying for a Worker invocation to answer a header they never carry.
-    "run_worker_first": ["/", "/learn", "/learn/*", "/patterns", "/mcp"]
+    // Page routes and server endpoints only. Hashed bundles under /_next/,
+    // the icon, robots.txt and sitemap.xml stay on direct asset serving.
+    "run_worker_first": ["/", "/learn", "/learn/*", "/patterns", "/robot", "/mcp", "/api/pet"]
   }
 }
