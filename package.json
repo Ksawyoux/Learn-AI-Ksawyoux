@@ -4,7 +4,7 @@
   "description": "A learning platform for practical agentic AI system design.",
   "private": true,
   "license": "UNLICENSED",
-  "type": "commonjs",
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build && node --import tsx scripts/emit-markdown.ts",
