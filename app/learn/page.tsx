@@ -1,8 +1,8 @@
 import { AdventureMap, type AdventurePath } from "@/components/curriculum/AdventureMap"
+import { REGIONS as PATH_COPY } from "@/lib/content/labels"
 import { getRegistry, lessonHref } from "@/lib/content/registry"
 import {
   LESSON_PATHS,
-  type LessonPath,
   type ReusableAssetType,
 } from "@/lib/content/types"
 
@@ -10,33 +10,6 @@ export const metadata = {
   title: "Adventure Map — Learn It",
   description:
     "Explore four regions of practical agentic AI lessons, with a trail that stays in your browser.",
-}
-
-const PATH_COPY: Record<LessonPath, { label: string; worldName: string; blurb: string }> = {
-  orientation: {
-    label: "Orientation",
-    worldName: "Basecamp",
-    blurb:
-      "Get an agent running against a real project and ship one change you actually reviewed.",
-  },
-  "ai-user": {
-    label: "AI User",
-    worldName: "Observatory",
-    blurb:
-      "Understand what the model is doing well enough to drive it deliberately instead of hopefully.",
-  },
-  "ai-operator": {
-    label: "AI Operator",
-    worldName: "Workshop",
-    blurb:
-      "Configure a workspace an agent can work inside repeatedly, and safely enough to leave running.",
-  },
-  "agentic-system-design": {
-    label: "Agentic System Design",
-    worldName: "Systems Citadel",
-    blurb:
-      "Compose the patterns into systems: chain, route, parallelise, and critique work an agent does on your behalf.",
-  },
 }
 
 const ASSET_LABELS: Record<ReusableAssetType, string> = {

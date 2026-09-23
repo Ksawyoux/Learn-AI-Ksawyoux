@@ -23,6 +23,8 @@ import {
   patternsToMarkdown,
 } from "../lib/content/markdown-index"
 import { LESSON_PATHS } from "../lib/content/types"
+import { getInventoryCatalog, inventoryDetailHref } from "../lib/inventory/catalog"
+import { inventoryIndexMarkdown } from "../lib/inventory/markdown"
 
 const OUT = join(process.cwd(), "out")
 
@@ -30,6 +32,7 @@ export type MarkdownManifest = Record<string, { file: string; tokens: number }>
 
 function main(): void {
   const registry = getRegistry()
+  const inventory = getInventoryCatalog(registry)
 
   const pages: { route: string; markdown: string }[] = [
     { route: "/", markdown: homeToMarkdown(registry) },
@@ -41,6 +44,15 @@ function main(): void {
         return { route: lessonHref(lesson), markdown: lessonToMarkdown(lesson) }
       }),
     ),
+    /*
+     * An inventory item's twin is its export, byte for byte what Copy and
+     * Download hand over, so an agent and a learner get the same file.
+     */
+    { route: "/inventory", markdown: inventoryIndexMarkdown(inventory) },
+    ...inventory.map((item) => ({
+      route: inventoryDetailHref(item.lessonId),
+      markdown: item.markdown,
+    })),
   ]
 
   const manifest: MarkdownManifest = {}

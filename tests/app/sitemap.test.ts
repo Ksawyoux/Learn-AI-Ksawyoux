@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import sitemap from "@/app/sitemap"
 import { ROBOTS_RULES, renderRobotsTxt } from "@/lib/robots"
 import { getRegistry, lessonHref } from "@/lib/content/registry"
+import { getInventoryCatalog } from "@/lib/inventory/catalog"
 import { LESSON_PATHS } from "@/lib/content/types"
 import { SITE_ORIGIN } from "@/lib/site"
 
@@ -16,7 +17,7 @@ const registry = getRegistry()
 const urls = sitemap().map((entry) => entry.url)
 
 describe("sitemap.xml", () => {
-  it("lists every published lesson exactly once, plus the three index routes", () => {
+  it("lists every published lesson and inventory item exactly once, plus the index routes", () => {
     const expected = [
       "/",
       "/learn",
@@ -24,6 +25,8 @@ describe("sitemap.xml", () => {
       ...LESSON_PATHS.flatMap((path) =>
         registry.pathOrder[path].map((id) => lessonHref(registry.lessons[id])),
       ),
+      "/inventory",
+      ...getInventoryCatalog(registry).map((item) => `/inventory/${item.lessonId}`),
     ].map((path) => `${SITE_ORIGIN}${path}`)
 
     expect(urls).toEqual(expected)

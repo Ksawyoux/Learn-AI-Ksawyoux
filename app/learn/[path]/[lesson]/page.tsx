@@ -9,6 +9,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/Icon"
 import { LessonProgress } from "@/components/curriculum/LessonProgress"
 import { analyzeBody } from "@/lib/content/body"
 import { getRegistry, lessonHref } from "@/lib/content/registry"
+import { getInventoryCatalog, toEntry } from "@/lib/inventory/catalog"
 import { LESSON_PATHS, type LessonPath } from "@/lib/content/types"
 
 const PATH_LABELS: Record<LessonPath, string> = {
@@ -57,6 +58,9 @@ export default async function LessonPage({
     }),
   }))
 
+  const asset = getInventoryCatalog(registry).find((item) => item.lessonId === lessonId)
+  const entry = asset ? toEntry(asset) : undefined
+
   const sections = analyzeBody(lesson.body).headings
   const position = registry.pathOrder[lesson.frontmatter.path].indexOf(lessonId)
   const pathLength = registry.pathOrder[lesson.frontmatter.path].length
@@ -98,12 +102,14 @@ export default async function LessonPage({
             </div>
           </header>
 
-          <LessonProgress lessonId={lessonId} />
+          <LessonProgress lessonId={lessonId} asset={entry} />
 
           <div className="prose">
             <MDXRemote
               source={lesson.body}
-              components={createMdxComponents(lesson.reusableAssetSource)}
+              components={createMdxComponents(
+                asset ? { source: asset.markdown, filename: asset.filename, entry } : undefined,
+              )}
               options={mdxOptions}
             />
           </div>

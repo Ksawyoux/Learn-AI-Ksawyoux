@@ -73,6 +73,13 @@ no web editor; authoring is a developer workflow.
 - No user accounts. Lesson visits, explored milestones, and map position are stored in
   the browser under `learn-ai:progress:v2`; valid `v1` completion records migrate on
   read. Platform selection lives under `learn-ai:platform:v1`. No PII is collected.
+- Personal inventory at `/inventory`. Marking a lesson explored automatically collects
+  its reusable asset; there is no separate Save action. Undoing the milestone keeps the
+  item. The browser stores only which items were collected and when
+  (`learn-ai:inventory:v1`); content, copies, and downloads come from the static build.
+  The inventory never observes or updates copies saved in a learner's project, and
+  owning an item is not a claim of mastery. It is distinct from the plugin Toolkit
+  (`/patterns`) and from robot equipment.
 - Statically generated. Next.js 15 App Router, React 19, Tailwind v4, TypeScript
   strict. No backend service at present.
 - Prerequisites are advisory. Nothing is locked; all content stays reachable.

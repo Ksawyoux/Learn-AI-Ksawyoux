@@ -21,6 +21,9 @@ currently declares `related_patterns: []`. There are no user accounts and no bac
 service. The curriculum is presented as a four-region adventure map, and lesson visits,
 explored milestones, and the learner's last map position live in the browser under
 `learn-ai:progress:v2`. Existing `v1` completion records migrate automatically.
+Marking a lesson explored adds its reusable asset to the learner's inventory at
+`/inventory`, recorded under `learn-ai:inventory:v1` (metadata only; the asset content
+comes from the static build).
 
 ## Stack
 
@@ -97,6 +100,17 @@ reusable_asset_type: framework          # the artifact the reader keeps
 status: published                       # draft | published
 ---
 ```
+
+The `<ReusableAsset>` block is also the lesson's inventory item, and `validate:content`
+checks that it exports cleanly. Write its contents as plain Markdown: tables, lists, and
+fenced blocks are fine, but a component nested inside it fails the build because it has
+no Markdown export. Open the asset with a bold title paragraph (`**Behavioral Diff Review
+Checklist**`), which becomes the item's title and the heading of the downloaded
+`<lesson-id>-<type>.md` file. Without one, a descriptive `# Heading` on the first line of a
+leading fenced template is used, and failing that `<lesson title> — <type>`. The item's
+identity is `lesson:<lesson_id>:reusable`, so retitling or retyping an asset never creates
+a duplicate; editing its content marks it "Updated since your last visit" for learners
+who opened it before.
 
 Prerequisites are checked as a graph at build time, so `docs/curriculum.md` and the
 shipped content cannot drift apart. Prerequisites are advisory for the reader — nothing
