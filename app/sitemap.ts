@@ -3,6 +3,7 @@ import { getRegistry, lessonHref } from "@/lib/content/registry"
 import { getInventoryCatalog, inventoryDetailHref } from "@/lib/inventory/catalog"
 import { LESSON_PATHS } from "@/lib/content/types"
 import { absoluteUrl } from "@/lib/site"
+import { MISSIONS, missionHref } from "@/lib/missions/catalog"
 
 /**
  * Emitted to `out/sitemap.xml` at build time, from the same registry that
@@ -38,6 +39,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const inventory = getInventoryCatalog(registry).map((item) => inventoryDetailHref(item.lessonId))
 
   const routes = ["/", "/learn", "/patterns", ...lessons, "/inventory", ...inventory]
+  const missions = ["/missions", ...MISSIONS.map(missionHref)]
+  const routes = ["/", "/learn", "/patterns", ...lessons, ...missions]
 
   return routes.map((path) => ({ url: absoluteUrl(path) }))
 }

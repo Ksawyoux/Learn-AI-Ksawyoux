@@ -25,6 +25,8 @@ import {
 import { LESSON_PATHS } from "../lib/content/types"
 import { getInventoryCatalog, inventoryDetailHref } from "../lib/inventory/catalog"
 import { inventoryIndexMarkdown } from "../lib/inventory/markdown"
+import { MISSIONS, missionHref } from "../lib/missions/catalog"
+import { missionToMarkdown, missionsIndexMarkdown } from "../lib/missions/markdown"
 
 const OUT = join(process.cwd(), "out")
 
@@ -52,6 +54,13 @@ function main(): void {
     ...inventory.map((item) => ({
       route: inventoryDetailHref(item.lessonId),
       markdown: item.markdown,
+    { route: "/missions", markdown: missionsIndexMarkdown(MISSIONS) },
+    ...MISSIONS.map((mission) => ({
+      route: missionHref(mission),
+      markdown: missionToMarkdown(
+        mission,
+        (id) => registry.lessons[id]?.frontmatter.title ?? id,
+      ),
     })),
   ]
 
