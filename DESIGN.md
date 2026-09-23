@@ -535,6 +535,31 @@ The lesson's dual-track control and the surface's only expressive motion.
 - **First paint:** `data-ready="false"` suppresses the transition until the stored choice is
   applied, so a restored selection never animates in from the wrong side.
 
+### Chapter Missions
+
+An Operate surface inside the Read product (`app/missions.css`). The briefing reads like a
+lesson head; the workspace below it is a tool.
+
+- **Format switch.** Browser mission and Your project are a two-segment control on the
+  control well. The chosen format fills with the selection tier, and each segment carries its
+  own duration and resume status, so switching never hides where you are.
+- **Step pills.** Steps are pills that anyone can jump between. The current step takes the
+  location tier (accent tint), an answered step shows a check, and the state is also spoken.
+- **Evidence beside decisions.** From 1000px, evidence is a sticky left column and the
+  decisions sit on the right. Below that they stack, evidence first. Evidence that is code,
+  output, configuration, or a transcript uses Terminal Ink, as every code block does.
+- **Decisions** are native controls in hairline cards: radios, checkboxes, and one labeled
+  select per item for classification. A chosen card takes the selection tier as a 2px ink
+  ring.
+- **Results** are a hairline list. A met criterion's mark fills with ink and carries a check;
+  a missed one keeps an outlined mark with a cross, and both say Met or Not met in text.
+  Missing a criterion shows what went wrong, a hint on request, and a link to the lesson.
+  There is no failure overlay and no red.
+- **Assistance is always announced first.** Hints and the worked solution sit behind an
+  inline confirmation that says a pass will count as guided.
+- **The project rubric** sits in a sunken, sticky column beside the brief at wide widths. The
+  self-reported label appears next to the confirm button and on the resulting badge.
+
 ### Reading Progress
 
 A 2px fixed accent rule at the very top edge, above the header, scaled by `transform: scaleX()`

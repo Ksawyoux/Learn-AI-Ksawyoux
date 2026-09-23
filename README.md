@@ -28,6 +28,11 @@ follow-up questions stay in the current tab. The selected text and questions are
 Google Gemini through the Worker, with no API key in the browser. Its catalog, reward rules,
 and profile validation live in `lib/robot/`.
 
+Each path ends with a chapter mission at `/missions/<id>`: a browser scenario graded
+criterion by criterion, plus an optional project brief learners complete in their own editor
+and terminal. Mission attempts, evidence status, and reward entitlements are saved in the
+browser under `learn-ai:missions:v1`. See "Authoring a mission" below.
+
 ## Stack
 
 - **Next.js 15** App Router with `output: "export"` — the site is a static export.
@@ -116,6 +121,27 @@ status: published                       # draft | published
 Prerequisites are checked as a graph at build time, so `docs/curriculum.md` and the
 shipped content cannot drift apart. Prerequisites are advisory for the reader — nothing
 is locked, and all content stays reachable.
+
+## Authoring a mission
+
+Missions are typed data in `lib/missions/content/`, one file per path, registered in
+`lib/missions/catalog.ts`. `npm run validate:content` checks them with the schema and
+cross-reference rules in `lib/missions/validate.ts`: referenced lessons must be published,
+the capstone must be the path's last lesson, every criterion's decisions must exist in every
+variant, every decision must be reachable from a step and graded by a criterion, and every
+answer must be one of its options.
+
+- **Criteria** are shared by all variants and published on the mission page before an
+  attempt. Every criterion is essential; there is no averaged score.
+- **Decisions** are structured (`single`, `multi`, `classify`) with one authored answer, so
+  grading in `lib/missions/grade.ts` is a pure comparison. Do not grade free prose.
+- **Variants** author the same decision ids over a different scenario. Keep at least two, so
+  a learner who used a hint can still earn an independent pass on a fresh one.
+- **Revisions:** bump `revision` when criteria or answers change. Earlier results become
+  history, rewards are kept, and in-progress attempts restart. Bump
+  `project.rubricVersion` when the rubric changes.
+- Answers ship in the client bundle. A pass shows success on a named scenario and revision,
+  not tamper-proof proof of skill, and the UI says so.
 
 ## The markdown twins and MCP
 

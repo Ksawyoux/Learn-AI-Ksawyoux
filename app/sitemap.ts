@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next"
 import { getRegistry, lessonHref } from "@/lib/content/registry"
 import { LESSON_PATHS } from "@/lib/content/types"
 import { absoluteUrl } from "@/lib/site"
+import { MISSIONS, missionHref } from "@/lib/missions/catalog"
 
 /**
  * Emitted to `out/sitemap.xml` at build time, from the same registry that
@@ -34,7 +35,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
    * whole toolkit on one page — so `/patterns` appears once rather than once
    * per entry. Listing `patternHref` values here would submit 404s.
    */
-  const routes = ["/", "/learn", "/patterns", ...lessons]
+  const missions = ["/missions", ...MISSIONS.map(missionHref)]
+  const routes = ["/", "/learn", "/patterns", ...lessons, ...missions]
 
   return routes.map((path) => ({ url: absoluteUrl(path) }))
 }

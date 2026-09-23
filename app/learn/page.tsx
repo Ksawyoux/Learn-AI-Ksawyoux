@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { CurriculumPath } from "@/components/curriculum/CurriculumPath"
 import { getRegistry, lessonHref } from "@/lib/content/registry"
 import { LESSON_PATHS, type LessonPath } from "@/lib/content/types"
@@ -61,6 +62,9 @@ export default function CurriculumPage() {
         <p className="section-lede">
           {total} lessons in order, {totalHours} hours end to end. Prerequisites are
           advisory — nothing is locked, so start wherever you are honest about being.
+        </p>
+        <p className="curriculum-missions-link">
+          Each path ends with a <Link href="/missions">chapter mission</Link> that puts its lessons to work together.
         </p>
       </header>
 
