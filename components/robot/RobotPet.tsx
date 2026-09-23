@@ -210,9 +210,8 @@ export function RobotPet() {
 
       <button type="button" className="robot-pet-trigger" onClick={toggle}
         aria-label={`${open ? "Close" : "Talk to"} ${robot.name}`} aria-expanded={open} aria-controls="robot-pet-panel">
-        <RobotAvatar decorative size={60} name={robot.name} appearance={robot.appearance}
+        <RobotAvatar decorative size={88} name={robot.name} appearance={robot.appearance}
           stage={robot.equippedStage} upgrades={robot.equippedUpgrades} animate={robot.preferences.animate} />
-        <span className="robot-pet-trigger-label">Ask {robot.name}</span>
       </button>
     </aside>
   )

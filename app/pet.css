@@ -14,11 +14,12 @@
 .robot-pet-trigger {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
-  min-height: 58px;
-  padding: 2px var(--space-4) 2px 2px;
+  justify-content: center;
+  width: 98px;
+  height: 98px;
+  padding: 3px;
   border: 1px solid var(--border-strong);
-  border-radius: 99px;
+  border-radius: 50%;
   background: var(--surface-raised);
   color: var(--text);
   font: inherit;
@@ -34,14 +35,8 @@
 
 .robot-pet-trigger .robot-avatar {
   flex: none;
-  width: 54px;
-  height: 54px;
-}
-
-.robot-pet-trigger-label {
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
+  width: 88px;
+  height: 88px;
 }
 
 .robot-pet-panel {
