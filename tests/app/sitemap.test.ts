@@ -18,8 +18,7 @@ const registry = getRegistry()
 const urls = sitemap().map((entry) => entry.url)
 
 describe("sitemap.xml", () => {
-  it("lists every published lesson and inventory item exactly once, plus the index routes", () => {
-  it("lists every published lesson and mission exactly once, plus the index routes", () => {
+  it("lists every published lesson, inventory item, and mission exactly once", () => {
     const expected = [
       "/",
       "/learn",

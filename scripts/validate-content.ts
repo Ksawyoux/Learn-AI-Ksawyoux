@@ -11,12 +11,10 @@ function main(): void {
     if (issues.length > 0) throw new ContentValidationError(issues)
     const lessons = Object.keys(registry.lessons).length
     const patterns = Object.keys(registry.patterns).length
-    console.log(
-      `Content OK — ${lessons} lesson(s), ${patterns} pattern(s), ${items.length} inventory asset(s).`,
     const missionIssues = validateMissions(MISSIONS, registry)
     if (missionIssues.length > 0) throw new ContentValidationError(missionIssues)
     console.log(
-      `Content OK — ${lessons} lesson(s), ${patterns} pattern(s), ${MISSIONS.length} mission(s).`,
+      `Content OK — ${lessons} lesson(s), ${patterns} pattern(s), ${items.length} inventory asset(s), ${MISSIONS.length} mission(s).`,
     )
   } catch (error) {
     if (error instanceof ContentValidationError) {

@@ -62,9 +62,11 @@ npm run dev          # http://localhost:3000
 production build locally, serve the `out/` directory statically, or run
 `npx wrangler dev` to exercise the Worker's endpoints too.
 
-Pet chat needs a server-side `GEMINI_API_KEY` secret. Cloudflare uses the Worker binding;
-Netlify deploy previews use `netlify/functions/pet.ts` at the same `/api/pet` path. Set the
-secret in each platform whose deployment should answer chat. For local Cloudflare testing,
+Pet chat needs a server-side Gemini secret. `GEMINI_API_KEY` is the canonical name; the
+earlier spelling `GEMENI_API_KEY` is also accepted so existing deployments keep working.
+Cloudflare uses the Worker binding, Netlify deploy previews use `netlify/functions/pet.ts`,
+and Vercel uses `api/pet.ts` at the same `/api/pet` path. Set the secret in each platform
+whose deployment should answer chat. For local Cloudflare testing,
 place it in an ignored `.dev.vars` file and run `npm run build` followed by
 `npx wrangler dev`. The plain Next.js dev server serves the interface but cannot answer
 `/api/pet` because this project exports static pages. For Cloudflare deployment, use

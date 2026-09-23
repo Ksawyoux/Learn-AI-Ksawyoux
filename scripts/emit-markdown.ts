@@ -54,6 +54,7 @@ function main(): void {
     ...inventory.map((item) => ({
       route: inventoryDetailHref(item.lessonId),
       markdown: item.markdown,
+    })),
     { route: "/missions", markdown: missionsIndexMarkdown(MISSIONS) },
     ...MISSIONS.map((mission) => ({
       route: missionHref(mission),
