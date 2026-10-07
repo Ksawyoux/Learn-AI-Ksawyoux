@@ -77,6 +77,24 @@ Keep `CLAUDE.md` at the root for all-project rules. Put the local file in the di
 work needs the exception, then start a fresh Claude Code session from that directory and ask it
 which instructions apply before asking it to edit a file there.
 
+Claude Code 2.1.283 (released 25 September 2026) adds `/doctor prompt-audit` to automate part
+of this maintenance. It scans `CLAUDE.md` files, skills, agents, and commands for stale paths,
+dead commands, contradicting instructions, and prompting patterns written for older models, so
+the audit becomes a standing command instead of work you must remember to do by hand. No
+equivalent audit command for `AGENTS.md` was found for Codex CLI in the sources checked, so its
+guidance here remains a manual audit.
+
+A local instruction file only protects a change if it is in context when the change is made. As of
+Claude Code 2.1.288 (2 October 2026), creating or editing a file in a scoped directory loads that
+directory's path-scoped rule files and nested `CLAUDE.md` files; earlier versions loaded them only
+after a Read. When you verify a local file in the practice step, check it after a write into the
+directory, not only after reading from it.
+
+An instruction file only constrains a change if the change cannot rewrite the file it is judged
+by. A review that reads the base-branch version means a pull request cannot weaken the rules it is
+reviewed against; apply the same principle yourself by reviewing instruction-file edits as changes
+in their own right, against the version already on the main branch.
+
   </Track>
   <Track platform="codex">
 
@@ -94,6 +112,9 @@ touch src/generated/AGENTS.md
 Keep `AGENTS.md` at the root for all-project rules. Put the local file in the directory whose
 work needs the exception, then start a fresh Codex session from that directory and ask it which
 instructions apply before asking it to edit a file there.
+
+No `AGENTS.md` equivalent for a hosted review reading the base-branch file was found in the
+sources checked; manually diff the instruction file against main for both tools.
 
   </Track>
 </PlatformTabs>

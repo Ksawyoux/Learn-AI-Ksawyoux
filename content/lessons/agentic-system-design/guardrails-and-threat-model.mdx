@@ -304,6 +304,21 @@ weakening it: the denial now names the specific rule that blocked the action and
 try a safer method and finish unrelated work before stopping to ask you. The boundary is still
 enforced rather than prose; the richer message helps the agent work within it.
 
+Claude Code 2.1.281 (released 23 September 2026) fixed a case where Auto mode could run a
+recursive `rm` without prompting. Claude Code 2.1.284 (released 28 September 2026) extends the
+dangerous-`rm` check to removal at a shell variable plus a top-level directory, variables derived
+from the working directory, and backslash-only targets. Claude Code 2.1.283 and 2.1.284 also make
+an Auto mode denial tell Claude that it covers the outcome, not merely the refused command. These
+harness checks are a second layer behind this lesson's `Bash(rm -rf:*)` deny rule, not a
+replacement for it.
+
+That series also applies to this lesson's `PreToolUse` hook for argument-level checks: a hook is
+only an enforced layer if an error inside it blocks the call. As of Claude Code 2.1.288 (2 October
+2026), a failed match or unserializable input blocks rather than skips; its `bash -c` / `sh -c`
+and `~`-redirect `rm` fixes, plus the dangerous-`rm` safeguard fixed in 2.1.287 (1 October 2026),
+are further entries in the same Auto-mode and permission enforcement series. Test a hook with a
+malformed case and confirm that the call is refused.
+
   </Track>
   <Track platform="codex">
 
@@ -366,6 +381,9 @@ scoring in User approval mode, where the sandbox or approval policy already supp
 This follows the same principle from the other direction: skip an extra enforcement layer only
 when a stronger one covers the case. The release also scopes MCP tool approvals to the linked
 account, so approving a tool for one account does not authorize it across every account.
+
+No equivalent pre-execution hook fail-closed change was found for Codex in the sources checked;
+its containment is the sandbox already described in this track.
 
   </Track>
 </PlatformTabs>
