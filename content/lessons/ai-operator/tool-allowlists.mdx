@@ -94,10 +94,28 @@ These administrator-controlled settings are an allowlist on the code the agent l
 the allowlist on the commands it may run. A narrow `Bash(git status)` rule cannot protect you
 from a plugin whose tools and hooks you did not choose.
 
+Managed MCP rules need the same proof of coverage. Before Claude Code 2.1.290 (5 October 2026),
+`allowedMcpServers` URL rules and `disableClaudeAiConnectors` were not applied to some MCP
+entries declared in `.mcp.json`, plugins, or agents. After setting either rule, declare a server
+it should reject through each path: the project's `.mcp.json`, a plugin, and an agent definition.
+Confirm that Claude Code refuses it in all three places instead of trusting the setting name.
+
 Claude Code 2.1.246 now warns at startup when a Bash allow rule puts a wildcard before the
 subcommand, such as `Bash(git * main)`. That form can also match options inserted before `main`,
 quietly broadening the permission; treat the warning as a reminder that wildcard placement needs
 the same care as avoiding `Bash(git *)`.
+
+Claude Code 2.1.281 (released 23 September 2026) fixed a second, unrelated bug in the same
+allow/deny-rule matching path: a permission rule containing a NUL byte was expanded as a wildcard.
+Like the 2.1.246 warning from a different angle, it shows that allow-rule text is parsed, and bugs
+in that parsing logic are an allowlist-failure category of their own, separate from a rule being
+misconfigured.
+
+The parsing-bug series continued: Claude Code 2.1.289 (3 October 2026) closed bypasses where a
+deny or ask rule missed a command behind a variable prefix or assignment under sandbox auto-allow,
+and 2.1.287 (1 October 2026) made a whole-tool `Bash` allow rule prompt for shell writes to files
+the file tools refuse. A deny rule is a second layer you test with a real command, not a guarantee,
+and an allow rule should never be the only thing standing between the agent and a protected file.
 
 Allowlist decisions also live in Auto mode. Its `/permissions` Auto mode tab lets you view and
 edit the auto-mode classifier rules directly, so review those rules alongside tool permissions.
@@ -106,6 +124,11 @@ Claude Code 2.1.278 (released 19 September 2026) runs that classifier server-sid
 by default for Claude API, Enterprise, Bedrock, Vertex, Foundry, and gateway
 users, without classifier-overhead billing there. Check `/status` to see whether
 the current session's classifier is server-side.
+
+An allowlist's meaning also depends on the starting mode. Claude Code 2.1.284 (released 28
+September 2026) makes interactive terminal and VS Code sessions start in Auto mode on every plan
+and provider when no permission mode is configured; an unset mode no longer means prompting for
+everything. Set `permissions.defaultMode` deliberately and check `/status`.
 
 Claude Code 2.1.248's `--restricted` flag is a stronger, structural allowlist: it removes the
 ability to run commands or code at the harness level, rather than relying only on allow-rule
@@ -146,6 +169,15 @@ MCP server configuration and plugin catalog: review the code and permissions of 
 plugin before it becomes available to a session. In Codex CLI 0.149.0, support for the
 2026-07-28 MCP protocol is opt-in rather than automatic, so make enabling and approving that
 surface an explicit administrative decision.
+
+No equivalent of `allowedMcpServers` or `disableClaudeAiConnectors` was found for Codex in the
+sources checked. Verify its MCP server configuration directly: list the servers a fresh session
+actually loads, then confirm that an unreviewed server is absent.
+
+Codex CLI 0.159.0 (29 September 2026) keeps explicit filesystem denials on commands you approve
+and protects `.aws` directories by default under writable roots, so an approval does not widen the
+sandbox's denials. Codex has no allow-rule text to mis-parse in the Claude sense, so the sandbox
+and approval policy are the control to verify.
 
   </Track>
 </PlatformTabs>
