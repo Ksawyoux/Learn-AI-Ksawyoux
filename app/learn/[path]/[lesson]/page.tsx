@@ -104,8 +104,6 @@ export default async function LessonPage({
             </div>
           </header>
 
-          <LessonProgress lessonId={lessonId} asset={entry} />
-
           <div className="prose">
             <MDXRemote
               source={lesson.body}
@@ -115,6 +113,8 @@ export default async function LessonPage({
               options={mdxOptions}
             />
           </div>
+
+          <LessonProgress lessonId={lessonId} asset={entry} />
 
           {chapterMission ? (
             <Link className="lesson-mission" href={missionHref(chapterMission)}>

@@ -201,7 +201,8 @@
   font-size: 12px;
 }
 
-.mission-panel {
+/* Scoped: the adventure map's sidebar also uses .mission-panel. */
+.mission-client .mission-panel {
   display: grid;
   gap: var(--space-6);
 }
