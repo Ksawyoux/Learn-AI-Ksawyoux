@@ -201,6 +201,11 @@ set `MCP_PROTOCOL_NEGOTIATION=legacy` to opt out. A tool whose name exceeds 128 
 left out and reported as an MCP error, so re-listing reveals a concrete capability that otherwise
 disappears.
 
+Claude Code 2.1.310 (23 October 2026) reports a timed-out MCP tool call in a non-interactive
+session so Claude does not blindly retry, and 2.1.295 (8 October 2026) reports when you stop a
+long-running call. Before rerunning a failed call, check whether the agent was told it timed
+out or was stopped.
+
   </Track>
   <Track platform="codex">
 
@@ -248,6 +253,11 @@ description does not say.
 Prose rules in `AGENTS.md` are guidance the model follows; a settings-level allowlist is
 enforcement. Where the difference matters — anything destructive or outward-facing — put the
 restriction where it is enforced, not where it is read.
+
+Codex CLI 0.161.0 (8 October 2026) adds `/mcp login <name>` to authenticate an MCP server from
+an active terminal session. In 0.164.0 (22 October 2026), enterprise MCP connections can also
+use an eligible Codex account grant or a dedicated sign-in, including for OAuth clients that
+require secrets.
 
 Codex CLI 0.151.0 (29 August 2026) adds another enforcement point at step 5, observation:
 extensions can inspect or replace an MCP tool's result before it reaches the model. You can

@@ -319,6 +319,12 @@ and `~`-redirect `rm` fixes, plus the dangerous-`rm` safeguard fixed in 2.1.287 
 are further entries in the same Auto-mode and permission enforcement series. Test a hook with a
 malformed case and confirm that the call is refused.
 
+Claude Code 2.1.295 (8 October 2026) added `onFailure: "block"` for command and HTTP hooks. A
+guard that silently steps aside when it breaks is not a guard, so decide for each hook whether
+failure means allow or block, then make it fail on purpose and verify the action is refused.
+Since 2.1.299 (14 October 2026), `UserPromptSubmit` hooks run before a skill or custom slash
+command expands, so a blocking hook also stops that command's embedded shell lines.
+
   </Track>
   <Track platform="codex">
 
@@ -382,8 +388,8 @@ This follows the same principle from the other direction: skip an extra enforcem
 when a stronger one covers the case. The release also scopes MCP tool approvals to the linked
 account, so approving a tool for one account does not authorize it across every account.
 
-No equivalent pre-execution hook fail-closed change was found for Codex in the sources checked;
-its containment is the sandbox already described in this track.
+No equivalent hook failure-mode setting was found for Codex in the sources checked. Verify the
+sandbox and approval policy as the enforced layer instead.
 
   </Track>
 </PlatformTabs>
