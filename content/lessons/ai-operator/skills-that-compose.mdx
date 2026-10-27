@@ -85,6 +85,10 @@ maintains, and either can go wrong at a boundary such as leaving plan or auto mo
 compaction. Check what a skill is allowed to do after those transitions, not only when it first
 loads; also confirm that a skill reserved for the user remains reserved for the user.
 
+Claude Code 2.1.295 (8 October 2026) preloads at most 32 skills from a subagent's `skills`
+field, each once. List only the skills that worker needs, so a composed workflow keeps its
+dependencies bounded and visible.
+
   </Track>
   <Track platform="codex">
 
@@ -105,6 +109,8 @@ complete change check only when you want every listed leg, not for a normal one-
 
 No equivalent per-skill tool grant or user-only skill setting was found in the sources checked;
 verify the sandbox and approval policy controls this track already relies on.
+
+No equivalent subagent skill preload cap was found for Codex in the sources checked.
 
   </Track>
 </PlatformTabs>
