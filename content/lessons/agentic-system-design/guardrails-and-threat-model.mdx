@@ -325,6 +325,12 @@ failure means allow or block, then make it fail on purpose and verify the action
 Since 2.1.299 (14 October 2026), `UserPromptSubmit` hooks run before a skill or custom slash
 command expands, so a blocking hook also stops that command's embedded shell lines.
 
+Claude Code 2.1.314 (30 October 2026) fixed a Bash-matched hook not running on shell commands
+started through the Monitor tool: a guard covered the named tool but missed a second route to
+the same shell. List every tool that can reach a shell or write a file when you write the
+matcher, and test the guard through each route. These hooks can block or ask a Monitor command,
+but cannot approve or rewrite one.
+
   </Track>
   <Track platform="codex">
 
@@ -388,8 +394,8 @@ This follows the same principle from the other direction: skip an extra enforcem
 when a stronger one covers the case. The release also scopes MCP tool approvals to the linked
 account, so approving a tool for one account does not authorize it across every account.
 
-No equivalent hook failure-mode setting was found for Codex in the sources checked. Verify the
-sandbox and approval policy as the enforced layer instead.
+No equivalent hook failure-mode setting or hook-coverage behaviour was found for Codex in the
+sources checked. Verify the sandbox and approval policy as the enforced layer instead.
 
   </Track>
 </PlatformTabs>
