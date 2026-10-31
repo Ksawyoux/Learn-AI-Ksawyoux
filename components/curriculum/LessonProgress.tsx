@@ -1,36 +1,101 @@
 "use client"
 
-import { useEffect } from "react"
+import Link from "next/link"
+import { useEffect, useMemo, type ReactNode } from "react"
+import { useInventory } from "@/components/inventory/useInventory"
 import { CheckIcon } from "@/components/ui/Icon"
-import { markLessonExplored, recordLessonVisit, unmarkLessonExplored } from "@/lib/progress"
-import { useLearningProgress } from "./useLearningProgress"
+import type { InventoryEntry } from "@/lib/inventory/types"
+import {
+  markLessonExplored,
+  recordLessonVisit,
+  unmarkLessonExplored,
+} from "@/lib/progress"
 
-export function LessonProgress({ lessonId }: { lessonId: string }) {
-  const { progress, update, canPersist } = useLearningProgress()
+const NO_ENTRIES: InventoryEntry[] = []
+
+/** Tracks lesson milestones and the reusable asset collected by completing one. */
+export function LessonProgress({
+  lessonId,
+  asset,
+}: {
+  lessonId: string
+  asset?: InventoryEntry
+}) {
+  const entries = useMemo(() => (asset ? [asset] : NO_ENTRIES), [asset])
+  const { progress, updateProgress, inventory, added, loadedAt, canPersist } =
+    useInventory(entries, lessonId)
 
   useEffect(() => {
-    update((current) => recordLessonVisit(current, lessonId))
-  }, [lessonId, update])
+    updateProgress((current) => recordLessonVisit(current, lessonId))
+  }, [lessonId, updateProgress])
 
   if (!progress) {
     return <div className="lesson-progress-control" aria-hidden="true" />
   }
 
-  const explored = Boolean(progress.lessons[lessonId]?.exploredAt)
+  const exploredAt = progress.lessons[lessonId]?.exploredAt
+  const explored = Boolean(exploredAt)
+  const item = asset ? inventory?.items[asset.id] : undefined
+  const owned = Boolean(item)
+  const justAdded = Boolean(
+    asset &&
+      exploredAt &&
+      added.includes(asset.id) &&
+      item?.collectedAt === exploredAt &&
+      Date.parse(exploredAt) >= Date.parse(loadedAt),
+  )
+  const itemHref = `/inventory/${lessonId}`
+
+  let copy: ReactNode
+  if (explored && asset && justAdded) {
+    copy = (
+      <>
+        Lesson explored · <strong>{asset.title}</strong> added to your inventory.{" "}
+        <Link href={itemHref}>View it</Link>
+      </>
+    )
+  } else if (explored && owned && asset) {
+    copy = (
+      <>
+        Explored. <strong>{asset.title}</strong> is{" "}
+        <Link href={itemHref}>in your inventory</Link>.
+      </>
+    )
+  } else if (explored) {
+    copy = "Explored"
+  } else if (owned && asset) {
+    copy = (
+      <>
+        Not marked explored. <strong>{asset.title}</strong> stays{" "}
+        <Link href={itemHref}>in your inventory</Link>.
+      </>
+    )
+  } else if (asset) {
+    copy = (
+      <>
+        Mark this lesson when you have read and practiced it. That adds{" "}
+        <strong>{asset.title}</strong> to your inventory.
+      </>
+    )
+  } else {
+    copy = "Mark this lesson when you have read and practiced it."
+  }
 
   return (
     <section className="lesson-progress-control" aria-label="Lesson progress">
       <div>
         <p className="lesson-progress-label">Adventure progress</p>
-        <p className="lesson-progress-copy">
-          {explored ? "Explored" : "Mark this lesson when you have read and practiced it."}
+        <p className="lesson-progress-copy" role="status" aria-live="polite">
+          {copy}
         </p>
       </div>
       {explored ? (
         <button
           className="lesson-progress-done"
           type="button"
-          onClick={() => update((current) => unmarkLessonExplored(current, lessonId))}
+          onClick={() =>
+            updateProgress((current) => unmarkLessonExplored(current, lessonId))
+          }
           aria-label="Undo explored milestone"
         >
           <CheckIcon size={16} />
@@ -40,14 +105,17 @@ export function LessonProgress({ lessonId }: { lessonId: string }) {
         <button
           className="button button-primary"
           type="button"
-          onClick={() => update((current) => markLessonExplored(current, lessonId))}
+          onClick={() =>
+            updateProgress((current) => markLessonExplored(current, lessonId))
+          }
         >
           Mark as explored
         </button>
       )}
       {!canPersist ? (
         <p className="lesson-progress-warning" role="status">
-          Progress is available for this visit but cannot be saved in this browser.
+          Progress and your inventory work for this visit but cannot be saved in this
+          browser.
         </p>
       ) : null}
     </section>

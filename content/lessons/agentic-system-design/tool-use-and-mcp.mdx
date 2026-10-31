@@ -178,6 +178,34 @@ schema. For each, tell me what it can write to, and quote the sentence that says
 use it. Flag any tool whose description does not say.
 ~~~
 
+Claude Code gives you first-party ways to inspect what a server puts in your context: server
+instructions are someone else's text in your window, and `/context` shows them in their own row
+and counts their cost toward the total. `claude plugin validate` checks MCP servers and catches
+silently dropped `.mcp.json` entries, undeclared `${user_config.*}` references, and insecure URLs.
+If a server has failed, `/mcp reconnect all` retries every failed server. After a restart, Claude
+Code discovers a fresh tool list unless `MCP_DISCOVERY_CACHE=1` is set.
+
+A server's authority can grow after you first trusted it, so a request for more OAuth scope
+mid-session in Claude Code 2.1.288 (2 October 2026) is a prompt you read, not click through, and
+a URL prompt is a link from a third party that you should check before opening. Use
+`alwaysLoad: false` to keep a rarely used server's tools out of the always-loaded context; if a
+server stops connecting after 2.1.287 (1 October 2026), add `"bareElicitationCapability": true`
+to that server's MCP config entry.
+
+The organisation's managed MCP rules are a boundary outside a server's own claims. Verify those
+rules through every declaration path, including `.mcp.json`, plugins, and agent definitions.
+
+After a Claude Code upgrade, list the tools a local (stdio) server actually exposes rather than
+assuming its surface is unchanged. Local servers now negotiate the 2026-07-28 protocol by default;
+set `MCP_PROTOCOL_NEGOTIATION=legacy` to opt out. A tool whose name exceeds 128 characters is
+left out and reported as an MCP error, so re-listing reveals a concrete capability that otherwise
+disappears.
+
+Claude Code 2.1.310 (23 October 2026) reports a timed-out MCP tool call in a non-interactive
+session so Claude does not blindly retry, and 2.1.295 (8 October 2026) reports when you stop a
+long-running call. Before rerunning a failed call, check whether the agent was told it timed
+out or was stopped.
+
   </Track>
   <Track platform="codex">
 
@@ -226,6 +254,11 @@ Prose rules in `AGENTS.md` are guidance the model follows; a settings-level allo
 enforcement. Where the difference matters — anything destructive or outward-facing — put the
 restriction where it is enforced, not where it is read.
 
+Codex CLI 0.161.0 (8 October 2026) adds `/mcp login <name>` to authenticate an MCP server from
+an active terminal session. In 0.164.0 (22 October 2026), enterprise MCP connections can also
+use an eligible Codex account grant or a dedicated sign-in, including for OAuth clients that
+require secrets.
+
 Codex CLI 0.151.0 (29 August 2026) adds another enforcement point at step 5, observation:
 extensions can inspect or replace an MCP tool's result before it reaches the model. You can
 move the untrusted-input rule from something you ask the model to respect in `AGENTS.md` prose
@@ -233,6 +266,16 @@ to something an extension filters or rejects in code, just as a settings-level a
 enforces the call itself rather than documenting it. Claude Code has no equivalent as of this
 writing: its `PostToolUse` hook only observes a result after the tool has run and cannot modify
 or replace it, so on that track the same rule still lives in review discipline, not enforcement.
+
+This track inspects the server by prompting as shown. No equivalent of `/context`'s
+server-instructions row, `claude plugin validate`, or `/mcp reconnect all` was found for Codex in
+the sources checked.
+
+No equivalent mid-session scope prompt or per-server tool deferral setting was found for Codex in
+the sources checked.
+
+No equivalent environment variable or tool-name behaviour was found for Codex in the sources
+checked; continue to review and list a server's tools before trusting it.
 
   </Track>
 </PlatformTabs>

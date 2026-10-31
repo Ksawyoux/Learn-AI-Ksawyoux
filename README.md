@@ -28,6 +28,11 @@ follow-up questions stay in the current tab. The selected text and questions are
 Google Gemini through the Worker, with no API key in the browser. Its catalog, reward rules,
 and profile validation live in `lib/robot/`.
 
+Each path ends with a chapter mission at `/missions/<id>`: a browser scenario graded
+criterion by criterion, plus an optional project brief learners complete in their own editor
+and terminal. Mission attempts, evidence status, and reward entitlements are saved in the
+browser under `learn-ai:missions:v1`. See "Authoring a mission" below.
+
 ## Stack
 
 - **Next.js 15** App Router with `output: "export"` — the site is a static export.
@@ -57,14 +62,15 @@ npm run dev          # http://localhost:3000
 production build locally, serve the `out/` directory statically, or run
 `npx wrangler dev` to exercise the Worker's endpoints too.
 
-Pet chat needs a server-side `GEMINI_API_KEY` secret. Cloudflare uses the Worker binding,
-Netlify deploy previews use `netlify/functions/pet.ts`, and Vercel uses `api/pet.ts`; each
-serves the same `/api/pet` handler. Set the secret in every platform environment whose
-deployment should answer chat. For local Cloudflare testing, place it in an ignored
-`.dev.vars` file and run `npm run build` followed by `npx wrangler dev`. The plain Next.js
-dev server serves the interface but cannot answer `/api/pet` because this project exports
-static pages. For Cloudflare deployment, use `wrangler secret put GEMINI_API_KEY`. Never
-use a `NEXT_PUBLIC_` variable for the key.
+Pet chat needs a server-side Gemini secret. `GEMINI_API_KEY` is the canonical name; the
+earlier spelling `GEMENI_API_KEY` is also accepted so existing deployments keep working.
+Cloudflare uses the Worker binding, Netlify deploy previews use `netlify/functions/pet.ts`,
+and Vercel uses `api/pet.ts` at the same `/api/pet` path. Set the secret in each platform
+whose deployment should answer chat. For local Cloudflare testing,
+place it in an ignored `.dev.vars` file and run `npm run build` followed by
+`npx wrangler dev`. The plain Next.js dev server serves the interface but cannot answer
+`/api/pet` because this project exports static pages. For Cloudflare deployment, use
+`wrangler secret put GEMINI_API_KEY`. Never use a `NEXT_PUBLIC_` variable for the key.
 
 `npm run validate:content` is the fast feedback loop while authoring. It exits non-zero
 with the offending file and field when a lesson breaks its contract, and the same
@@ -114,9 +120,41 @@ status: published                       # draft | published
 ---
 ```
 
+The `<ReusableAsset>` block is also the lesson's inventory item, and `validate:content`
+checks that it exports cleanly. Write its contents as plain Markdown: tables, lists, and
+fenced blocks are fine, but a component nested inside it fails the build because it has
+no Markdown export. Open the asset with a bold title paragraph (`**Behavioral Diff Review
+Checklist**`), which becomes the item's title and the heading of the downloaded
+`<lesson-id>-<type>.md` file. Without one, a descriptive `# Heading` on the first line of a
+leading fenced template is used, and failing that `<lesson title> — <type>`. The item's
+identity is `lesson:<lesson_id>:reusable`, so retitling or retyping an asset never creates
+a duplicate; editing its content marks it "Updated since your last visit" for learners
+who opened it before.
+
 Prerequisites are checked as a graph at build time, so `docs/curriculum.md` and the
 shipped content cannot drift apart. Prerequisites are advisory for the reader — nothing
 is locked, and all content stays reachable.
+
+## Authoring a mission
+
+Missions are typed data in `lib/missions/content/`, one file per path, registered in
+`lib/missions/catalog.ts`. `npm run validate:content` checks them with the schema and
+cross-reference rules in `lib/missions/validate.ts`: referenced lessons must be published,
+the capstone must be the path's last lesson, every criterion's decisions must exist in every
+variant, every decision must be reachable from a step and graded by a criterion, and every
+answer must be one of its options.
+
+- **Criteria** are shared by all variants and published on the mission page before an
+  attempt. Every criterion is essential; there is no averaged score.
+- **Decisions** are structured (`single`, `multi`, `classify`) with one authored answer, so
+  grading in `lib/missions/grade.ts` is a pure comparison. Do not grade free prose.
+- **Variants** author the same decision ids over a different scenario. Keep at least two, so
+  a learner who used a hint can still earn an independent pass on a fresh one.
+- **Revisions:** bump `revision` when criteria or answers change. Earlier results become
+  history, rewards are kept, and in-progress attempts restart. Bump
+  `project.rubricVersion` when the rubric changes.
+- Answers ship in the client bundle. A pass shows success on a named scenario and revision,
+  not tamper-proof proof of skill, and the UI says so.
 
 ## The markdown twins and MCP
 

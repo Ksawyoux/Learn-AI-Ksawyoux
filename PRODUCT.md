@@ -65,8 +65,8 @@ no web editor; authoring is a developer workflow.
 
 ## Capabilities and Constraints
 
-- Two content surfaces at launch: a linear lesson curriculum and a non-linear pattern
-  reference library.
+- Two content surfaces at launch: a four-region curriculum adventure map with an
+  equivalent linear list view, and a non-linear pattern reference library.
 - Launch scope is Paths 0–3 (orientation, AI User, AI Operator, Agentic System Design):
   38 lessons shipped and 12 patterns planned, each in both platform tracks. Path 3 is
   complete at twelve lessons.

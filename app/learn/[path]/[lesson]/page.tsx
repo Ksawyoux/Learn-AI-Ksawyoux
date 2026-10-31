@@ -9,7 +9,9 @@ import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/Icon"
 import { LessonProgress } from "@/components/curriculum/LessonProgress"
 import { analyzeBody } from "@/lib/content/body"
 import { getRegistry, lessonHref } from "@/lib/content/registry"
+import { getInventoryCatalog, toEntry } from "@/lib/inventory/catalog"
 import { LESSON_PATHS, type LessonPath } from "@/lib/content/types"
+import { missionForCapstone, missionHref } from "@/lib/missions/catalog"
 
 const PATH_LABELS: Record<LessonPath, string> = {
   orientation: "Orientation",
@@ -57,7 +59,11 @@ export default async function LessonPage({
     }),
   }))
 
+  const asset = getInventoryCatalog(registry).find((item) => item.lessonId === lessonId)
+  const entry = asset ? toEntry(asset) : undefined
+
   const sections = analyzeBody(lesson.body).headings
+  const chapterMission = missionForCapstone(lessonId)
   const position = registry.pathOrder[lesson.frontmatter.path].indexOf(lessonId)
   const pathLength = registry.pathOrder[lesson.frontmatter.path].length
 
@@ -98,15 +104,28 @@ export default async function LessonPage({
             </div>
           </header>
 
-          <LessonProgress lessonId={lessonId} />
-
           <div className="prose">
             <MDXRemote
               source={lesson.body}
-              components={createMdxComponents(lesson.reusableAssetSource)}
+              components={createMdxComponents(
+                asset ? { source: asset.markdown, filename: asset.filename, entry } : undefined,
+              )}
               options={mdxOptions}
             />
           </div>
+
+          <LessonProgress lessonId={lessonId} asset={entry} />
+
+          {chapterMission ? (
+            <Link className="lesson-mission" href={missionHref(chapterMission)}>
+              <span className="step-text">
+                <span className="step-label">Chapter mission</span>
+                <span className="step-title">{chapterMission.title}</span>
+                <span className="lesson-mission-copy">{chapterMission.summary}</span>
+              </span>
+              <ChevronRightIcon size={16} />
+            </Link>
+          ) : null}
 
           <nav className="lesson-foot" aria-label="Lesson navigation">
             {prev ? (

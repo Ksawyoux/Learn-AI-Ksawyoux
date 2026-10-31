@@ -243,6 +243,12 @@ Use the log-triage subagent on logs/2026-08/. When it returns, print its
 stop and show me what was missed. Do not synthesise over a partial result.
 ~~~
 
+You can ask Claude to run a subagent at a specific effort level — low effort for a mechanical
+triage, for example — as a cost and depth lever on the same worker whose `tools` field is its
+capability boundary. A subagent definition's `permissionMode: auto` only takes effect when auto
+mode is available, so never treat a mode field as the boundary: the `tools` list and the sandbox
+are.
+
 Two agents share nothing by default, which is the property you want. When two workers must
 write, give each a git worktree so their edits cannot interleave, and let only the main session
 commit.

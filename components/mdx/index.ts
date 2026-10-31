@@ -26,9 +26,11 @@ export const mdxComponents = {
   Lab,
 }
 
-export function createMdxComponents(reusableAssetSource?: string) {
+export type LessonAsset = Pick<ReusableAssetProps, "source" | "filename" | "entry">
+
+export function createMdxComponents(asset?: LessonAsset) {
   const AssetWithSource: ComponentType<ReusableAssetProps> = (props) =>
-    createElement(ReusableAsset, { ...props, source: reusableAssetSource })
+    createElement(ReusableAsset, { ...props, ...asset })
 
   return { ...mdxComponents, ReusableAsset: AssetWithSource }
 }

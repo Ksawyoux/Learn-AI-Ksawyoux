@@ -74,6 +74,21 @@ Write the coordinator from the reusable asset, then make sure `.claude/skills/di
 exists before invoking `change-check`. Ask Claude Code for a complete change check only when you
 want every listed leg, not for a normal one-off diff review.
 
+When a project or user skill is named `verify`, Claude Code 2.1.286 (released 30 September 2026)
+runs it right before committing, except for docs-only or tests-only commits. Make that leaf skill
+read-only: inspect and report, but never edit, stage, or commit. That keeps it consistent with
+this lesson's rule that composition aggregates authority. No equivalent named-skill pre-commit
+hook was found for Codex in the sources checked.
+
+A skill's declared `allowed-tools` grant and its invocation rights are state the harness
+maintains, and either can go wrong at a boundary such as leaving plan or auto mode or a context
+compaction. Check what a skill is allowed to do after those transitions, not only when it first
+loads; also confirm that a skill reserved for the user remains reserved for the user.
+
+Claude Code 2.1.295 (8 October 2026) preloads at most 32 skills from a subagent's `skills`
+field, each once. List only the skills that worker needs, so a composed workflow keeps its
+dependencies bounded and visible.
+
   </Track>
   <Track platform="codex">
 
@@ -91,6 +106,11 @@ touch "$CODEX_HOME/skills/change-check/SKILL.md"
 Write the coordinator from the reusable asset, then make sure
 `$CODEX_HOME/skills/diff-review/` exists before invoking `change-check`. Ask Codex for a
 complete change check only when you want every listed leg, not for a normal one-off diff review.
+
+No equivalent per-skill tool grant or user-only skill setting was found in the sources checked;
+verify the sandbox and approval policy controls this track already relies on.
+
+No equivalent subagent skill preload cap was found for Codex in the sources checked.
 
   </Track>
 </PlatformTabs>

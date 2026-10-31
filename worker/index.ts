@@ -17,6 +17,8 @@ type AssetFetcher = { fetch(request: Request): Promise<Response> }
 interface Env {
   ASSETS: AssetFetcher
   GEMINI_API_KEY?: string
+  /** Accept the earlier uploaded spelling while GEMINI_API_KEY remains canonical. */
+  GEMENI_API_KEY?: string
 }
 
 type ManifestEntry = { file: string; tokens: number }
@@ -99,7 +101,9 @@ export default {
     }
 
     if (url.pathname === "/api/pet") {
-      return handlePetChat(request, env)
+      return handlePetChat(request, {
+        GEMINI_API_KEY: env.GEMINI_API_KEY || env.GEMENI_API_KEY,
+      })
     }
 
     const negotiable =
