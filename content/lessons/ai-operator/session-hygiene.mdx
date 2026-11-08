@@ -111,6 +111,12 @@ after about 54 idle minutes. After returning to a long session, check the handof
 `/reload-skills` if a skill you rely on seems to have vanished. Set `"idleCompaction": false`
 in `settings.json` only when you deliberately want to opt out.
 
+Claude Code 2.1.318 (4 November 2026) moves a shell command run by a background subagent into
+the background after 3 minutes on every provider, so the prompt cache does not expire while the
+command runs. Give a background subagent a job you can check on later, such as a log file or an
+exit status, rather than one that needs it to sit and wait; the 3 minutes are part of why long
+jobs belong in the background anyway.
+
   </Track>
   <Track platform="codex">
 
