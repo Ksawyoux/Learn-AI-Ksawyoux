@@ -83,6 +83,13 @@ cd your-project
 claude --worktree fix-empty-state
 ```
 
+A worktree's boundary is only as strong as the directories the session may touch. Claude Code
+2.1.314 (30 October 2026) adds `permissions.blockWritesOutsideWorkingDirectories`, which makes
+Write, Edit, and NotebookEdit refuse paths outside the working directories in every permission
+mode, so "grant no extra directories" becomes enforced instead of remembered. Its read-side
+counterpart, `permissions.blockReadsOutsideWorkingDirectories`, exists as of 2.1.311; check
+whether it fits your repository.
+
   </Track>
   <Track platform="codex">
 
@@ -103,6 +110,9 @@ separately first.
 
 The sandbox limits ordinary writes to the current workspace; it does not replace the separate
 checkout or approval policy.
+
+That workspace-write sandbox is Codex's counterpart to the write boundary. No read-boundary
+setting was found for Codex in the sources checked, so keep secrets out of parent directories.
 
   </Track>
 </PlatformTabs>

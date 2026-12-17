@@ -111,6 +111,11 @@ after about 54 idle minutes. After returning to a long session, check the handof
 `/reload-skills` if a skill you rely on seems to have vanished. Set `"idleCompaction": false`
 in `settings.json` only when you deliberately want to opt out.
 
+Switching `/model` or `/effort` inside a long session can cost a prompt-cache re-read. Claude
+Code 2.1.311 and 2.1.312 (26 and 27 October 2026) make that warning accurate, so read it and
+prefer the switch at a natural break or in a fresh session rather than mid-task when the session
+is large.
+
   </Track>
   <Track platform="codex">
 
@@ -139,6 +144,9 @@ directory. A correct handoff in the wrong directory is still pointed at the wron
 Codex CLI 0.164.0 (22 October 2026) fixed failed compaction leaving partial summaries and made
 session resume restore saved thread settings. Re-check what the session believes it did after a
 resume or compaction; do not assume the compacted session is identical to the earlier one.
+
+Codex CLI 0.165.0 (27 October 2026) allows supported models to change reasoning effort during
+a conversation by default. A mid-session change is not free, so make it at a task boundary.
 
   </Track>
 </PlatformTabs>
