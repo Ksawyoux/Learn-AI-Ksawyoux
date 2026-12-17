@@ -148,6 +148,12 @@ instead of hanging or silently blocking while the active permission mode, includ
 keeps deciding everything else normally. This makes the allowlist's "everything else requires
 asking" boundary safe to run unattended: asking now means denied instead of waiting forever.
 
+Claude Code 2.1.319 (6 November 2026) adds `permissions.denyInsteadOfPrompting` for the same
+fail-closed behaviour in a setting, including for subagents and teammates. A subagent or teammate
+nobody is watching cannot answer a prompt either, so decide ahead of time that "ask" means
+"denied" there, then make sure the allowlist covers what the delegated job genuinely needs: the
+turn now continues after a refusal instead of stopping.
+
   </Track>
   <Track platform="codex">
 
@@ -186,6 +192,9 @@ Codex CLI 0.159.0 (29 September 2026) keeps explicit filesystem denials on comma
 and protects `.aws` directories by default under writable roots, so an approval does not widen the
 sandbox's denials. Codex has no allow-rule text to mis-parse in the Claude sense, so the sandbox
 and approval policy are the control to verify.
+
+No equivalent of `permissions.denyInsteadOfPrompting` was found for Codex in the sources checked;
+before an unattended run, verify the approval policy you chose.
 
   </Track>
 </PlatformTabs>
