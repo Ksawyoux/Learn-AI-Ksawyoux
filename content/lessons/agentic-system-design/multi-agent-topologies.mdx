@@ -249,10 +249,10 @@ capability boundary. A subagent definition's `permissionMode: auto` only takes e
 mode is available, so never treat a mode field as the boundary: the `tools` list and the sandbox
 are.
 
-Since Claude Code 2.1.317 (3 November 2026), a subagent or teammate on a different model from
-your main conversation uses that model's saved effort or its default rather than the session's.
-A cheaper delegated model no longer inherits the high effort you chose for the orchestrator, so
-check what effort it actually runs at and set it explicitly where the task needs a specific depth.
+Claude Code 2.1.316 (31 October 2026) adds `CLAUDE_CODE_SUBAGENT_EFFORT`, which sets the
+default effort for every subagent that does not name one instead of inheriting the session's.
+Set it low for a fleet of mechanical workers so a high-effort main session does not make each
+one expensive, then raise effort per delegation only where the worker's task is hard.
 
 Two agents share nothing by default, which is the property you want. When two workers must
 write, give each a git worktree so their edits cannot interleave, and let only the main session
